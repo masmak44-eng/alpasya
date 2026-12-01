@@ -1210,7 +1210,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.9.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.9.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -4757,7 +4757,7 @@ const Cook = {
     need.forEach(([k, n], i) => {
       const ix = bx + u * 2.3 + i * u * 1.3, iy = by + bh * 0.45, have = (v.dish.items[k] || 0) + (v.oven && v.oven.dish.items[k] || 0);
       c.fillStyle = have >= n ? '#e6fbef' : '#f6f2ff'; this.rr(c, ix - u * 0.58, iy - u * 0.6, u * 1.16, u * 1.2, u * 0.22); c.fill();
-      this.icon(c, o.fam, k, ix, iy - u * 0.02, u * 0.82);
+      this.ingIcon(c, o.fam, k, ix, iy - u * 0.02, u * 0.82);
       if (n > 1) { c.fillStyle = '#7c5cff'; c.beginPath(); c.arc(ix + u * 0.4, iy - u * 0.42, u * 0.24, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = `700 ${Math.round(u * 0.3)}px Fredoka, sans-serif`; c.textBaseline = 'middle'; c.fillText('×' + n, ix + u * 0.4, iy - u * 0.41); }
       if (have >= n) { c.fillStyle = '#10a87d'; c.font = `700 ${Math.round(u * 0.34)}px Fredoka, sans-serif`; c.textBaseline = 'middle'; c.fillText('✓', ix - u * 0.36, iy + u * 0.36); }
     });
@@ -4798,7 +4798,7 @@ const Cook = {
       c.fillStyle = this.grad(c, 0, y, 0, y + h, [[0, '#fffaf2'], [1, '#f1e4d2']]); this.rr(c, x, y, w, h, u * 0.22); c.fill();
       if (needed) { c.strokeStyle = `rgba(255,197,49,${0.6 + 0.4 * Math.sin(now / 180)})`; c.lineWidth = u * 0.1; this.rr(c, x, y, w, h, u * 0.22); c.stroke(); }
       c.fillStyle = this.grad(c, 0, y + h * 0.1, 0, y + h * 0.7, [[0, 'rgba(0,0,0,.06)'], [1, 'rgba(0,0,0,0)']]); this.rr(c, x + w * 0.08, y + h * 0.06, w * 0.84, h * 0.62, u * 0.16); c.fill();
-      this.icon(c, o.fam, k, x + w / 2, y + h * 0.4, Math.min(w * 0.62, h * 0.52));
+      this.ingIcon(c, o.fam, k, x + w / 2, y + h * 0.4, Math.min(w * 0.62, h * 0.52));
       c.fillStyle = '#5a4030'; c.font = `700 ${Math.round(Math.min(u * 0.27, w * 0.15))}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(F.ings[k].n, x + w / 2, y + h * 0.86);
       c.restore();
       this.hit('bin' + k, x, y, w, h, () => this.tapBin(k));
@@ -4819,7 +4819,7 @@ const Cook = {
     this.hit(id, x - r, y - r, r * 2, r * 2.1, fn);
   },
   /* ----- malzeme simgeleri ----- */
-  icon(c, fam, k, x, y, s) {
+  ingIcon(c, fam, k, x, y, s) {
     const I = COOK_FAM[fam].ings[k];
     if (I.e) return this.emo(c, I.e, x, y, s * 0.92);
     if (I.sc) { this.scoop(c, x, y + s * 0.05, s * 0.36, I.sc); return; }
