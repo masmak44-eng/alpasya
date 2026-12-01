@@ -1,6 +1,6 @@
 /* Alpasya service worker — uygulamanın yüklenebilmesi ve hızlı açılması için.
    Yeni sürüm yayınlarken VERSION değerini artırın. */
-const VERSION = 'alpasya-v10';
+const VERSION = 'alpasya-v11';
 const SHELL = ['./', './index.html', './words.txt', './words-en.txt', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
