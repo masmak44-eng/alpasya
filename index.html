@@ -549,6 +549,23 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 .tbar.me i{background:linear-gradient(#ffe08a,#ffb020)}.tbar.out{opacity:.55}
 .tbar span{font-size:clamp(1rem,3vh,1.4rem);line-height:1.2}
 .t-msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(1.3rem,4.4vh,2.3rem);font-weight:700;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 18px rgba(124,92,255,.6);white-space:nowrap;pointer-events:none;text-align:center}
+/* Mini Futbol & Yılan Arenası */
+#scr-foot,#scr-snake{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
+#fbCanvas,#snCanvas{position:absolute;inset:0;display:block}
+.fb-board{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#2d2a4a;color:#fff;border-radius:18px;padding:5px 16px;box-shadow:0 5px 0 rgba(0,0,0,.2);pointer-events:none}
+.fb-score{font-size:clamp(1.3rem,4.2vh,2.1rem);font-weight:700;display:flex;gap:8px;align-items:center}.fbdash{opacity:.6}
+.fb-clock{background:#ffd23f;color:#2d2a4a;border-radius:12px;padding:2px 10px;font-weight:700;font-size:clamp(1rem,3vh,1.4rem)}
+.fb-mine{position:absolute;top:clamp(56px,10vh,80px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:14px;padding:3px 12px;font-size:clamp(.8rem,2.2vh,1rem);font-weight:600;pointer-events:none;white-space:nowrap}
+.fb-joy{position:absolute;left:14px;bottom:14px;width:clamp(120px,26vh,190px);height:clamp(120px,26vh,190px);border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(255,255,255,.25));border:4px solid rgba(255,255,255,.75);touch-action:none;display:flex;align-items:center;justify-content:center}
+.fb-knob{width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b9a4ff);box-shadow:0 5px 0 rgba(0,0,0,.2);pointer-events:none}
+.fb-kick{position:absolute;right:16px;bottom:16px;width:clamp(100px,22vh,160px);height:clamp(100px,22vh,160px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd0a0,#ff8a3c);box-shadow:0 8px 0 #c9621a;font-size:clamp(2rem,6vh,3.2rem);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;line-height:1}
+.fb-kick small{font-size:clamp(.9rem,2.6vh,1.3rem);font-weight:700}.fb-kick.on{transform:translateY(5px);box-shadow:0 3px 0 #c9621a}
+.fb-goal{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.3);opacity:0;font-size:clamp(3rem,13vh,7rem);font-weight:700;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3),0 0 30px #ffd23f;text-align:center;pointer-events:none;transition:all .35s cubic-bezier(.2,1.6,.4,1)}
+.fb-goal small{display:block;font-size:.35em}.fb-goal.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.sn-pad{position:absolute;right:14px;bottom:56px;width:clamp(150px,30vh,210px);height:clamp(150px,30vh,210px);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px}
+.sn-pad button{border-radius:16px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.18);font-size:clamp(1.3rem,4vh,2rem);color:var(--purple);touch-action:none}
+.sn-pad button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);background:#fff}
+.sn-pad .u{grid-area:1/2}.sn-pad .l{grid-area:2/1}.sn-pad .r{grid-area:2/3}.sn-pad .d{grid-area:3/2}
 /* Balon Avı */
 #scr-balloon{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .b-wrap{flex:1;position:relative;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(124,92,255,.12);min-height:0;touch-action:none}
@@ -1167,6 +1184,44 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
   </div>
 </section>
 
+<!-- 4m) MİNİ FUTBOL -->
+<section class="screen" id="scr-foot">
+  <div class="g-top">
+    <button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button>
+    <div class="pill" id="fbRound"></div>
+    <div class="g-players" id="fbPlayers"></div>
+  </div>
+  <div class="b-wrap" id="fbWrap">
+    <canvas id="fbCanvas"></canvas>
+    <div class="fb-board"><div class="fb-score" id="fbScore"></div><div class="fb-clock" id="fbClock">0:00</div></div>
+    <div class="fb-mine" id="fbMine"></div>
+    <div class="fb-joy" id="fbJoy"><div class="fb-knob" id="fbKnob"></div></div>
+    <button class="fb-kick" id="fbKick">⚽<small>ŞUT</small></button>
+    <div class="fb-goal" id="fbGoal"></div>
+    <div class="rcount" id="fbCount"></div>
+    <div class="r-res" id="fbRes"><div class="help-card r-res-card"><h2 id="fbResTitle"></h2><div id="fbResList"></div>
+      <div class="timer"><div class="timer-fill" id="fbResTimer"></div><div class="timer-txt" id="fbResTimerTxt"></div></div></div></div>
+  </div>
+</section>
+
+<!-- 4n) YILAN ARENASI -->
+<section class="screen" id="scr-snake">
+  <div class="g-top">
+    <button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button>
+    <div class="pill" id="snRound"></div>
+    <div class="g-players" id="snPlayers"></div>
+  </div>
+  <div class="b-wrap" id="snWrap">
+    <canvas id="snCanvas"></canvas>
+    <div class="t-hud"><div class="t-floors"><small>Puan</small><b id="snScore">0</b><span id="snLen"></span></div></div>
+    <div class="sn-pad" id="snPad"><button data-d="0" class="u">▲</button><button data-d="3" class="l">◀</button><button data-d="1" class="r">▶</button><button data-d="2" class="d">▼</button></div>
+    <div class="b-timer"><div class="timer"><div class="timer-fill" id="snTimer"></div><div class="timer-txt" id="snTimerTxt"></div></div></div>
+    <div class="rcount" id="snCount"></div>
+    <div class="r-res" id="snRes"><div class="help-card r-res-card"><h2 id="snResTitle"></h2><div id="snResList"></div>
+      <div class="timer"><div class="timer-fill" id="snResTimer"></div><div class="timer-txt" id="snResTimerTxt"></div></div></div></div>
+  </div>
+</section>
+
 <!-- 5) BİTİŞ -->
 <section class="screen" id="scr-end">
   <h1 class="logo end-title" id="endTitle"></h1>
@@ -1210,7 +1265,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.9.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.10.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -5319,12 +5374,597 @@ const Tower = {
   playerExtra: (p, g) => `🏢 ${g.floorsTotal[p.id] || 0} kat`
 };
 
+/* ---------- 5m) MİNİ FUTBOL — iki takım, gerçek zamanlı maç (kurucu fiziği hesaplar) ---------- */
+const Foot = {
+  id: 'foot', name: 'Mini Futbol', icon: '⚽', desc: 'Takımını seç, rakip kaleye gol at!', active: true, lang: 'tr', screen: 'foot',
+  roundsLabel: 'Kaç maç olsun?', defaultRounds: 1, roundsMin: 1, roundsMax: 3,
+  TIMES: { kisa: { name: 'Kısa', note: '90 sn', ms: 90000 }, normal: { name: 'Normal', note: '2,5 dakika', ms: 150000 } },
+  opts: { footTime: ['kisa', 'normal'] },
+  L: 100, WD: 60, G0: 22, G1: 38, PR: 2.3, BR: 1.25, SPD: 23, KICK: 50, COUNT_MS: 4200, GOAL_MS: 2600, RESULT_MS: 9000, NET_MS: 50,
+  GOAL_PTS: 20, WIN_PTS: 40, DRAW_PTS: 20, TEAM: [{ n: 'Kırmızı', c: '#ff4f6d', d: '#c92a48', i: '🔴' }, { n: 'Mavi', c: '#3f8cff', d: '#2257c4', i: '🔵' }], v: {},
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Oyuncular <b>🔴 Kırmızı</b> ve <b>🔵 Mavi</b> takıma ayrılır (eksik takıma bilgisayar oyuncusu katılır). Sol alttaki <b>joystick</b> ile koş, topa yaklaşınca sağdaki <b>⚽ ŞUT</b> düğmesine bas. Topa çarparak sürebilirsin. Kaleleri bilgisayar kaleciler korur. Kırmızı sağdaki kaleye, mavi soldaki kaleye atar. Süre bitince çok gol atan takım kazanır.<br>
+      ⭐ <b>Puan:</b> gol +${this.GOAL_PTS} • kazanan takım +${this.WIN_PTS} • berabere +${this.DRAW_PTS}`;
+  },
+  settingsHTML(r, isHost) { return lvlChips(r, isHost, 'footTime', this.TIMES, 'Maç süresi'); },
+  bindSettings: bindLvlChips,
+  /* ----- kurucu ----- */
+  hostInit(H) {
+    const r = H.room, ids = shuffle(aliveIds(H)), teams = {};
+    ids.forEach((id, i) => teams[id] = i % 2);
+    const g = { id: 'foot', total: r.rounds, matchNo: 0, ms: (this.TIMES[r.opts.footTime] || this.TIMES.kisa).ms, order: ids, teams, status: 'countdown', startAt: 0, endAt: 0,
+      score: [0, 0], goalsBy: {}, results: null, goalEv: null, deadline: 0, totalGoals: {}, event: null };
+    this.newMatch(g); return g;
+  },
+  newMatch(g) {
+    g.matchNo++; g.score = [0, 0]; g.goalsBy = {}; g.results = null; g.goalEv = null; g.status = 'countdown'; g.startAt = Date.now() + this.COUNT_MS; g.endAt = g.startAt + g.ms;
+    const n = [0, 0]; g.order.forEach(id => n[g.teams[id]]++);
+    g.bots = []; const need = Math.max(n[0], n[1], 1); [0, 1].forEach(t => { for (let i = n[t]; i < need; i++) g.bots.push({ id: 'bot' + t + i, team: t }); });
+    this.S = null;
+  },
+  kickoff(g, S, toTeam) {
+    const all = this.roster(g);
+    const per = [0, 0]; all.forEach(p => {
+      const t = p.team, k = per[t]++, cnt = all.filter(q => q.team === t).length, y = this.WD / 2 + (k - (cnt - 1) / 2) * 12;
+      const st = S.p[p.id] || (S.p[p.id] = { x: 0, y: 0, vx: 0, vy: 0, dir: t ? Math.PI : 0, kt: 0, team: t, bot: !!p.bot });
+      Object.assign(st, { x: t ? 68 + k * 3 : 32 - k * 3, y, vx: 0, vy: 0, dir: t ? Math.PI : 0 });
+    });
+    S.b = { x: 50, y: 30, z: 0, vx: 0, vy: 0, vz: 0, spin: 0 }; S.k = [{ x: 3, y: 30 }, { x: 97, y: 30 }]; S.last = null;
+    if (toTeam != null) { const p = all.find(q => q.team === toTeam); if (p) { S.p[p.id].x = toTeam ? 54 : 46; S.p[p.id].y = 30; } }
+  },
+  roster(g) { return g.order.filter(id => g.teams[id] != null).map(id => ({ id, team: g.teams[id] })).concat(g.bots.map(b => ({ id: b.id, team: b.team, bot: 1 }))); },
+  hostHandle(H, msg, from) {
+    const g = H.room.game; if (msg.t !== 'g' || msg.k !== 'fi') return;
+    this.inp = this.inp || {};
+    const prev = this.inp[from] || {};
+    this.inp[from] = { x: clamp(+msg.x || 0, -1, 1), y: clamp(+msg.y || 0, -1, 1), k: msg.k2 ? 1 : 0, kq: (prev.kq || 0) + (msg.k2 && !prev.k ? 1 : 0) };
+  },
+  hostTick(H) {
+    const g = H.room.game, now = Date.now();
+    if (g.status === 'countdown' && now >= g.startAt) { g.status = 'play'; H.broadcast(); }
+    else if (g.status === 'goal' && now >= g.deadline) { g.status = 'play'; g.goalEv = null; if (this.S) this.kickoff(g, this.S, g.lastConceded); H.broadcast(); }
+    else if ((g.status === 'play') && now >= g.endAt) this.endMatch(H, g);
+    else if (g.status === 'results' && now >= g.deadline) { if (g.matchNo >= g.total) return H.endGame(); this.newMatch(g); H.broadcast(); }
+  },
+  endMatch(H, g) {
+    const w = g.score[0] > g.score[1] ? 0 : g.score[1] > g.score[0] ? 1 : -1;
+    const rows = g.order.filter(id => H.player(id)).map(id => {
+      const t = g.teams[id], goals = g.goalsBy[id] || 0, pts = goals * this.GOAL_PTS + (w === -1 ? this.DRAW_PTS : w === t ? this.WIN_PTS : 0);
+      const p = H.player(id); if (p) p.score += pts; g.totalGoals[id] = (g.totalGoals[id] || 0) + goals;
+      return { id, team: t, goals, pts };
+    }).sort((a, b) => b.pts - a.pts);
+    g.results = { w, rows }; g.status = 'results'; g.deadline = Date.now() + this.RESULT_MS; g.event = { kind: 'results', id: ++H.seq }; H.broadcast();
+  },
+  hostPlayerLeft(H) { const g = H.room.game; if (!aliveIds(H).length) return H.endGame(); },
+  publicView(g) {
+    const v = Object.assign({}, g), now = Date.now();
+    v.startIn = g.startAt - now; v.left = Math.max(0, g.endAt - now); v.timeLeft = g.status === 'results' ? Math.max(0, g.deadline - now) : 0;
+    delete v.startAt; delete v.endAt; delete v.deadline; return v;
+  },
+  /* kurucunun fizik döngüsü (kurucu cihazın ekran döngüsünden çağrılır) */
+  sim(H, dt) {
+    const g = H.room.game; if (!g || g.id !== 'foot') return;
+    if (!this.S) { this.S = { p: {} }; this.kickoff(g, this.S, null); }
+    const S = this.S, inp = this.inp || {}, b = S.b, all = this.roster(g);
+    const live = g.status === 'play';
+    all.forEach(r => {
+      const p = S.p[r.id] || (S.p[r.id] = { x: 50, y: 30, vx: 0, vy: 0, dir: 0, kt: 0, team: r.team, bot: !!r.bot }); p.team = r.team;
+      let ix = 0, iy = 0, kick = false;
+      if (r.bot) {   // basit yapay zekâ: topa koş, rakip kaleye vur
+        const gx = r.team ? 0 : this.L, tx = b.x + (r.team ? 2.5 : -2.5), ty = b.y; const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+        if (d > 0.5) { ix = dx / d; iy = dy / d; } const sp = 0.72; ix *= sp; iy *= sp;
+        if (Math.hypot(b.x - p.x, b.y - p.y) < 3.8 && Math.random() < 0.08) { kick = true; p.dir = Math.atan2(30 - p.y + (Math.random() - 0.5) * 12, gx - p.x); }
+      } else { const I = inp[r.id] || {}; ix = I.x || 0; iy = I.y || 0; if (I.kq > (p.kqSeen || 0)) { kick = true; p.kqSeen = I.kq; } }
+      if (!live) { ix = 0; iy = 0; kick = false; }
+      p.vx = ix * this.SPD; p.vy = iy * this.SPD;
+      if (Math.hypot(ix, iy) > 0.15 && !(r.bot && kick)) p.dir = Math.atan2(iy, ix);
+      p.x = clamp(p.x + p.vx * dt, 1, this.L - 1); p.y = clamp(p.y + p.vy * dt, 1, this.WD - 1);
+      p.kt = Math.max(0, p.kt - dt);
+      if (kick) { p.kt = 0.3; const d = Math.hypot(b.x - p.x, b.y - p.y);
+        if (d < this.PR + this.BR + 1.6) { const pw = this.KICK * (r.bot ? 0.75 : 1); b.vx = Math.cos(p.dir) * pw + p.vx * 0.3; b.vy = Math.sin(p.dir) * pw + p.vy * 0.3; b.vz = 9 + Math.random() * 5; S.last = r.id; S.lastTeam = r.team; if (!r.bot) S.kickSnd = (S.kickSnd || 0) + 1; } }
+      // topu sürme
+      const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy), md = this.PR + this.BR;
+      if (d < md && b.z < 2.5) { const nx = d ? dx / d : 1, ny = d ? dy / d : 0; b.x = p.x + nx * md; b.y = p.y + ny * md;
+        const rel = (b.vx - p.vx) * nx + (b.vy - p.vy) * ny; if (rel < 0) { b.vx -= rel * nx * 1.6; b.vy -= rel * ny * 1.6; } b.vx += p.vx * 0.08; b.vy += p.vy * 0.08; S.last = r.id; S.lastTeam = r.team; }
+    });
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {   // oyuncular birbirini iter
+      const a = S.p[all[i].id], c = S.p[all[j].id], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy), md = this.PR * 2;
+      if (d < md && d > 0.01) { const o = (md - d) / 2, nx = dx / d, ny = dy / d; a.x -= nx * o; a.y -= ny * o; c.x += nx * o; c.y += ny * o; }
+    }
+    // kaleciler
+    S.k.forEach((k, t) => {
+      const ty = clamp(b.y, this.G0 + 1, this.G1 - 1), dy = ty - k.y; k.y += clamp(dy, -16 * dt, 16 * dt);
+      const kx0 = t ? this.L - 3 : 3, near = Math.abs(b.x - kx0) < 14; k.x += ((near ? (t ? kx0 - 2 : kx0 + 2) : kx0) - k.x) * Math.min(1, dt * 3);
+      const d = Math.hypot(b.x - k.x, b.y - k.y);
+      if (d < this.PR + this.BR + 0.6 && b.z < 4 && live) { const ang = (t ? Math.PI : 0) + (Math.random() - 0.5) * 1.2; b.vx = Math.cos(ang) * 38; b.vy = Math.sin(ang) * 38; b.vz = 12; k.save = 0.4; S.last = null; }
+      k.save = Math.max(0, (k.save || 0) - dt);
+    });
+    // top fiziği
+    b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= 34 * dt;
+    if (b.z < 0) { b.z = 0; b.vz = Math.abs(b.vz) > 3 ? -b.vz * 0.45 : 0; }
+    const fr = Math.pow(b.z > 0 ? 0.7 : 0.35, dt); b.vx *= fr; b.vy *= fr; b.spin += Math.hypot(b.vx, b.vy) * dt * 0.35;
+    if (b.y < this.BR) { b.y = this.BR; b.vy = Math.abs(b.vy) * 0.7; } if (b.y > this.WD - this.BR) { b.y = this.WD - this.BR; b.vy = -Math.abs(b.vy) * 0.7; }
+    const inMouth = b.y > this.G0 && b.y < this.G1 && b.z < 5;
+    if (live && inMouth && (b.x < -0.8 || b.x > this.L + 0.8)) {   // GOL
+      const team = b.x < 0 ? 1 : 0; g.score[team]++;
+      const by = S.lastTeam === team && S.last && !S.last.startsWith('bot') ? S.last : null;
+      if (by) g.goalsBy[by] = (g.goalsBy[by] || 0) + 1;
+      g.goalEv = { team, by, id: ++H.seq }; g.lastConceded = 1 - team; g.status = 'goal'; g.deadline = Date.now() + this.GOAL_MS; H.broadcast();
+      b.vx *= 0.2; b.vy *= 0.2;
+    }
+    if (!inMouth || b.x > -3.5 && b.x < this.L + 3.5) {
+      if (b.x < this.BR && !inMouth) { b.x = this.BR; b.vx = Math.abs(b.vx) * 0.7; } if (b.x > this.L - this.BR && !inMouth) { b.x = this.L - this.BR; b.vx = -Math.abs(b.vx) * 0.7; }
+    }
+    b.x = clamp(b.x, -3.5, this.L + 3.5); if (b.x < -0.5 || b.x > this.L + 0.5) b.y = clamp(b.y, this.G0 + 0.5, this.G1 - 0.5);
+    // ağ: durum yayını
+    const now = performance.now();
+    if (now - (S.sent || 0) >= this.NET_MS) {
+      S.sent = now; const r1 = q => Math.round(q * 10) / 10;
+      const m = { t: 'g', k: 'fs', b: [r1(b.x), r1(b.y), r1(b.z), r1(b.spin)], p: {}, kp: S.k.map(k => [r1(k.x), r1(k.y), k.save > 0 ? 1 : 0]), ks: S.kickSnd || 0 };
+      all.forEach(r => { const p = S.p[r.id]; m.p[r.id] = [r1(p.x), r1(p.y), Math.round(p.dir * 100) / 100, p.kt > 0 ? 1 : 0, Math.hypot(p.vx, p.vy) > 2 ? 1 : 0]; });
+      Net.sendGameData(m); App.onGameMsg(m);
+    }
+  },
+  /* ----- ekran ----- */
+  enter(App) {
+    this.v = { key: '', snaps: [], joy: { x: 0, y: 0 }, kick: false, lastSend: 0, beeps: {}, goalSeen: 0, resKey: '', lastKs: 0, crowd: null };
+    if (!this._bound) {
+      this._bound = true;
+      const pad = $('#fbJoy'), knob = $('#fbKnob'); let pid = null;
+      const upd = e => { const r = pad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2; let dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R; const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; } this.v.joy = { x: dx, y: dy }; knob.style.transform = `translate(${dx * R * 0.55}px,${dy * R * 0.55}px)`; };
+      pad.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch (er) {} upd(e); });
+      pad.addEventListener('pointermove', e => { if (e.pointerId === pid) upd(e); });
+      const rel = e => { if (e.pointerId !== pid) return; pid = null; this.v.joy = { x: 0, y: 0 }; knob.style.transform = ''; };
+      pad.addEventListener('pointerup', rel); pad.addEventListener('pointercancel', rel);
+      const kb = $('#fbKick');
+      kb.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); this.v.kick = true; kb.classList.add('on'); this.send(true); });
+      const ku = () => { this.v.kick = false; kb.classList.remove('on'); }; kb.addEventListener('pointerup', ku); kb.addEventListener('pointercancel', ku); kb.addEventListener('pointerleave', ku);
+      const keys = {};
+      document.addEventListener('keydown', e => { if (App.screen !== 'foot') return; keys[e.key] = 1; if (e.key === ' ') { e.preventDefault(); this.v.kick = true; this.send(true); } this.keyJoy(keys); });
+      document.addEventListener('keyup', e => { keys[e.key] = 0; if (e.key === ' ') this.v.kick = false; if (App.screen === 'foot') this.keyJoy(keys); });
+    }
+    requestAnimationFrame(() => this.resize());
+  },
+  keyJoy(k) { const x = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), y = (k.ArrowDown ? 1 : 0) - (k.ArrowUp ? 1 : 0), d = Math.hypot(x, y) || 1; this.v.joy = { x: x / d, y: y / d }; },
+  send(force) {
+    const v = this.v, now = performance.now(), g = App.room && App.room.game; if (!g || g.id !== 'foot') return;
+    if (!force && now - v.lastSend < 50) return; v.lastSend = now;
+    const m = { t: 'g', k: 'fi', x: +v.joy.x.toFixed(2), y: +(-v.joy.y * 0 + v.joy.y).toFixed(2), k2: v.kick ? 1 : 0 };
+    if (Net.isHost) Foot.hostHandle(Host, m, Net.myId); else App.sendIntent(m);
+  },
+  onResize() { this.resize(); },
+  resize() { const cv = $('#fbCanvas'), wrap = $('#fbWrap'); if (!wrap || !wrap.clientWidth) return; const dpr = window.devicePixelRatio || 1; cv.width = Math.round(wrap.clientWidth * dpr); cv.height = Math.round(wrap.clientHeight * dpr); cv.style.width = wrap.clientWidth + 'px'; cv.style.height = wrap.clientHeight + 'px'; },
+  onNet(App, m) {
+    if (m.k !== 'fs') return;
+    const v = this.v; v.snaps.push({ t: performance.now(), m }); if (v.snaps.length > 3) v.snaps.shift();
+    if (m.ks > v.lastKs) { v.lastKs = m.ks; Sound.kick(); }
+  },
+  render(App) {
+    const g = App.room.game, v = this.v, key = g.matchNo;
+    if (v.key !== key) { v.key = key; v.snaps = []; v.goalSeen = 0; v.resKey = ''; v.beeps = {}; v.startLocal = performance.now() + g.startIn; $('#fbRes').classList.remove('show'); }
+    v.startLocal = performance.now() + g.startIn;
+    v.endLocal = performance.now() + g.left;
+    $('#fbRound').textContent = `⚽ Maç ${g.matchNo} / ${g.total}`;
+    $('#fbPlayers').innerHTML = chipsHTML(g.order, App.room, id => ({ extraStyle: `box-shadow:0 0 0 3px ${this.TEAM[g.teams[id]].c}, 0 4px 0 #e6defc` }));
+    const myT = g.teams[Net.myId];
+    $('#fbScore').innerHTML = `<span class="fbt t0">${this.TEAM[0].i} ${g.score[0]}</span><span class="fbdash">–</span><span class="fbt t1">${g.score[1]} ${this.TEAM[1].i}</span>`;
+    $('#fbMine').innerHTML = myT != null ? `Sen ${this.TEAM[myT].i} <b>${this.TEAM[myT].n}</b> takımdasın • ${myT ? '◀ sol kaleye' : 'sağ kaleye ▶'} at!` : '';
+    if (g.goalEv && g.goalEv.id !== v.goalSeen) {
+      v.goalSeen = g.goalEv.id; const T = this.TEAM[g.goalEv.team], p = g.goalEv.by ? App.pById(g.goalEv.by) : null;
+      $('#fbGoal').innerHTML = `GOOOL! ${T.i}<small>${p ? p.avatar + ' ' + esc(p.name) : T.n + ' takım'}</small>`; $('#fbGoal').className = 'fb-goal show';
+      Sound.cheer(); if (myT === g.goalEv.team) Sound.win();
+      setTimeout(() => $('#fbGoal').classList.remove('show'), this.GOAL_MS - 300);
+    }
+    if (g.status === 'results') this.paintResults(App);
+  },
+  paintResults(App) {
+    const g = App.room.game, v = this.v; v.resRemain = performance.now() + g.timeLeft;
+    if (v.resKey === g.matchNo) return; v.resKey = g.matchNo;
+    const R = g.results, me = Net.myId, myT = g.teams[me];
+    if (R.w === myT) Sound.win(); else Sound.correct();
+    $('#fbResTitle').innerHTML = R.w === -1 ? `🤝 Berabere! ${g.score[0]} – ${g.score[1]}` : `🏆 ${this.TEAM[R.w].i} ${this.TEAM[R.w].n} kazandı! ${g.score[0]} – ${g.score[1]}`;
+    $('#fbResList').innerHTML = R.rows.map((r, i) => {
+      const p = App.pById(r.id), md = ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+      return `<div class="rrow ${r.id === me ? 'me' : ''}" style="animation-delay:${i * .12}s"><span class="md">${md}</span><span class="car" style="background:${this.TEAM[r.team].c}">${p.avatar}</span>
+        <span class="nm">${esc(p.name)}</span><span class="tm">${this.TEAM[r.team].i} • ⚽ ${r.goals} gol</span><span class="pt">+${r.pts}</span></div>`;
+    }).join('');
+    $('#fbRes').classList.add('show');
+  },
+  loop(App) {
+    const g = App.room.game, v = this.v, now = performance.now();
+    const dt = Math.min(0.05, (now - (v.lastT || now)) / 1000); v.lastT = now;
+    if (Net.isHost) this.sim(Host, dt);
+    if (g.status === 'play' || g.status === 'countdown' || g.status === 'goal') this.send(false);
+    const toGo = v.startLocal - now;
+    if (g.status === 'countdown') [3, 2, 1, 0].forEach(n => { if (toGo <= n * 1000 && toGo > n * 1000 - 400 && !v.beeps[n]) { v.beeps[n] = 1; Sound[n ? 'beep' : 'go'](); } });
+    const cd = $('#fbCount');
+    if ((g.status === 'countdown' || g.status === 'play') && toGo > -900) { const n = Math.ceil(toGo / 1000); cd.textContent = toGo > 0 ? (n > 3 ? 'Hazır ol!' : n) : 'BAŞLA! ⚽'; cd.className = 'rcount show' + (toGo <= 0 ? ' go' : ''); }
+    else cd.className = 'rcount';
+    const left = g.status === 'countdown' ? g.ms : Math.max(0, (v.endLocal || now) - now);
+    $('#fbClock').textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
+    this.draw(App, now);
+    if (g.status === 'results') App.paintTimer('#fbResTimer', '#fbResTimerTxt', Math.max(0, v.resRemain - now), this.RESULT_MS, '⏭ ', 'sn');
+  },
+  /* ----- çizim: perspektifli stadyum ----- */
+  state(now) {
+    const s = this.v.snaps; if (!s.length) return null;
+    if (s.length < 2) return s[s.length - 1].m;
+    const a = s[s.length - 2], b = s[s.length - 1], t = clamp((now - b.t) / Math.max(30, b.t - a.t), 0, 1.2), L = (p, q) => p + (q - p) * Math.min(1, t);
+    const out = { b: b.m.b.map((q, i) => i < 3 ? L(a.m.b[i], q) : q), kp: b.m.kp.map((k, i) => a.m.kp[i] ? [L(a.m.kp[i][0], k[0]), L(a.m.kp[i][1], k[1]), k[2]] : k), p: {} };
+    Object.keys(b.m.p).forEach(id => { const q = b.m.p[id], o = a.m.p[id]; out.p[id] = o ? [L(o[0], q[0]), L(o[1], q[1]), q[2], q[3], q[4]] : q; });
+    return out;
+  },
+  draw(App, now) {
+    const cv = $('#fbCanvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height; if (!W) return;
+    const g = App.room.game, st = this.state(now);
+    const y0 = H * 0.25, y1 = H * 0.97, hw = Math.min(W * 0.47, (y1 - y0) * 1.25);
+    const k = y => 0.7 + 0.3 * (y / this.WD), P = (x, y) => [W / 2 + (x - this.L / 2) / (this.L / 2) * hw * k(y), y0 + (y1 - y0) * (y / this.WD)];
+    const U = y => hw / (this.L / 2) * k(y);   // 1 birim → piksel (o derinlikte)
+    // gökyüzü + tribün
+    c.fillStyle = this.grad(c, 0, 0, 0, y0, [[0, '#6ec3ff'], [1, '#cdeaff']]); c.fillRect(0, 0, W, y0);
+    const tb = y0 - H * 0.02, tt = H * 0.04;
+    for (let r = 0; r < 5; r++) { const ya = tt + (tb - tt) * r / 5, yb = tt + (tb - tt) * (r + 1) / 5; c.fillStyle = r % 2 ? '#5b5f7a' : '#666a86'; c.fillRect(0, ya, W, yb - ya);
+      const n = 46; for (let q = 0; q < n; q++) { const x = (q + (r % 2) * 0.5) / n * W, jump = Math.max(0, Math.sin(now / 160 + q * 1.7 + r)) * (g.status === 'goal' ? (yb - ya) * 0.4 : (yb - ya) * 0.06);
+        c.fillStyle = ['#ff4f6d', '#3f8cff', '#ffd23f', '#ffffff', '#2ed38c', '#ff9a3c'][(q * 7 + r * 3) % 6]; c.beginPath(); c.arc(x, yb - (yb - ya) * 0.45 - jump, (yb - ya) * 0.28, 0, 7); c.fill();
+        c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(x, yb - (yb - ya) * 0.82 - jump, (yb - ya) * 0.17, 0, 7); c.fill(); } }
+    c.fillStyle = '#2d2a4a'; c.fillRect(0, tb, W, y0 - tb + 2);
+    c.fillStyle = '#ffd23f'; c.font = `700 ${Math.round((y0 - tb) * 0.7)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let q = 0; q < 4; q++) c.fillText(['ALPASYA', '⚽ MİNİ FUTBOL', 'ALPASYA', 'GOL! GOL!'][q], W * (0.125 + q * 0.25), (tb + y0) / 2 + 1);
+    // saha çevresi ve çim şeritleri
+    const pad = 4, C1 = P(-pad - 3, -pad), C2 = P(this.L + pad + 3, -pad), C3 = P(this.L + pad + 3, this.WD + pad), C4 = P(-pad - 3, this.WD + pad);
+    c.fillStyle = '#4c9a3c'; c.beginPath(); [C1, C2, C3, C4].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill();
+    for (let s = 0; s < 10; s++) { const xa = s * 10, xb = xa + 10, q = [P(xa, 0), P(xb, 0), P(xb, this.WD), P(xa, this.WD)];
+      c.fillStyle = s % 2 ? '#5fb84b' : '#6cc456'; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); }
+    c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = Math.max(2, U(30) * 0.35);
+    const line = pts => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...P(...p)) : c.moveTo(...P(...p))); c.stroke(); };
+    line([[0, 0], [this.L, 0], [this.L, this.WD], [0, this.WD], [0, 0]]); line([[50, 0], [50, this.WD]]);
+    c.beginPath(); for (let a = 0; a <= 64; a++) { const q = P(50 + Math.cos(a / 64 * 6.283) * 9, 30 + Math.sin(a / 64 * 6.283) * 9); a ? c.lineTo(...q) : c.moveTo(...q); } c.stroke();
+    line([[0, 14], [14, 14], [14, 46], [0, 46]]); line([[this.L, 14], [this.L - 14, 14], [this.L - 14, 46], [this.L, 46]]);
+    c.fillStyle = '#fff'; [[50, 30], [10, 30], [90, 30]].forEach(([x, y]) => { const q = P(x, y); c.beginPath(); c.ellipse(q[0], q[1], U(y) * 0.5, U(y) * 0.3, 0, 0, 7); c.fill(); });
+    // kaleler (arka ağ önce)
+    const goalBack = (x0, dir) => { const gh = 6, depth = 4, xb = x0 + dir * depth;
+      const pt = (x, y, z) => { const q = P(x, y); return [q[0], q[1] - z * U(y)]; };
+      c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); [pt(xb, this.G0, 0), pt(xb, this.G1, 0), pt(xb, this.G1, gh), pt(xb, this.G0, gh)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1;
+      for (let y = this.G0; y <= this.G1; y += 2) { c.beginPath(); c.moveTo(...pt(xb, y, 0)); c.lineTo(...pt(xb, y, gh)); c.lineTo(...pt(x0, y, gh)); c.stroke(); }
+      for (let z = 0; z <= gh; z += 1.5) { c.beginPath(); c.moveTo(...pt(xb, this.G0, z)); c.lineTo(...pt(xb, this.G1, z)); c.stroke(); }
+      return pt; };
+    const ptL = goalBack(0, -1), ptR = goalBack(this.L, 1);
+    // varlıkları derinliğe göre sırala
+    const ents = [];
+    if (st) {
+      Object.entries(st.p).forEach(([id, q]) => ents.push({ y: q[1], f: () => this.player(c, P, U, id, q, g, now) }));
+      st.kp.forEach((q, t) => ents.push({ y: q[1], f: () => this.keeper(c, P, U, q, t, now) }));
+      ents.push({ y: st.b[1] + 0.01, f: () => this.ball(c, P, U, st.b) });
+    }
+    ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
+    // kale direkleri (önde)
+    [[ptL, 0], [ptR, this.L]].forEach(([pt, x0]) => { c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(3, U(30) * 0.6); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(...pt(x0, this.G0, 0)); c.lineTo(...pt(x0, this.G0, 6)); c.lineTo(...pt(x0, this.G1, 6)); c.lineTo(...pt(x0, this.G1, 0)); c.stroke(); c.lineCap = 'butt'; });
+  },
+  grad(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; },
+  player(c, P, U, id, q, g, now) {
+    const [x, y, dir, kick, run] = q, [sx, sy] = P(x, y), u = U(y), team = id.startsWith('bot') ? +id[3] : g.teams[id], T = this.TEAM[team] || this.TEAM[0];
+    const me = id === Net.myId, s = u * 3.1;   // gövde ölçeği
+    if (me) { c.strokeStyle = '#ffd23f'; c.lineWidth = Math.max(2, s * 0.08); c.beginPath(); c.ellipse(sx, sy, s * 0.75, s * 0.28, 0, 0, 7); c.stroke(); }
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(sx, sy, s * 0.5, s * 0.18, 0, 0, 7); c.fill();
+    const ph = run ? Math.sin(now / 70 + x) : 0, face = Math.cos(dir) >= 0 ? 1 : -1;
+    // bacaklar
+    c.fillStyle = '#f2c9a0';
+    [[-0.16, ph], [0.16, -ph]].forEach(([dx, p]) => { c.save(); c.translate(sx + dx * s, sy - s * 0.55); c.rotate(p * 0.5 + (kick && dx * face > 0 ? -1.1 * face : 0)); this.rr(c, -s * 0.08, 0, s * 0.16, s * 0.52, s * 0.07); c.fill();
+      c.fillStyle = '#1b1c26'; this.rr(c, -s * 0.11, s * 0.42, s * 0.24, s * 0.13, s * 0.06); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(-s * 0.08, s * 0.28, s * 0.16, s * 0.08); c.fillStyle = '#f2c9a0'; c.restore(); });
+    c.fillStyle = '#2d2a4a'; this.rr(c, sx - s * 0.3, sy - s * 0.72, s * 0.6, s * 0.24, s * 0.08); c.fill();   // şort
+    c.fillStyle = this.grad(c, sx - s * 0.35, 0, sx + s * 0.35, 0, [[0, T.d], [0.45, T.c], [1, T.d]]); this.rr(c, sx - s * 0.34, sy - s * 1.25, s * 0.68, s * 0.6, s * 0.16); c.fill();   // forma
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.font = `700 ${Math.round(s * 0.3)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String((g.order.indexOf(id) + 1) || 9), sx, sy - s * 0.95);
+    c.fillStyle = '#f2c9a0'; [[-1, ph], [1, -ph]].forEach(([d2, p]) => { c.save(); c.translate(sx + d2 * s * 0.36, sy - s * 1.18); c.rotate(-p * 0.4 * d2); this.rr(c, -s * 0.06, 0, s * 0.12, s * 0.42, s * 0.06); c.fill(); c.restore(); });
+    const av = id.startsWith('bot') ? '🤖' : App.pById(id).avatar;
+    c.font = `${Math.round(s * 0.62)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.fillText(av, sx, sy - s * 1.52);
+    if (me) { c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(sx, sy - s * 1.9); c.lineTo(sx - s * 0.15, sy - s * 2.12); c.lineTo(sx + s * 0.15, sy - s * 2.12); c.closePath(); c.fill(); }
+  },
+  keeper(c, P, U, q, t, now) {
+    const [x, y, save] = q, [sx, sy] = P(x, y), s = U(y) * 3.1;
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(sx, sy, s * 0.5, s * 0.18, 0, 0, 7); c.fill();
+    c.save(); c.translate(sx, sy); if (save) c.rotate((t ? -1 : 1) * 0.5);
+    c.fillStyle = '#2d2a4a'; this.rr(c, -s * 0.28, -s * 0.7, s * 0.56, s * 0.7, s * 0.1); c.fill();
+    c.fillStyle = this.grad(c, -s * 0.35, 0, s * 0.35, 0, [[0, '#d9a400'], [0.5, '#ffd23f'], [1, '#d9a400']]); this.rr(c, -s * 0.36, -s * 1.25, s * 0.72, s * 0.62, s * 0.16); c.fill();
+    c.fillStyle = '#2ed38c'; [[-1], [1]].forEach(([d2]) => { c.beginPath(); c.arc(d2 * s * (save ? 0.75 : 0.48), -s * (save ? 1.45 : 1.05), s * 0.14, 0, 7); c.fill(); });
+    c.font = `${Math.round(s * 0.6)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🧤', 0, -s * 1.55);
+    c.restore();
+  },
+  ball(c, P, U, b) {
+    const [x, y, z, spin] = b, [sx, sy] = P(clamp(x, -4, this.L + 4), y), u = U(y), r = u * this.BR * 1.35;
+    c.fillStyle = `rgba(0,0,0,${0.3 - Math.min(0.2, z * 0.02)})`; c.beginPath(); c.ellipse(sx, sy, r * (1 + z * 0.03), r * 0.4, 0, 0, 7); c.fill();
+    const by = sy - z * u - r;
+    const g = c.createRadialGradient(sx - r * 0.35, by - r * 0.4, r * 0.1, sx, by, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c9ccd8');
+    c.fillStyle = g; c.beginPath(); c.arc(sx, by, r, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.arc(sx, by, r, 0, 7); c.clip(); c.fillStyle = '#2d2a4a';
+    for (let i = 0; i < 5; i++) { const a = spin + i * 1.2566, px = sx + Math.cos(a) * r * 0.62, py = by + Math.sin(a * 1.3) * r * 0.45; c.beginPath(); for (let j = 0; j < 5; j++) { const aa = j * 1.2566 + a; c.lineTo(px + Math.cos(aa) * r * 0.24, py + Math.sin(aa) * r * 0.24); } c.closePath(); c.fill(); }
+    c.restore();
+  },
+  rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },
+  onExit() { this.v.joy = { x: 0, y: 0 }; },
+  endStat(r) {
+    const g = r.game; if (!g || !g.totalGoals) return '';
+    const best = Object.entries(g.totalGoals).sort((a, b) => b[1] - a[1])[0]; if (!best || !best[1]) return '';
+    const p = App.pById(best[0]);
+    return `⚽ Gol kralı: <b>${p.avatar} ${esc(p.name)}</b> (${best[1]} gol)`;
+  },
+  playerExtra: (p, g) => `⚽ ${g.totalGoals[p.id] || 0} gol`
+};
+
+/* ---------- 5n) YILAN ARENASI — herkes aynı sahada; elma ye, uza; çarpan küçülür (kurucu hesaplar) ---------- */
+const Snake = {
+  id: 'snake', name: 'Yılan Arenası', icon: '🐍', desc: 'Elmaları ye, en uzun yılan sen ol!', active: true, lang: 'tr', screen: 'snake',
+  roundsLabel: 'Kaç tur olsun?', defaultRounds: 2, roundsMin: 1, roundsMax: 5,
+  SPEEDS: { normal: { name: 'Normal', note: 'Rahat hız', ms: 165 }, hizli: { name: 'Hızlı', note: 'Heyecanlı', ms: 120 } },
+  TIMES: { kisa: { name: 'Kısa', note: '60 sn', ms: 60000 }, normal: { name: 'Normal', note: '90 sn', ms: 90000 } },
+  opts: { snakeSpeed: ['normal', 'hizli'], snakeTime: ['kisa', 'normal'] },
+  GW: 34, GH: 20, COUNT_MS: 4200, RESULT_MS: 8000, APPLE: 10, GOLD: 30, INV: 12,
+  DIRS: [[0, -1], [1, 0], [0, 1], [-1, 0]], COLORS: ['#2ed38c', '#ff8a3c', '#3fa9ff', '#ff5fa8', '#a46bff', '#ffd23f'], v: {},
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Herkesin yılanı <b>aynı sahada</b> dolaşır. Ekranda parmağını kaydır, ok tuşlarına ya da sağ alttaki yön düğmelerine bas. 🍎 Elma yiyen yılan 1 boy uzar, 🌟 altın elma 3 boy uzatır. Duvara, taşa ya da başka bir yılana çarparsan <b>küçülürsün</b> ve sahanın başka bir yerinde yeniden doğarsın (kısa bir süre hayalet olursun).<br>
+      ⭐ <b>Puan:</b> elma +${this.APPLE} • altın elma +${this.GOLD}`;
+  },
+  settingsHTML(r, isHost) { return lvlChips(r, isHost, 'snakeSpeed', this.SPEEDS, 'Hız') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'snakeTime', this.TIMES, 'Tur süresi'); },
+  bindSettings: bindLvlChips,
+  /* ----- kurucu ----- */
+  hostInit(H) {
+    const r = H.room, ids = aliveIds(H), colors = {};
+    ids.forEach((id, i) => colors[id] = this.COLORS[i % this.COLORS.length]);
+    const g = { id: 'snake', total: r.rounds, roundNo: 0, order: ids, colors, stepMs: (this.SPEEDS[r.opts.snakeSpeed] || this.SPEEDS.normal).ms, ms: (this.TIMES[r.opts.snakeTime] || this.TIMES.kisa).ms,
+      status: 'countdown', startAt: 0, endAt: 0, seed: 0, rocks: [], results: [], best: null, applesTotal: {}, event: null, deadline: 0 };
+    this.newRound(g); return g;
+  },
+  newRound(g) {
+    g.roundNo++; g.seed = Math.floor(Math.random() * 1e9); g.results = []; g.status = 'countdown'; g.startAt = Date.now() + this.COUNT_MS; g.endAt = g.startAt + g.ms;
+    const R = seededRng(g.seed), rocks = [];
+    for (let i = 0; i < 7; i++) { const x = 3 + Math.floor(R() * (this.GW - 7)), y = 3 + Math.floor(R() * (this.GH - 6)); if (Math.abs(x - this.GW / 2) < 3 && Math.abs(y - this.GH / 2) < 3) continue; rocks.push([x, y]); if (R() < 0.5) rocks.push([x + 1, y]); else rocks.push([x, y + 1]); }
+    g.rocks = rocks; this.S = null;
+  },
+  initSim(g) {
+    const S = { sn: {}, ap: [], acc: 0, n: 0, ev: { eat: [], bump: [] } }, rock = {};
+    g.rocks.forEach(([x, y]) => rock[x + ',' + y] = 1); S.rock = rock;
+    const spots = [[5, 4, 1], [this.GW - 6, this.GH - 5, 3], [5, this.GH - 5, 1], [this.GW - 6, 4, 3], [this.GW / 2 - 6, 2, 2], [this.GW / 2 + 6, this.GH - 3, 0]];
+    g.order.forEach((id, i) => { const [x, y, d] = spots[i % spots.length], [dx, dy] = this.DIRS[d]; S.sn[id] = { b: [0, 1, 2, 3].map(k => [x - dx * k, y - dy * k]), d, nd: d, grow: 0, inv: 0, score: 0, apples: 0, gold: 0 }; });
+    this.S = S; for (let i = 0; i < this.appleTarget(g); i++) this.spawnApple(S);
+  },
+  appleTarget(g) { return 3 + g.order.length; },
+  occupied(S) { const o = {}; Object.values(S.sn).forEach(s => s.b.forEach(([x, y]) => o[x + ',' + y] = 1)); return o; },
+  spawnApple(S) {
+    const occ = this.occupied(S);
+    for (let t = 0; t < 200; t++) { const x = 1 + Math.floor(Math.random() * (this.GW - 2)), y = 1 + Math.floor(Math.random() * (this.GH - 2)), k = x + ',' + y;
+      if (occ[k] || S.rock[k] || S.ap.some(a => a[0] === x && a[1] === y)) continue; S.ap.push([x, y, Math.random() < 0.12 ? 1 : 0]); return; }
+  },
+  respawn(S, id) {
+    const s = S.sn[id], len = Math.max(3, s.b.length - 3), occ = this.occupied(S);
+    for (let t = 0; t < 300; t++) {
+      const d = Math.floor(Math.random() * 4), [dx, dy] = this.DIRS[d], x = 2 + Math.floor(Math.random() * (this.GW - 4)), y = 2 + Math.floor(Math.random() * (this.GH - 4));
+      const cells = Array.from({ length: len }, (_, k) => [x - dx * k, y - dy * k]);
+      if (cells.every(([cx, cy]) => cx >= 0 && cy >= 0 && cx < this.GW && cy < this.GH && !occ[cx + ',' + cy] && !S.rock[cx + ',' + cy]) && !occ[(x + dx) + ',' + (y + dy)]) { Object.assign(s, { b: cells, d, nd: d, grow: 0, inv: this.INV }); return; }
+    }
+    s.b = s.b.slice(0, len); s.inv = this.INV;
+  },
+  hostHandle(H, msg, from) {
+    const g = H.room.game; if (msg.t !== 'g' || msg.k !== 'sd' || !this.S) return;
+    const s = this.S.sn[from], d = msg.d | 0; if (!s || d < 0 || d > 3) return;
+    if ((d + 2) % 4 !== s.d) s.nd = d;
+  },
+  step(H, g) {
+    const S = this.S; S.n++; S.ev = { eat: [], bump: [] };
+    const ids = Object.keys(S.sn).filter(id => H.player(id)), heads = {};
+    ids.forEach(id => { const s = S.sn[id]; s.d = s.nd; const [dx, dy] = this.DIRS[s.d]; heads[id] = [s.b[0][0] + dx, s.b[0][1] + dy]; });
+    const body = {}; ids.forEach(id => { const s = S.sn[id]; s.b.forEach(([x, y], i) => { if (i === s.b.length - 1 && !s.grow) return; (body[x + ',' + y] = body[x + ',' + y] || []).push(id); }); });
+    const bump = new Set();
+    ids.forEach(id => {
+      const s = S.sn[id], [x, y] = heads[id], k = x + ',' + y;
+      if (x < 0 || y < 0 || x >= this.GW || y >= this.GH || S.rock[k]) { bump.add(id); return; }
+      if (s.inv > 0) return;
+      const hit = (body[k] || []).filter(o => o === id || S.sn[o].inv <= 0); if (hit.length) { bump.add(id); return; }
+      if (ids.some(o => o !== id && S.sn[o].inv <= 0 && heads[o][0] === x && heads[o][1] === y)) bump.add(id);
+    });
+    ids.forEach(id => {
+      const s = S.sn[id]; s.inv = Math.max(0, s.inv - 1);
+      if (bump.has(id)) { this.respawn(S, id); S.ev.bump.push(id); return; }
+      s.b.unshift(heads[id]);
+      const ai = S.ap.findIndex(a => a[0] === heads[id][0] && a[1] === heads[id][1]);
+      if (ai >= 0) { const gold = S.ap[ai][2]; S.ap.splice(ai, 1); s.grow += gold ? 3 : 1; s.score += gold ? this.GOLD : this.APPLE; s.apples++; if (gold) s.gold++; S.ev.eat.push(id + (gold ? '*' : '')); }
+      if (s.grow > 0) s.grow--; else s.b.pop();
+    });
+    while (S.ap.length < this.appleTarget(g)) this.spawnApple(S);
+    const sn = {}; Object.keys(S.sn).forEach(id => { const s = S.sn[id]; sn[id] = [s.b.flat(), s.d, s.inv > 0 ? 1 : 0, s.score]; });
+    const m = { t: 'g', k: 'ss', n: S.n, s: sn, a: S.ap, ev: S.ev }; Net.sendGameData(m); App.onGameMsg(m);
+  },
+  /* kurucu cihazın ekran döngüsünden çağrılır */
+  sim(H, dt) {
+    const g = H.room.game; if (!g || g.id !== 'snake') return;
+    if (!this.S) this.initSim(g);
+    if (g.status !== 'play') { if (g.status === 'countdown' && !this.S.sentInit) { this.S.sentInit = 1; const sn = {}; Object.keys(this.S.sn).forEach(id => { const s = this.S.sn[id]; sn[id] = [s.b.flat(), s.d, 0, 0]; }); const m = { t: 'g', k: 'ss', n: 0, s: sn, a: this.S.ap, ev: { eat: [], bump: [] } }; Net.sendGameData(m); App.onGameMsg(m); } return; }
+    this.S.acc += dt * 1000; let k = 0;
+    while (this.S.acc >= g.stepMs && k++ < 4) { this.S.acc -= g.stepMs; this.step(H, g); }
+  },
+  hostTick(H) {
+    const g = H.room.game, now = Date.now();
+    if (g.status === 'countdown' && now >= g.startAt) { g.status = 'play'; if (this.S) this.S.acc = 0; H.broadcast(); }
+    else if (g.status === 'countdown' && this.S && !this.S.sentInit) { /* ilk durum döngüde gönderilir */ }
+    else if (g.status === 'play' && now >= g.endAt) this.endRound(H, g);
+    else if (g.status === 'results' && now >= g.deadline) { if (g.roundNo >= g.total) return H.endGame(); this.newRound(g); H.broadcast(); }
+  },
+  endRound(H, g) {
+    const S = this.S || { sn: {} };
+    g.results = g.order.filter(id => H.player(id)).map(id => { const s = S.sn[id] || { b: [], score: 0, apples: 0, gold: 0 }; return { id, s: s.score, len: s.b.length, ap: s.apples, gold: s.gold }; })
+      .sort((a, b) => b.s - a.s || b.len - a.len);
+    g.results.forEach((r, i) => { r.place = i + 1; r.pts = r.s; const p = H.player(r.id); if (p) p.score += r.pts; g.applesTotal[r.id] = (g.applesTotal[r.id] || 0) + r.ap; if (!g.best || r.len > g.best.len) g.best = { id: r.id, len: r.len }; });
+    g.status = 'results'; g.deadline = Date.now() + this.RESULT_MS; g.event = { kind: 'results', id: ++H.seq }; H.broadcast();
+  },
+  hostPlayerLeft(H) { const g = H.room.game; if (!aliveIds(H).length) return H.endGame(); },
+  publicView(g) {
+    const v = Object.assign({}, g), now = Date.now();
+    v.startIn = g.startAt - now; v.left = Math.max(0, g.endAt - now); v.timeLeft = g.status === 'results' ? Math.max(0, g.deadline - now) : 0;
+    delete v.startAt; delete v.endAt; delete v.deadline; return v;
+  },
+  /* ----- ekran ----- */
+  enter(App) {
+    this.v = { key: '', prev: null, cur: null, beeps: {}, resKey: '', lastDir: -1 };
+    if (!this._bound) {
+      this._bound = true;
+      const cv = $('#snCanvas'); let sx = 0, sy = 0, act = false;
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); act = true; sx = e.clientX; sy = e.clientY; });
+      cv.addEventListener('pointermove', e => { if (!act) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) > 22) { this.turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0)); sx = e.clientX; sy = e.clientY; } });
+      const up = () => { act = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      $$('#snPad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); this.turn(+b.dataset.d); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 150); }));
+      document.addEventListener('keydown', e => { if (App.screen !== 'snake') return; const k = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (k != null) { e.preventDefault(); this.turn(k); } });
+    }
+    requestAnimationFrame(() => this.resize());
+  },
+  turn(d) {
+    const g = App.room && App.room.game; if (!g || g.id !== 'snake') return;
+    Sound.key(); const m = { t: 'g', k: 'sd', d };
+    if (Net.isHost) this.hostHandle(Host, m, Net.myId); else App.sendIntent(m);
+  },
+  onResize() { this.resize(); },
+  resize() { const cv = $('#snCanvas'), wrap = $('#snWrap'); if (!wrap || !wrap.clientWidth) return; const dpr = window.devicePixelRatio || 1; cv.width = Math.round(wrap.clientWidth * dpr); cv.height = Math.round(wrap.clientHeight * dpr); cv.style.width = wrap.clientWidth + 'px'; cv.style.height = wrap.clientHeight + 'px'; },
+  onNet(App, m) {
+    if (m.k !== 'ss') return;
+    const v = this.v, unpack = q => { const out = {}; Object.keys(q.s).forEach(id => { const f = q.s[id][0], b = []; for (let i = 0; i < f.length; i += 2) b.push([f[i], f[i + 1]]); out[id] = { b, d: q.s[id][1], inv: q.s[id][2], sc: q.s[id][3] }; }); return { sn: out, a: q.a, t: performance.now(), n: q.n }; };
+    v.prev = v.cur; v.cur = unpack(m);
+    const me = Net.myId;
+    if (m.ev.eat.some(e => e.startsWith(me))) { if (m.ev.eat.includes(me + '*')) Sound.star(); else Sound.pop(); }
+    if (m.ev.bump.includes(me)) { Sound.crash(); v.bumpT = performance.now(); }
+  },
+  render(App) {
+    const g = App.room.game, v = this.v, key = g.roundNo + '|' + g.seed;
+    if (v.key !== key) { v.key = key; v.prev = null; v.cur = null; v.beeps = {}; v.resKey = ''; $('#snRes').classList.remove('show'); }
+    v.startLocal = performance.now() + g.startIn; v.endLocal = performance.now() + g.left;
+    $('#snRound').textContent = `🐍 Tur ${g.roundNo} / ${g.total}`;
+    this.paintChips(App);
+    if (g.status === 'results') this.paintResults(App);
+  },
+  paintChips(App) {
+    const g = App.room.game, v = this.v, sn = v.cur ? v.cur.sn : {};
+    $('#snPlayers').innerHTML = chipsHTML(g.order, App.room, id => ({ badge: sn[id] ? `<span class="badge ok">${sn[id].sc}</span>` : '', extraStyle: `box-shadow:0 0 0 3px ${g.colors[id]}, 0 4px 0 #e6defc` }));
+  },
+  paintResults(App) {
+    const g = App.room.game, v = this.v; v.resRemain = performance.now() + g.timeLeft;
+    if (v.resKey === v.key) return; v.resKey = v.key;
+    const me = Net.myId, mine = g.results.find(r => r.id === me);
+    if (mine && mine.place === 1) Sound.win(); else Sound.correct();
+    $('#snResTitle').textContent = `🐍 Tur ${g.roundNo} sonuçları`;
+    $('#snResList').innerHTML = g.results.map((r, i) => {
+      const p = App.pById(r.id), md = ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+      return `<div class="rrow ${r.id === me ? 'me' : ''}" style="animation-delay:${i * .12}s"><span class="md">${md}</span><span class="car" style="background:${g.colors[r.id]}">${p.avatar}</span>
+        <span class="nm">${esc(p.name)}</span><span class="tm">🍎 ${r.ap} elma • 📏 ${r.len} boy</span><span class="pt">+${r.pts}</span></div>`;
+    }).join('');
+    $('#snRes').classList.add('show');
+  },
+  loop(App) {
+    const g = App.room.game, v = this.v, now = performance.now();
+    const dt = Math.min(0.1, (now - (v.lastT || now)) / 1000); v.lastT = now;
+    if (Net.isHost) this.sim(Host, dt);
+    const toGo = v.startLocal - now;
+    if (g.status === 'countdown') [3, 2, 1, 0].forEach(n => { if (toGo <= n * 1000 && toGo > n * 1000 - 400 && !v.beeps[n]) { v.beeps[n] = 1; Sound[n ? 'beep' : 'go'](); } });
+    const cd = $('#snCount');
+    if ((g.status === 'countdown' || g.status === 'play') && toGo > -900) { const n = Math.ceil(toGo / 1000); cd.textContent = toGo > 0 ? (n > 3 ? 'Hazır ol!' : n) : 'BAŞLA! 🐍'; cd.className = 'rcount show' + (toGo <= 0 ? ' go' : ''); }
+    else cd.className = 'rcount';
+    const left = g.status === 'countdown' ? g.ms : g.status === 'play' ? Math.max(0, v.endLocal - now) : 0;
+    App.paintTimer('#snTimer', '#snTimerTxt', left, g.ms, '⏱ ', 'sn');
+    const mine = v.cur && v.cur.sn[Net.myId];
+    $('#snScore').textContent = mine ? mine.sc : 0; $('#snLen').textContent = mine ? `📏 ${mine.b.length} boy` : '';
+    if (v.cur && v.cur.n !== v.chipN) { v.chipN = v.cur.n; if (v.cur.n % 4 === 0) this.paintChips(App); }
+    this.draw(App, now);
+    if (g.status === 'results') App.paintTimer('#snResTimer', '#snResTimerTxt', Math.max(0, v.resRemain - now), this.RESULT_MS, '⏭ ', 'sn');
+  },
+  /* ----- çizim: eğik (perspektifli) çimen saha ----- */
+  draw(App, now) {
+    const cv = $('#snCanvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height; if (!W) return;
+    const g = App.room.game, v = this.v, GW = this.GW, GH = this.GH;
+    const y0 = H * 0.1, y1 = H * 0.9, hw = Math.min(W * 0.46, (y1 - y0) * 1.25);
+    const k = y => 0.8 + 0.2 * (y / GH), P = (x, y) => [W / 2 + (x - GW / 2) / (GW / 2) * hw * k(y), y0 + (y1 - y0) * (y / GH)], U = y => hw * 2 / GW * k(y);
+    // arka plan: gökyüzü, tepeler
+    c.fillStyle = this.grad(c, 0, 0, 0, H, [[0, '#9fdcff'], [0.45, '#d9f3ff'], [1, '#bde8a0']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#8fd27a'; c.beginPath(); c.moveTo(0, y0 + H * 0.06); for (let x = 0; x <= W; x += W / 30) c.lineTo(x, y0 - H * 0.02 + Math.sin(x / W * 9 + 1) * H * 0.025); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = '#7cc466'; c.fillRect(0, y0 + H * 0.02, W, H);
+    // saha: tahta çerçeve + yan yüzey (3D)
+    const E = 0.6, Q = [P(-E, -E), P(GW + E, -E), P(GW + E, GH + E), P(-E, GH + E)];
+    c.fillStyle = '#6b4423'; c.beginPath(); c.moveTo(...Q[3]); c.lineTo(...Q[2]); c.lineTo(Q[2][0], Q[2][1] + U(GH) * 0.9); c.lineTo(Q[3][0], Q[3][1] + U(GH) * 0.9); c.fill();
+    c.fillStyle = '#a0683a'; c.beginPath(); Q.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill();
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const a = P(x, y), b = P(x + 1, y), cc = P(x + 1, y + 1), d = P(x, y + 1);
+      c.fillStyle = (x + y) % 2 ? '#8ed46e' : '#9ddc7c'; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.lineTo(...cc); c.lineTo(...d); c.closePath(); c.fill();
+    }
+    c.fillStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(GW, 0)); c.lineTo(...P(GW, 0.5)); c.lineTo(...P(0, 0.5)); c.fill();
+    // nesneleri derinliğe göre topla
+    const ents = [];
+    (g.rocks || []).forEach(([x, y]) => ents.push({ y: y + 0.5, f: () => this.rock(c, P, U, x, y) }));
+    const cur = v.cur, prev = v.prev;
+    if (cur) {
+      cur.a.forEach(([x, y, gold]) => ents.push({ y: y + 0.5, f: () => this.apple(c, P, U, x, y, gold, now) }));
+      const fr = prev ? clamp((now - cur.t) / g.stepMs, 0, 1) : 1;
+      Object.keys(cur.sn).forEach(id => {
+        const s = cur.sn[id], ps = prev && prev.sn[id], col = g.colors[id] || '#2ed38c';
+        const pos = s.b.map((q, i) => { const o = ps && ps.b[i]; if (!o || Math.abs(o[0] - q[0]) + Math.abs(o[1] - q[1]) > 1.5) return q; return [o[0] + (q[0] - o[0]) * fr, o[1] + (q[1] - o[1]) * fr]; });
+        const ghost = s.inv && Math.floor(now / 120) % 2;
+        for (let i = pos.length - 1; i >= 0; i--) { const q = pos[i]; ents.push({ y: q[1] + 0.5 + (i ? 0 : 0.01), f: () => this.seg(c, P, U, q, i, pos.length, col, ghost, i === 0 ? s.d : null, id, now) }); }
+      });
+    }
+    ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
+    if (v.bumpT && now - v.bumpT < 400) { c.fillStyle = `rgba(255,80,80,${0.25 * (1 - (now - v.bumpT) / 400)})`; c.fillRect(0, 0, W, H); }
+  },
+  grad(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; },
+  rock(c, P, U, x, y) {
+    const [sx, sy] = P(x + 0.5, y + 0.75), u = U(y + 0.5);
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(sx, sy, u * 0.55, u * 0.2, 0, 0, 7); c.fill();
+    const g = c.createRadialGradient(sx - u * 0.2, sy - u * 0.6, u * 0.05, sx, sy - u * 0.35, u * 0.65); g.addColorStop(0, '#d5d8e2'); g.addColorStop(1, '#7d8296');
+    c.fillStyle = g; c.beginPath(); c.moveTo(sx - u * 0.52, sy); c.quadraticCurveTo(sx - u * 0.55, sy - u * 0.6, sx - u * 0.1, sy - u * 0.75); c.quadraticCurveTo(sx + u * 0.45, sy - u * 0.7, sx + u * 0.52, sy - u * 0.1); c.quadraticCurveTo(sx + u * 0.3, sy + u * 0.08, sx - u * 0.52, sy); c.fill();
+    c.fillStyle = '#6cc24a'; c.beginPath(); c.arc(sx - u * 0.35, sy - u * 0.05, u * 0.12, 0, 7); c.arc(sx + u * 0.4, sy - u * 0.08, u * 0.1, 0, 7); c.fill();
+  },
+  apple(c, P, U, x, y, gold, now) {
+    const [sx, sy] = P(x + 0.5, y + 0.6), u = U(y + 0.5), b = Math.abs(Math.sin(now / 300 + x * 1.3 + y)) * u * 0.18;
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(sx, sy, u * 0.32, u * 0.12, 0, 0, 7); c.fill();
+    if (gold) {
+      const gl = c.createRadialGradient(sx, sy - u * 0.4 - b, 0, sx, sy - u * 0.4 - b, u * 0.9); gl.addColorStop(0, 'rgba(255,230,120,.75)'); gl.addColorStop(1, 'rgba(255,230,120,0)'); c.fillStyle = gl; c.beginPath(); c.arc(sx, sy - u * 0.4 - b, u * 0.9, 0, 7); c.fill();
+      const g = c.createRadialGradient(sx - u * 0.12, sy - u * 0.52 - b, u * 0.03, sx, sy - u * 0.4 - b, u * 0.38); g.addColorStop(0, '#fff6b0'); g.addColorStop(1, '#e0a400');
+      c.fillStyle = g; c.beginPath(); c.arc(sx - u * 0.1, sy - u * 0.4 - b, u * 0.26, 0, 7); c.arc(sx + u * 0.1, sy - u * 0.4 - b, u * 0.26, 0, 7); c.fill();
+      c.fillStyle = '#3fae5f'; c.beginPath(); c.ellipse(sx + u * 0.1, sy - u * 0.72 - b, u * 0.12, u * 0.05, -0.5, 0, 7); c.fill();
+      const t = (now / 150) % 6.28; c.fillStyle = '#fff'; c.beginPath(); c.arc(sx + Math.cos(t) * u * 0.45, sy - u * 0.45 - b + Math.sin(t) * u * 0.25, u * 0.05, 0, 7); c.fill();
+    } else { const ay = sy - u * 0.38 - b, g = c.createRadialGradient(sx - u * 0.12, ay - u * 0.12, u * 0.03, sx, ay, u * 0.36); g.addColorStop(0, '#ff9a8a'); g.addColorStop(0.55, '#ea2d3a'); g.addColorStop(1, '#a3121e');
+      c.fillStyle = g; c.beginPath(); c.arc(sx - u * 0.1, ay, u * 0.25, 0, 7); c.arc(sx + u * 0.1, ay, u * 0.25, 0, 7); c.fill();
+      c.strokeStyle = '#6b4423'; c.lineWidth = u * 0.05; c.beginPath(); c.moveTo(sx, ay - u * 0.18); c.quadraticCurveTo(sx + u * 0.02, ay - u * 0.32, sx + u * 0.06, ay - u * 0.38); c.stroke();
+      c.fillStyle = '#3fae5f'; c.beginPath(); c.ellipse(sx + u * 0.15, ay - u * 0.33, u * 0.12, u * 0.05, -0.4, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(sx - u * 0.15, ay - u * 0.08, u * 0.06, u * 0.1, -0.4, 0, 7); c.fill(); }
+  },
+  seg(c, P, U, q, i, n, col, ghost, dir, id, now) {
+    const [sx, sy] = P(q[0] + 0.5, q[1] + 0.55), u = U(q[1] + 0.5), head = i === 0, r = u * (head ? 0.5 : 0.44 - Math.min(0.12, i / n * 0.12));
+    c.globalAlpha = ghost ? 0.4 : 1;
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(sx, sy + r * 0.2, r * 0.95, r * 0.35, 0, 0, 7); c.fill();
+    const base = i % 2 ? fShade(col, 0.12) : col, cy = sy - r * 0.7;
+    const g = c.createRadialGradient(sx - r * 0.35, cy - r * 0.4, r * 0.08, sx, cy, r * 1.05); g.addColorStop(0, fShade(base, 0.45)); g.addColorStop(0.6, base); g.addColorStop(1, fShade(base, -0.3));
+    c.fillStyle = g; c.beginPath(); c.arc(sx, cy, r, 0, 7); c.fill();
+    if (!head && i % 3 === 1) { c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(sx, cy - r * 0.35, r * 0.4, r * 0.18, 0, 0, 7); c.fill(); }
+    if (head) {
+      const [dx, dy] = this.DIRS[dir || 0], px = -dy, py = dx;
+      if (Math.floor(now / 400) % 3 === 0) { c.strokeStyle = '#ff3b5c'; c.lineWidth = r * 0.12; c.beginPath(); c.moveTo(sx + dx * r * 0.9, cy + dy * r * 0.6); c.lineTo(sx + dx * r * 1.4, cy + dy * r * 0.9); c.stroke(); }
+      [-1, 1].forEach(sd => { const ex = sx + dx * r * 0.35 + px * sd * r * 0.42, ey = cy + dy * r * 0.25 + py * sd * r * 0.3 - r * 0.25;
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, r * 0.28, 0, 7); c.fill(); c.fillStyle = '#1d1410'; c.beginPath(); c.arc(ex + dx * r * 0.1, ey + dy * r * 0.08, r * 0.14, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + dx * r * 0.1 + r * 0.05, ey + dy * r * 0.08 - r * 0.05, r * 0.05, 0, 7); c.fill(); });
+      const p = App.pById(id); c.font = `${Math.round(u * 0.75)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.avatar, sx, cy - r * 1.9);
+      if (id === Net.myId) { c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(sx, cy - r * 1.15); c.lineTo(sx - r * 0.25, cy - r * 1.45); c.lineTo(sx + r * 0.25, cy - r * 1.45); c.closePath(); c.fill(); }
+    }
+    c.globalAlpha = 1;
+  },
+  endStat(r) {
+    const g = r.game; if (!g || !g.best || !g.best.len) return '';
+    const p = App.pById(g.best.id);
+    return `🐍 En uzun yılan: <b>${p.avatar} ${esc(p.name)}</b> (${g.best.len} boy)`;
+  },
+  playerExtra: (p, g) => `🍎 ${g.applesTotal[p.id] || 0} elma`
+};
+
 const GAMES = {
   wordchain: WordChainTR, wordchain_en: WordChainEN, math: MathRace, color: ColorTrap,
-  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower,
+  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake,
   soon: { id: 'soon', name: 'Yeni Oyun', icon: '🔒', active: false, desc: 'Yakında eklenecek' }
 };
-const GAME_ORDER = ['cook', 'tower', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
+const GAME_ORDER = ['cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
 
 
 /* =====================================================================
@@ -5335,7 +5975,7 @@ const Host = {
   room: null, timer: null, seq: 0,
   init(code, profile) {
     this.room = { code, hostId: Net.myId, version: APP_VERSION, phase: 'room', selectedGame: 'wordchain', rounds: CONFIG.ROUNDS_DEFAULT,
-      opts: { mathLevel: 'kolay', colorLevel: 'kolay', memSize: 'kucuk', raceLen: 'kisa', raceTrack: 'orman', fashTime: 'normal', mazeSize: 'kolay', balloonLevel: 'kolay', cookLevel: 'kolay', cookTime: 'normal', towerLevel: 'kolay' }, players: [mkPlayer(Net.myId, profile)], game: null };
+      opts: { mathLevel: 'kolay', colorLevel: 'kolay', memSize: 'kucuk', raceLen: 'kisa', raceTrack: 'orman', fashTime: 'normal', mazeSize: 'kolay', balloonLevel: 'kolay', cookLevel: 'kolay', cookTime: 'normal', towerLevel: 'kolay', footTime: 'kisa', snakeSpeed: 'normal', snakeTime: 'kisa' }, players: [mkPlayer(Net.myId, profile)], game: null };
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 200);
     this.broadcast();
   },
@@ -5412,7 +6052,7 @@ const Confetti = {
   }
 };
 
-const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower'];
+const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake'];
 const App = {
   profile: null, room: null, screen: null, code: '', lastEventId: 0, popT: null, waitState: null, activeGame: null,
   init() {
