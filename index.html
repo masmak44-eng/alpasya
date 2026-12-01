@@ -1118,7 +1118,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.6.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.7.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -2551,102 +2551,161 @@ function fShade(hex, amt) {   // amt < 0 koyulaştır, > 0 açıklaştır
   r = Math.round(r + (f - r) * p); g = Math.round(g + (f - g) * p); b = Math.round(b + (f - b) * p);
   return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
 }
+/* ---------- Moda Atölyesi: bebek çizimi v2 (özgün, gölgeli, gerçekçi oranlar) ---------- */
+let F_UID = 0;
 function dollSVG(o, opt) {
   o = fSanitize(o); opt = opt || {};
-  const skin = F_SKIN[o.skin], skinD = fShade(skin, -0.18);
-  const col = k => F_PARTS[k].pal[o[k][1]];
-  const st = k => o[k][0];
-  const hc = col('hair'), hcD = fShade(hc, -0.25), hcL = fShade(hc, 0.25);
-  const L = [];   // katmanlar
-  const ol = c => `stroke="${fShade(c, -0.28)}" stroke-width="2.5" stroke-linejoin="round"`;
-  const dressOn = st('dress') !== 'yok';
-  /* --- 1) saçın arka kısmı --- */
-  const hs = st('hair');
-  if (hs === 'uzun') L.push(`<path d="M88 112 Q84 40 150 40 Q216 40 212 112 L220 268 Q186 284 150 280 Q114 284 80 268 Z" fill="${hc}" ${ol(hc)}/>`);
-  if (hs === 'atkuyrugu') L.push(`<path d="M190 70 Q246 70 250 140 Q254 210 226 250 Q236 196 214 150 Q204 120 186 104 Z" fill="${hc}" ${ol(hc)}/>`);
-  if (hs === 'kivircik') { let s = ''; for (let i = 0; i < 16; i++) { const a = Math.PI * (0.95 + i / 15 * 1.1), r = 64; s += `<circle cx="${150 + Math.cos(a) * r}" cy="${112 + Math.sin(a) * r * 0.95 + (i % 2 ? 6 : 0)}" r="${20 + (i % 3) * 3}"/>`; }
-    for (let i = 0; i < 6; i++) s += `<circle cx="${96 + (i % 2) * 108 + (i > 3 ? (i % 2 ? -6 : 6) : 0)}" cy="${150 + Math.floor(i / 2) * 26}" r="20"/>`;
-    L.push(`<g fill="${hc}" ${ol(hc)}>${s}</g>`); }
-  if (hs === 'orgu') { let s = ''; [[98, 1], [202, -1]].forEach(([x, d]) => { for (let i = 0; i < 6; i++) s += `<ellipse cx="${x - d * i * 1.5}" cy="${160 + i * 20}" rx="13" ry="12"/>`; s += `<circle cx="${x - d * 9}" cy="${284}" r="7" fill="${col('head') && F_PAL[0]}"/>`; }); L.push(`<g fill="${hc}" ${ol(hc)}>${s}</g>`); }
-  if (hs === 'kisa') L.push(`<circle cx="150" cy="106" r="62" fill="${hc}" ${ol(hc)}/>`);
-  if (hs === 'topuz') L.push(`<g fill="${hc}" ${ol(hc)}><circle cx="104" cy="62" r="24"/><circle cx="196" cy="62" r="24"/></g>`);
-  /* --- 2) bacaklar, kollar, gövde (ten) --- */
-  L.push(`<g stroke="${skin}" stroke-width="24" stroke-linecap="round" fill="none"><path d="M134 300 L132 456"/><path d="M166 300 L168 456"/></g>`);
-  L.push(`<g stroke="${skin}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M116 196 Q96 240 88 300"/><path d="M184 196 Q204 240 212 300"/></g>`);
-  L.push(`<g fill="${skin}"><circle cx="87" cy="306" r="11.5"/><circle cx="213" cy="306" r="11.5"/></g>`);
-  L.push(`<path d="M114 186 Q150 178 186 186 L182 298 Q150 304 118 298 Z" fill="${skin}"/>`);
-  /* --- 3) ayakkabılar --- */
-  const sc = col('shoes'), scD = fShade(sc, -0.3);
-  const shoe = (x, f) => {   // f: 1 sol, -1 sağ (dışa bakan uç)
-    const s = st('shoes');
-    const sole = `M${x - 14 * f} 470 Q${x - 26 * f} 470 ${x - 26 * f} 462`;
-    if (s === 'spor') return `<path d="M${x + 13 * f} 446 L${x + 14 * f} 472 L${x - 28 * f} 472 Q${x - 30 * f} 456 ${x - 14 * f} 450 Z" fill="#fff" ${ol('#dddddd')}/><path d="M${x + 13 * f} 466 L${x - 29 * f} 466" stroke="${sc}" stroke-width="5"/><path d="M${x - 2 * f} 452 L${x - 10 * f} 460 M${x + 6 * f} 452 L${x - 2 * f} 461" stroke="${sc}" stroke-width="3"/>`;
-    if (s === 'bot') return `<path d="M${x + 14 * f} 404 L${x + 14 * f} 474 L${x - 28 * f} 474 Q${x - 30 * f} 456 ${x - 13 * f} 452 L${x - 13 * f} 404 Z" fill="${sc}" ${ol(sc)}/><path d="M${x + 14 * f} 410 L${x - 13 * f} 410" stroke="${fShade(sc, 0.3)}" stroke-width="6"/>`;
-    if (s === 'babet') return `<path d="M${x + 13 * f} 456 L${x + 14 * f} 472 L${x - 27 * f} 472 Q${x - 28 * f} 460 ${x - 13 * f} 458 Z" fill="${sc}" ${ol(sc)}/><circle cx="${x - 12 * f}" cy="462" r="4" fill="${fShade(sc, 0.45)}"/>`;
-    return `<ellipse cx="${x - 7 * f}" cy="464" rx="21" ry="9" fill="${skin}"/><path d="M${x + 14 * f} 472 L${x - 29 * f} 472" stroke="${scD}" stroke-width="5" stroke-linecap="round"/><path d="M${x + 10 * f} 452 L${x - 22 * f} 466 M${x - 22 * f} 456 L${x + 6 * f} 468" stroke="${sc}" stroke-width="4" stroke-linecap="round"/>`;
+  const U = 'd' + (++F_UID), defs = [], gcache = {};
+  const lin = (c, a = 0.22, b = -0.18, dir = 'v') => {        // kumaş: üstten ışık alan dikey gradyan
+    const k = c + a + b + dir; if (gcache[k]) return gcache[k];
+    const id = `${U}g${Object.keys(gcache).length}`;
+    defs.push(dir === 'v'
+      ? `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fShade(c, a)}"/><stop offset="1" stop-color="${fShade(c, b)}"/></linearGradient>`
+      : `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${fShade(c, b)}"/><stop offset=".45" stop-color="${fShade(c, a)}"/><stop offset="1" stop-color="${fShade(c, b)}"/></linearGradient>`);
+    return (gcache[k] = `url(#${id})`);
   };
-  L.push(shoe(132, 1) + shoe(168, -1));
-  /* --- 4) alt giysi (elbise yoksa) --- */
-  const bc = col('bottom'), bcD = fShade(bc, -0.2);
+  const rad = (c, a = 0.25, b = -0.15) => {
+    const k = 'r' + c + a + b; if (gcache[k]) return gcache[k];
+    const id = `${U}g${Object.keys(gcache).length}`;
+    defs.push(`<radialGradient id="${id}" cx=".42" cy=".35" r=".75"><stop offset="0" stop-color="${fShade(c, a)}"/><stop offset="1" stop-color="${fShade(c, b)}"/></radialGradient>`);
+    return (gcache[k] = `url(#${id})`);
+  };
+  const skin = F_SKIN[o.skin], skinD = fShade(skin, -0.16), skinDD = fShade(skin, -0.3);
+  const col = k => F_PARTS[k].pal[o[k][1]], st = k => o[k][0];
+  const hc = col('hair'), hcD = fShade(hc, -0.3), hcL = fShade(hc, 0.3);
+  const ol = (c, w = 1.8) => `stroke="${fShade(c, -0.32)}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const L = [], dressOn = st('dress') !== 'yok', hs = st('hair');
+  const hairFill = lin(hc, 0.25, -0.2);
+  /* ===== 1) saçın arka kısmı ===== */
+  if (hs === 'uzun') L.push(`<path d="M104 92 Q100 28 150 26 Q200 28 196 92 Q204 170 210 236 Q196 262 172 258 L150 250 L128 258 Q104 262 90 236 Q96 170 104 92 Z" fill="${hairFill}" ${ol(hc)}/>
+    <path d="M116 120 Q112 190 112 240 M184 120 Q188 190 188 240 M126 140 Q124 200 128 248 M174 140 Q176 200 172 248" stroke="${hcD}" stroke-width="2" fill="none" opacity=".45"/>`);
+  if (hs === 'atkuyrugu') L.push(`<path d="M184 52 Q236 56 238 126 Q240 196 214 252 Q214 210 206 170 Q198 128 180 100 Z" fill="${hairFill}" ${ol(hc)}/><path d="M212 90 Q224 150 214 228" stroke="${hcD}" stroke-width="2" fill="none" opacity=".45"/>`);
+  if (hs === 'kivircik') {
+    let s = '';
+    for (let i = 0; i < 18; i++) { const a = Math.PI * (0.92 + i / 17 * 1.16), r = 52; s += `<circle cx="${(150 + Math.cos(a) * r).toFixed(1)}" cy="${(92 + Math.sin(a) * r * 1.05 + (i % 2 ? 5 : 0)).toFixed(1)}" r="${17 + (i % 3) * 3}"/>`; }
+    for (let i = 0; i < 8; i++) s += `<circle cx="${(104 + (i % 2) * 92 + (i % 4 > 1 ? (i % 2 ? -8 : 8) : 0))}" cy="${128 + Math.floor(i / 2) * 22}" r="${17 + (i % 3) * 2}"/>`;
+    L.push(`<g fill="${hairFill}" ${ol(hc)}>${s}</g>`);
+  }
+  if (hs === 'orgu') {
+    let s = '';
+    [[110, 1], [190, -1]].forEach(([x, d]) => { for (let i = 0; i < 8; i++) s += `<ellipse cx="${x - d * (i % 2 ? 3 : -3)}" cy="${128 + i * 17}" rx="10.5" ry="11" fill="${hairFill}" ${ol(hc)}/>`; s += `<circle cx="${x}" cy="${268}" r="6" fill="#ff5fa8" stroke="#fff" stroke-width="1.5"/><path d="M${x - 5} 274 Q${x} 292 ${x + 5} 274" fill="${hc}"/>`; });
+    L.push(s);
+  }
+  if (hs === 'kisa') L.push(`<path d="M104 96 Q98 30 150 28 Q202 30 196 96 Q198 124 186 136 L114 136 Q102 124 104 96 Z" fill="${hairFill}" ${ol(hc)}/>`);
+  if (hs === 'topuz') L.push(`<circle cx="112" cy="40" r="22" fill="${hairFill}" ${ol(hc)}/><circle cx="188" cy="40" r="22" fill="${hairFill}" ${ol(hc)}/><path d="M100 36 Q112 26 124 34 M176 34 Q188 26 200 36" stroke="${hcL}" stroke-width="2.5" fill="none" opacity=".7"/>`);
+  /* ===== 2) bacaklar, kollar, gövde ===== */
+  const legF = lin(skin, 0.08, -0.12, 'h');
+  L.push(`<path d="M124 292 Q122 350 126 410 Q128 470 130 528 L142 528 Q146 470 148 410 Q151 350 149 292 Z" fill="${legF}"/>
+    <path d="M176 292 Q178 350 174 410 Q172 470 170 528 L158 528 Q154 470 152 410 Q149 350 151 292 Z" fill="${legF}"/>
+    <path d="M131 408 Q137 412 144 408 M156 408 Q163 412 169 408" stroke="${skinD}" stroke-width="1.5" fill="none" opacity=".6"/>`);
+  const armF = lin(skin, 0.1, -0.12, 'h');
+  const arm = (x, s) => `<path d="M${x} 180 Q${x - s * 14} 214 ${x - s * 16} 254 Q${x - s * 18} 292 ${x - s * 20} 322 L${x - s * 8} 324 Q${x - s * 6} 292 ${x - s * 2} 256 Q${x + s * 2} 218 ${x + s * 12} 190 Z" fill="${armF}"/>`;
+  L.push(arm(116, 1) + arm(184, -1));
+  L.push(`<ellipse cx="98" cy="334" rx="8.5" ry="13" fill="${skin}"/><ellipse cx="202" cy="334" rx="8.5" ry="13" fill="${skin}"/><path d="M93 340 Q96 346 100 344 M207 340 Q204 346 200 344" stroke="${skinD}" stroke-width="1.2" fill="none"/>`);
+  L.push(`<path d="M112 176 Q150 166 188 176 Q186 210 180 232 Q174 250 172 262 Q182 280 180 300 L120 300 Q118 280 128 262 Q126 250 120 232 Q114 210 112 176 Z" fill="${lin(skin, 0.08, -0.1)}"/>`);
+  /* ===== 3) ayakkabılar ===== */
+  const sc = col('shoes'), scD = fShade(sc, -0.35), sF = lin(sc, 0.3, -0.15);
+  const shoe = (x, f) => {   // f: 1 sol ayak (uç sola), -1 sağ ayak
+    const s = st('shoes');
+    if (s === 'spor') return `<path d="M${x + 9 * f} 520 L${x + 10 * f} 548 Q${x - 2 * f} 554 ${x - 24 * f} 550 Q${x - 28 * f} 538 ${x - 12 * f} 524 Z" fill="${lin('#ffffff', 0, -0.12)}" ${ol('#e2e2e2', 1.6)}/>
+      <path d="M${x + 10 * f} 546 Q${x - 6 * f} 552 ${x - 26 * f} 547" stroke="${sc}" stroke-width="4" fill="none"/><path d="M${x - 3 * f} 528 L${x - 11 * f} 536 M${x + 4 * f} 527 L${x - 4 * f} 537" stroke="${sc}" stroke-width="2.4"/>`;
+    if (s === 'bot') return `<path d="M${x + 11 * f} 464 L${x + 11 * f} 550 Q${x - 4 * f} 556 ${x - 24 * f} 552 Q${x - 28 * f} 536 ${x - 11 * f} 524 L${x - 10 * f} 464 Z" fill="${sF}" ${ol(sc)}/><path d="M${x + 12 * f} 470 L${x - 11 * f} 470" stroke="${fShade(sc, 0.35)}" stroke-width="7"/><path d="M${x + 11 * f} 548 Q${x - 6 * f} 554 ${x - 25 * f} 549" stroke="${scD}" stroke-width="4" fill="none"/>`;
+    if (s === 'babet') return `<path d="M${x + 9 * f} 528 L${x + 10 * f} 548 Q${x - 4 * f} 553 ${x - 24 * f} 549 Q${x - 26 * f} 536 ${x - 11 * f} 530 Q${x - 2 * f} 534 ${x + 9 * f} 528 Z" fill="${sF}" ${ol(sc)}/><path d="M${x - 9 * f} 532 l-4 -3 0 6 z M${x - 9 * f} 532 l4 -3 0 6 z" fill="${fShade(sc, 0.5)}"/>`;
+    return `<path d="M${x + 9 * f} 526 Q${x + 10 * f} 548 ${x} 550 Q${x - 20 * f} 552 ${x - 24 * f} 546 Q${x - 20 * f} 534 ${x - 10 * f} 528 Z" fill="${skin}"/><path d="M${x + 11 * f} 550 Q${x - 6 * f} 556 ${x - 26 * f} 550" stroke="${scD}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M${x + 8 * f} 532 L${x - 18 * f} 544 M${x - 16 * f} 534 L${x + 6 * f} 546 M${x + 9 * f} 524 Q${x} 530 ${x - 8 * f} 524" stroke="${sc}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+  };
+  L.push(shoe(136, 1) + shoe(164, -1));
+  /* ===== 4) alt giysi ===== */
+  const bc = col('bottom'), bcD = fShade(bc, -0.25), bF = lin(bc, 0.22, -0.18);
   if (!dressOn) {
     const b = st('bottom');
-    if (b === 'etek') L.push(`<path d="M116 288 L184 288 L206 372 Q150 384 94 372 Z" fill="${bc}" ${ol(bc)}/><path d="M136 296 L126 374 M150 296 L150 378 M164 296 L174 374" stroke="${bcD}" stroke-width="2.5" fill="none"/>`);
-    if (b === 'kabarik') { let w = ''; for (let i = 0; i < 9; i++) w += `Q${94 + i * 14 + 7} ${i % 2 ? 360 : 372} ${94 + (i + 1) * 14} 362 `; L.push(`<path d="M116 288 L184 288 Q214 320 220 358 ${''}L220 362 Q150 382 80 362 Q86 320 116 288 Z" fill="${fShade(bc, 0.35)}" ${ol(bc)}/><path d="M116 288 L184 288 Q206 316 210 348 Q150 364 90 348 Q94 316 116 288 Z" fill="${bc}" ${ol(bc)}/><g fill="#fff" opacity=".8"><circle cx="120" cy="330" r="2.5"/><circle cx="160" cy="320" r="2.5"/><circle cx="186" cy="336" r="2.5"/><circle cx="140" cy="346" r="2"/></g>`); }
-    if (b === 'pantolon') L.push(`<path d="M116 288 L184 288 L182 452 L154 452 L150 320 L146 452 L118 452 Z" fill="${bc}" ${ol(bc)}/><path d="M116 296 L184 296" stroke="${bcD}" stroke-width="5"/><path d="M150 300 L150 320" stroke="${bcD}" stroke-width="2.5"/>`);
-    if (b === 'sort') L.push(`<path d="M116 288 L184 288 L188 352 L154 354 L150 322 L146 354 L112 352 Z" fill="${bc}" ${ol(bc)}/><path d="M116 296 L184 296" stroke="${bcD}" stroke-width="5"/>`);
+    if (b === 'etek') L.push(`<path d="M124 256 L176 256 Q190 300 200 360 Q150 374 100 360 Q110 300 124 256 Z" fill="${bF}" ${ol(bc)}/>
+      <path d="M140 266 L130 362 M150 266 L150 368 M160 266 L170 362" stroke="${bcD}" stroke-width="2" fill="none" opacity=".7"/><path d="M124 262 L176 262" stroke="${bcD}" stroke-width="5"/>`);
+    if (b === 'kabarik') { let w = '', w2 = ''; for (let i = 0; i < 10; i++) { const x0 = 92 + i * 11.6; w += `Q${x0 + 5.8} ${i % 2 ? 354 : 346} ${x0 + 11.6} 350 `; w2 += `Q${x0 + 5.8} ${i % 2 ? 340 : 334} ${x0 + 11.6} 337 `; }
+      L.push(`        <path d="M124 256 L176 256 Q200 294 208 350 L92 350 Q100 294 124 256 Z" fill="${lin(fShade(bc, 0.45), 0.1, -0.1)}" opacity=".9"/><path d="M92 350 ${w}" fill="${lin(fShade(bc, 0.45), 0.1, -0.1)}" stroke="${fShade(bc, 0.1)}" stroke-width="1.5"/>
+        <path d="M124 256 L176 256 Q196 290 202 336 L98 336 Q104 290 124 256 Z" fill="${bF}"/><path d="M98 337 ${w2}" fill="${bF}" stroke="${bcD}" stroke-width="1.5"/>
+        <path d="M124 262 L176 262" stroke="${bcD}" stroke-width="5"/><g fill="#fff" opacity=".85"><circle cx="120" cy="300" r="2"/><circle cx="160" cy="290" r="2.2"/><circle cx="182" cy="318" r="2"/><circle cx="140" cy="322" r="1.8"/><circle cx="108" cy="328" r="1.6"/></g>`); }
+    if (b === 'pantolon') L.push(`<path d="M122 256 L178 256 Q182 290 178 330 L172 524 L152 524 L151 320 L149 320 L148 524 L128 524 L122 330 Q118 290 122 256 Z" fill="${lin(bc, 0.15, -0.2, 'h')}" ${ol(bc)}/>
+      <path d="M122 264 L178 264" stroke="${bcD}" stroke-width="6"/><path d="M150 268 L150 320" stroke="${bcD}" stroke-width="1.8"/><path d="M138 300 Q140 420 138 520 M162 300 Q160 420 162 520" stroke="${fShade(bc, 0.2)}" stroke-width="1.6" opacity=".5" fill="none"/><circle cx="150" cy="268" r="2.4" fill="#ffd23f"/>`);
+    if (b === 'sort') L.push(`<path d="M122 256 L178 256 Q184 292 184 336 L156 338 L151 312 L149 312 L144 338 L116 336 Q116 292 122 256 Z" fill="${lin(bc, 0.15, -0.2, 'h')}" ${ol(bc)}/><path d="M122 264 L178 264" stroke="${bcD}" stroke-width="6"/><path d="M118 330 L146 332 M154 332 L182 330" stroke="${bcD}" stroke-width="3"/>`);
   }
-  /* --- 5) üst giysi ya da elbise --- */
-  const tc = col('top'), tcD = fShade(tc, -0.2), tcL = fShade(tc, 0.3);
-  const sleeve = (len, w, c) => `<g stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"><path d="M116 196 Q${116 - 20 * len} ${196 + 44 * len} ${116 - 28 * len} ${196 + 104 * len}"/><path d="M184 196 Q${184 + 20 * len} ${196 + 44 * len} ${184 + 28 * len} ${196 + 104 * len}"/></g>`;
-  const body = (c, y2) => `<path d="M110 186 Q150 174 190 186 L188 ${y2} Q150 ${y2 + 8} 112 ${y2} Z" fill="${c}" ${ol(c)}/>`;
+  /* ===== 5) üst giysi ya da elbise ===== */
+  const tc = col('top'), tcD = fShade(tc, -0.25), tcL = fShade(tc, 0.35), tF = lin(tc, 0.22, -0.18);
+  const longSleeve = (c, w) => {
+    const sl = (x, s) => `<path d="M${x} 176 Q${x - s * 16} 212 ${x - s * 18} 254 Q${x - s * 20} 292 ${x - s * 22} 322 L${x - s * 6} 326 Q${x - s * 4} 292 ${x} 258 Q${x + s * 4} 218 ${x + s * 16} 188 Z" fill="${lin(c, 0.2, -0.2, 'h')}" ${ol(c)}/>`;
+    return sl(116, 1) + sl(184, -1);
+  };
+  const shortSleeve = c => `<path d="M114 176 Q96 190 94 216 L114 222 Q118 200 126 186 Z" fill="${lin(c, 0.2, -0.15)}" ${ol(c)}/><path d="M186 176 Q204 190 206 216 L186 222 Q182 200 174 186 Z" fill="${lin(c, 0.2, -0.15)}" ${ol(c)}/>`;
+  const body = (c, y2) => `<path d="M110 176 Q150 164 190 176 Q188 210 182 236 Q178 256 182 ${y2} Q150 ${y2 + 8} 118 ${y2} Q122 256 118 236 Q112 210 110 176 Z" fill="${lin(c, 0.22, -0.18)}" ${ol(c)}/>`;
   if (!dressOn) {
     const t = st('top');
-    if (t === 'tisort') L.push(sleeve(0.3, 30, tc) + body(tc, 300) + `<path d="M136 182 Q150 196 164 182" stroke="${tcD}" stroke-width="3" fill="none"/>`);
-    if (t === 'bluz') { let r = ''; for (let i = 0; i < 7; i++) r += `<circle cx="${115 + i * 11.7}" cy="302" r="8"/>`; L.push(`<g fill="${tcL}" ${ol(tc)}>${r}</g>` + body(tc, 298) + `<g fill="${tc}" ${ol(tc)}><circle cx="114" cy="198" r="17"/><circle cx="186" cy="198" r="17"/></g><path d="M138 180 Q150 200 162 180" fill="${tcL}" ${ol(tc)}/><g fill="${tcL}"><circle cx="150" cy="216" r="3"/><circle cx="150" cy="236" r="3"/><circle cx="150" cy="256" r="3"/></g>`); }
-    if (t === 'kazak') L.push(sleeve(1, 25, tc) + `<g stroke="${tcD}" stroke-width="25" stroke-linecap="butt"><path d="M90 284 L88 296"/><path d="M210 284 L212 296"/></g>` + body(tc, 302) + `<rect x="136" y="170" width="28" height="18" rx="7" fill="${tcD}"/><path d="M114 294 L186 294" stroke="${tcD}" stroke-width="8"/><path d="M128 220 L172 220 M124 244 L176 244" stroke="${tcL}" stroke-width="4" stroke-dasharray="6 6"/>`);
-    if (t === 'hirka') L.push(body('#ffffff', 298) + sleeve(1, 24, tc) + `<path d="M110 186 Q130 180 140 184 L146 300 Q128 304 112 298 Z" fill="${tc}" ${ol(tc)}/><path d="M190 186 Q170 180 160 184 L154 300 Q172 304 188 298 Z" fill="${tc}" ${ol(tc)}/><g fill="${tcD}"><circle cx="141" cy="222" r="3.5"/><circle cx="142" cy="250" r="3.5"/><circle cx="143" cy="278" r="3.5"/></g><path d="M118 270 h18 v14 h-18 z M164 270 h18 v14 h-18 z" fill="${tcD}" opacity=".5"/>`);
-    if (t === 'kapusonlu') L.push(`<path d="M104 196 Q100 160 150 158 Q200 160 196 196 Z" fill="${tcD}" ${ol(tc)}/>` + sleeve(1, 26, tc) + body(tc, 302) + `<rect x="124" y="250" width="52" height="30" rx="10" fill="${tcD}" opacity=".55"/><path d="M142 188 L140 214 M158 188 L160 214" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="216" r="3" fill="#fff"/><circle cx="160" cy="216" r="3" fill="#fff"/>`);
+    if (t === 'tisort') L.push(shortSleeve(tc) + body(tc, 282) + `<path d="M136 170 Q150 186 164 170" stroke="${tcD}" stroke-width="3" fill="none"/><path d="M130 220 Q150 226 170 220" stroke="${tcD}" stroke-width="1.4" opacity=".5" fill="none"/>`);
+    if (t === 'bluz') { let r = ''; for (let i = 0; i < 8; i++) r += `<path d="M${116 + i * 8.5} 276 q4.25 10 8.5 0" />`;
+      L.push(`<g fill="${tcL}" stroke="${tcD}" stroke-width="1.4">${r}</g>` + body(tc, 278) + `<ellipse cx="112" cy="190" rx="17" ry="15" fill="${rad(tc, 0.35, -0.1)}" ${ol(tc)}/><ellipse cx="188" cy="190" rx="17" ry="15" fill="${rad(tc, 0.35, -0.1)}" ${ol(tc)}/>
+        <path d="M134 168 Q150 192 166 168 Q150 178 134 168 Z" fill="${tcL}" ${ol(tc, 1.4)}/><g fill="${tcL}" stroke="${tcD}" stroke-width="1"><circle cx="150" cy="204" r="3"/><circle cx="150" cy="226" r="3"/><circle cx="150" cy="248" r="3"/></g>`); }
+    if (t === 'kazak') L.push(longSleeve(tc) + body(tc, 286) + `<path d="M136 160 L164 160 L166 180 Q150 186 134 180 Z" fill="${tF}" ${ol(tc)}/><path d="M118 280 Q150 290 182 280" stroke="${tcD}" stroke-width="8" fill="none"/>
+      <path d="M93 314 L107 316 M207 314 L193 316" stroke="${tcD}" stroke-width="8" stroke-linecap="round"/><path d="M128 206 L172 206 M126 226 L174 226 M128 246 L172 246" stroke="${tcL}" stroke-width="3" stroke-dasharray="5 5" opacity=".8"/>`);
+    if (t === 'hirka') L.push(body('#ffffff', 282) + longSleeve(tc) + `<path d="M110 176 Q128 168 140 172 L146 288 Q128 292 116 284 Q120 256 118 236 Q112 210 110 176 Z" fill="${lin(tc, 0.2, -0.18)}" ${ol(tc)}/><path d="M190 176 Q172 168 160 172 L154 288 Q172 292 184 284 Q180 256 182 236 Q188 210 190 176 Z" fill="${lin(tc, 0.2, -0.18)}" ${ol(tc)}/>
+      <g fill="${tcD}"><circle cx="142" cy="206" r="3"/><circle cx="143" cy="232" r="3"/><circle cx="144" cy="258" r="3"/></g><path d="M120 252 h16 v14 h-16 z M164 252 h16 v14 h-16 z" fill="${tcD}" opacity=".35"/>`);
+    if (t === 'kapusonlu') L.push(`<path d="M114 182 Q106 146 150 142 Q194 146 186 182 Q150 172 114 182 Z" fill="${lin(tcD, 0.1, -0.1)}" ${ol(tc)}/>` + longSleeve(tc) + body(tc, 288) + `<path d="M126 236 Q150 230 174 236 L172 266 Q150 272 128 266 Z" fill="${tcD}" opacity=".45"/>
+      <path d="M142 176 L140 206 M158 176 L160 206" stroke="#ffffff" stroke-width="2.4"/><circle cx="140" cy="208" r="3" fill="#fff"/><circle cx="160" cy="208" r="3" fill="#fff"/><path d="M118 282 Q150 292 182 282" stroke="${tcD}" stroke-width="7" fill="none"/>`);
   } else {
-    const dc = col('dress'), dcD = fShade(dc, -0.2), dcL = fShade(dc, 0.35), d = st('dress');
-    if (d === 'prenses') L.push(`<path d="M120 270 L180 270 Q238 384 250 446 Q150 470 50 446 Q62 384 120 270 Z" fill="${dc}" ${ol(dc)}/><path d="M124 276 L176 276 Q212 360 222 412 Q150 428 78 412 Q88 360 124 276 Z" fill="${dcL}" opacity=".55"/><path d="M114 186 Q150 176 186 186 L180 278 L120 278 Z" fill="${dc}" ${ol(dc)}/><g fill="${dcL}" ${ol(dc)}><circle cx="114" cy="196" r="16"/><circle cx="186" cy="196" r="16"/></g><path d="M120 272 L180 272" stroke="${dcD}" stroke-width="8"/><circle cx="150" cy="272" r="7" fill="${dcL}" ${ol(dc)}/><g fill="#fff"><path d="M90 400 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M200 380 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M150 330 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`);
-    if (d === 'yazlik') { let dots = ''; [[130, 230], [168, 222], [150, 260], [118, 300], [182, 300], [140, 330], [170, 340], [108, 350], [196, 352], [150, 300]].forEach(([x, y]) => dots += `<circle cx="${x}" cy="${y}" r="5"/>`);
-      L.push(`<path d="M126 182 L128 202 M174 182 L172 202" stroke="${dcD}" stroke-width="5" stroke-linecap="round"/><path d="M116 198 Q150 190 184 198 L186 268 L216 372 Q150 388 84 372 L114 268 Z" fill="${dc}" ${ol(dc)}/><g fill="#fff" opacity=".85">${dots}</g><path d="M114 268 Q150 276 186 268" stroke="${dcD}" stroke-width="4" fill="none"/>`); }
-    if (d === 'abiye') L.push(`<path d="M114 190 Q150 180 186 190 L182 290 Q198 400 208 462 Q150 474 92 462 Q102 400 118 290 Z" fill="${dc}" ${ol(dc)}/><path d="M118 290 Q150 300 182 290" stroke="${dcL}" stroke-width="7" fill="none"/><path d="M160 300 Q168 390 176 460" stroke="${dcL}" stroke-width="3" fill="none" opacity=".7"/><g fill="#fff" opacity=".9"><circle cx="134" cy="210" r="2"/><circle cx="166" cy="230" r="2"/><circle cx="142" cy="380" r="2"/><circle cx="172" cy="420" r="2"/><circle cx="126" cy="440" r="2"/></g>`);
+    const dc = col('dress'), dcD = fShade(dc, -0.25), dcL = fShade(dc, 0.4), d = st('dress'), dF = lin(dc, 0.25, -0.2);
+    if (d === 'prenses') L.push(`<path d="M126 254 L174 254 Q226 380 244 538 Q150 562 56 538 Q74 380 126 254 Z" fill="${dF}" ${ol(dc)}/>
+      <path d="M130 262 Q120 400 98 530 M150 262 L150 548 M170 262 Q180 400 202 530" stroke="${dcD}" stroke-width="1.6" fill="none" opacity=".5"/>
+      <path d="M130 264 Q166 330 214 470 Q150 486 92 470 Q116 360 130 264 Z" fill="${dcL}" opacity=".35"/>
+      <path d="M114 176 Q150 166 186 176 Q182 220 176 258 L124 258 Q118 220 114 176 Z" fill="${dF}" ${ol(dc)}/>
+      <ellipse cx="112" cy="188" rx="16" ry="14" fill="${rad(dc, 0.4, -0.05)}" ${ol(dc)}/><ellipse cx="188" cy="188" rx="16" ry="14" fill="${rad(dc, 0.4, -0.05)}" ${ol(dc)}/>
+      <path d="M124 254 Q150 262 176 254" stroke="${dcL}" stroke-width="7" fill="none"/><circle cx="150" cy="258" r="6" fill="${dcL}" ${ol(dc)}/>
+      <g fill="#fff" opacity=".95"><path d="M92 470 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M200 430 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M150 360 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M120 400 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z"/></g>`);
+    if (d === 'yazlik') { let dots = ''; [[134, 214], [166, 206], [150, 240], [122, 290], [178, 290], [140, 320], [166, 330], [110, 350], [192, 352], [150, 290], [128, 370], [172, 372]].forEach(([x, y]) => dots += `<circle cx="${x}" cy="${y}" r="4.5"/>`);
+      L.push(`<path d="M130 172 L131 194 M170 172 L169 194" stroke="${dcD}" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M118 190 Q150 182 182 190 Q180 228 176 252 Q194 310 214 382 Q150 398 86 382 Q106 310 124 252 Q120 228 118 190 Z" fill="${dF}" ${ol(dc)}/>
+        <g fill="#fff" opacity=".85">${dots}</g><path d="M124 252 Q150 260 176 252" stroke="${dcD}" stroke-width="4" fill="none"/><path d="M96 380 Q150 394 204 380" stroke="${dcL}" stroke-width="3" fill="none"/>`); }
+    if (d === 'abiye') L.push(`<path d="M114 178 Q150 168 186 178 Q182 220 176 256 Q182 300 180 400 Q196 470 212 548 Q150 562 88 548 Q104 470 120 400 Q118 300 124 256 Q118 220 114 178 Z" fill="${lin(dc, 0.3, -0.25, 'h')}" ${ol(dc)}/>
+      <path d="M124 256 Q150 266 176 256" stroke="${dcL}" stroke-width="6" fill="none"/><path d="M164 268 Q170 400 190 540" stroke="${dcL}" stroke-width="2.5" fill="none" opacity=".6"/>
+      <g fill="#fff" opacity=".9"><circle cx="134" cy="200" r="1.8"/><circle cx="166" cy="220" r="1.8"/><circle cx="142" cy="400" r="1.8"/><circle cx="172" cy="460" r="1.8"/><circle cx="124" cy="500" r="1.8"/><circle cx="150" cy="330" r="1.8"/></g>`);
   }
-  /* --- 6) boyun, kulaklar, baş, yüz --- */
-  L.push(`<rect x="140" y="156" width="20" height="30" rx="8" fill="${skin}"/><path d="M140 176 Q150 184 160 176" stroke="${skinD}" stroke-width="2" fill="none" opacity=".5"/>`);
-  L.push(`<g fill="${skin}"><circle cx="94" cy="120" r="11"/><circle cx="206" cy="120" r="11"/></g><circle cx="150" cy="110" r="57" fill="${skin}"/>`);
-  L.push(`<g><ellipse cx="128" cy="120" rx="9.5" ry="12" fill="#fff"/><ellipse cx="172" cy="120" rx="9.5" ry="12" fill="#fff"/>
-    <circle cx="129" cy="123" r="7" fill="#3b2a1f"/><circle cx="171" cy="123" r="7" fill="#3b2a1f"/>
-    <circle cx="131.5" cy="119.5" r="2.6" fill="#fff"/><circle cx="173.5" cy="119.5" r="2.6" fill="#fff"/>
-    <path d="M118 104 Q128 98 138 103 M162 103 Q172 98 182 104" stroke="${fShade(hc, -0.1)}" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-    <ellipse cx="114" cy="140" rx="9" ry="5.5" fill="#ff8fab" opacity=".45"/><ellipse cx="186" cy="140" rx="9" ry="5.5" fill="#ff8fab" opacity=".45"/>
-    <path d="M147 134 Q150 137 153 134" stroke="${skinD}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M138 145 Q150 158 162 145 Q150 150 138 145 Z" fill="#e04f7a" stroke="#c0396a" stroke-width="2" stroke-linejoin="round"/></g>`);
-  /* --- 7) saçın ön kısmı --- */
-  const fringe = `<path d="M92 116 Q90 50 150 48 Q210 50 208 116 Q196 86 172 80 Q160 96 136 86 Q112 92 92 116 Z" fill="${hc}" ${ol(hc)}/><path d="M120 66 Q150 56 180 66" stroke="${hcL}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`;
-  if (hs === 'uzun' || hs === 'orgu') L.push(fringe + `<path d="M92 112 Q86 150 98 186 L106 150 Z M208 112 Q214 150 202 186 L194 150 Z" fill="${hc}"/>`);
-  if (hs === 'atkuyrugu') L.push(`<path d="M92 118 Q88 50 150 48 Q212 50 208 118 Q200 76 150 74 Q108 78 92 118 Z" fill="${hc}" ${ol(hc)}/><circle cx="196" cy="80" r="8" fill="${F_PAL[col('head') ? 0 : 0]}" stroke="#fff" stroke-width="2"/>`);
-  if (hs === 'kisa') L.push(`<path d="M92 112 Q88 46 150 46 Q214 48 208 110 Q186 70 140 78 Q118 82 108 92 Q100 100 92 112 Z" fill="${hc}" ${ol(hc)}/>`);
+  /* ===== 6) boyun, kulaklar, yüz ===== */
+  L.push(`<path d="M139 128 L161 128 L163 170 Q150 178 137 170 Z" fill="${lin(skin, 0, -0.14)}"/><path d="M138 160 Q150 168 162 160" stroke="${skinD}" stroke-width="1.5" fill="none" opacity=".5"/>`);
+  L.push(`<ellipse cx="110" cy="100" rx="7" ry="11" fill="${skin}"/><ellipse cx="190" cy="100" rx="7" ry="11" fill="${skin}"/>`);
+  L.push(`<path d="M110 92 Q110 38 150 38 Q190 38 190 92 Q190 126 172 140 Q160 150 150 150 Q140 150 128 140 Q110 126 110 92 Z" fill="${rad(skin, 0.12, -0.08)}"/>`);
+  const eye = (x, f) => `<path d="M${x - 11} 98 Q${x} 87 ${x + 11} 98 Q${x} 106 ${x - 11} 98 Z" fill="#fff"/>
+    <circle cx="${x + f * 0.5}" cy="98" r="6.4" fill="${rad('#7a4a2a', 0.35, -0.35)}"/><circle cx="${x + f * 0.5}" cy="98" r="3" fill="#1d1410"/>
+    <circle cx="${x + f * 0.5 + 2.2}" cy="95.6" r="1.9" fill="#fff"/><circle cx="${x + f * 0.5 - 2}" cy="100.5" r=".9" fill="#fff" opacity=".8"/>
+    <path d="M${x - 12} 98 Q${x} 85 ${x + 12} 97" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M${x + f * 11} ${97 - (f > 0 ? 0 : 1)} l${f * 4} -4 M${x + f * 8} 92 l${f * 3} -4 M${x + f * 4} 89.5 l${f * 1.5} -4" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M${x - 9} 103 Q${x} 107 ${x + 9} 103" stroke="${skinDD}" stroke-width=".9" fill="none" opacity=".6"/>`;
+  L.push(eye(133, -1) + eye(167, 1));
+  L.push(`<path d="M121 80 Q132 74 143 79 M157 79 Q168 74 179 80" stroke="${fShade(hc, -0.15)}" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M148 108 Q146 116 149 119 Q152 120 154 118" stroke="${skinDD}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="124" cy="117" rx="9" ry="5" fill="#ff7f9e" opacity=".32"/><ellipse cx="176" cy="117" rx="9" ry="5" fill="#ff7f9e" opacity=".32"/>
+    <path d="M139 128 Q145 124 150 126.5 Q155 124 161 128 Q150 131 139 128 Z" fill="#d9506f"/><path d="M139 128 Q150 140 161 128 Q150 132 139 128 Z" fill="#ec6f8c"/><ellipse cx="152" cy="132.5" rx="3.5" ry="1.3" fill="#fff" opacity=".45"/>`);
+  /* ===== 7) saçın ön kısmı ===== */
+  const fringe = `<path d="M106 96 Q102 32 150 30 Q198 32 194 96 Q186 66 168 58 Q158 74 136 64 Q118 70 106 96 Z" fill="${hairFill}" ${ol(hc)}/><path d="M122 46 Q150 36 178 46" stroke="${hcL}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M136 64 Q140 50 150 44 M168 58 Q166 46 160 40" stroke="${hcD}" stroke-width="1.6" fill="none" opacity=".5"/>`;
+  if (hs === 'uzun' || hs === 'orgu') L.push(fringe + `<path d="M106 92 Q100 134 110 170 L116 128 Z M194 92 Q200 134 190 170 L184 128 Z" fill="${hairFill}"/>`);
+  if (hs === 'atkuyrugu') L.push(`<path d="M106 98 Q102 32 150 30 Q198 32 194 98 Q188 58 150 56 Q114 58 106 98 Z" fill="${hairFill}" ${ol(hc)}/><path d="M122 44 Q150 36 178 44" stroke="${hcL}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="186" cy="56" r="7" fill="#ff5fa8" stroke="#fff" stroke-width="2"/>`);
+  if (hs === 'kisa') L.push(`<path d="M106 98 Q100 28 150 28 Q202 30 194 94 Q180 54 140 58 Q120 62 114 72 Q108 82 106 98 Z" fill="${hairFill}" ${ol(hc)}/><path d="M124 42 Q150 34 176 44" stroke="${hcL}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`);
   if (hs === 'topuz') L.push(fringe);
-  if (hs === 'kivircik') { let s = ''; for (let i = 0; i < 7; i++) s += `<circle cx="${104 + i * 15.3}" cy="${68 + Math.abs(3 - i) * 5}" r="14"/>`; L.push(`<g fill="${hc}" ${ol(hc)}>${s}</g>`); }
-  /* --- 8) başlık --- */
-  const hd = st('head'), kc = col('head'), kcD = fShade(kc, -0.25);
-  if (hd === 'tac') L.push(`<path d="M114 70 L120 34 L136 54 L150 24 L164 54 L180 34 L186 70 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/><g fill="${kc}" stroke="#fff" stroke-width="1.5"><circle cx="150" cy="56" r="6"/><circle cx="128" cy="62" r="4.5"/><circle cx="172" cy="62" r="4.5"/></g><g fill="#fff9c4"><circle cx="120" cy="34" r="3.5"/><circle cx="150" cy="24" r="3.5"/><circle cx="180" cy="34" r="3.5"/></g>`);
-  if (hd === 'sapka') L.push(`<ellipse cx="150" cy="70" rx="92" ry="20" fill="#f3d58a" stroke="#c9a24a" stroke-width="2.5"/><path d="M104 70 Q104 20 150 20 Q196 20 196 70 Z" fill="#f3d58a" stroke="#c9a24a" stroke-width="2.5"/><path d="M106 60 Q150 70 194 60 L195 70 Q150 80 105 70 Z" fill="${kc}"/><circle cx="188" cy="64" r="8" fill="${fShade(kc, 0.4)}" stroke="${kcD}" stroke-width="2"/>`);
-  if (hd === 'fiyonk') L.push(`<g transform="translate(182 62) rotate(18)"><path d="M0 0 L-30 -18 Q-36 0 -30 18 Z" fill="${kc}" ${ol(kc)}/><path d="M0 0 L30 -18 Q36 0 30 18 Z" fill="${kc}" ${ol(kc)}/><circle r="8" fill="${kcD}"/></g>`);
-  if (hd === 'bere') L.push(`<path d="M90 100 Q88 30 150 28 Q212 30 210 100 Z" fill="${kc}" ${ol(kc)}/><rect x="86" y="86" width="128" height="22" rx="10" fill="${kcD}"/><path d="M100 90 v16 M116 90 v16 M132 90 v16 M148 90 v16 M164 90 v16 M180 90 v16 M196 90 v16" stroke="${fShade(kc, -0.4)}" stroke-width="2" opacity=".4"/><circle cx="150" cy="28" r="14" fill="${fShade(kc, 0.45)}" ${ol(kc)}/>`);
-  if (hd === 'cicek') { let s = ''; for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i / 6 * 0.84), x = 150 + Math.cos(a) * 60, y = 104 + Math.sin(a) * 52, c = i % 2 ? kc : '#ffffff';
-      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0, 72, 144, 216, 288].map(r => `<ellipse rx="5" ry="8.5" transform="rotate(${r}) translate(0 -7)" fill="${c}" stroke="${fShade(kc, -0.25)}" stroke-width="1.2"/>`).join('')}<circle r="4" fill="#ffd23f"/></g>`; }
-    L.push(`<path d="M94 92 Q150 30 206 92" stroke="#4caf50" stroke-width="4" fill="none"/>${s}`); }
-  /* --- 9) aksesuar --- */
-  const ac = col('acc'), acD = fShade(ac, -0.25), a = st('acc');
-  if (a === 'canta') L.push(`<path d="M206 302 Q214 280 228 302" stroke="${acD}" stroke-width="4" fill="none"/><rect x="198" y="300" width="40" height="34" rx="9" fill="${ac}" ${ol(ac)}/><rect x="212" y="308" width="12" height="7" rx="3" fill="#ffd23f"/><circle cx="213" cy="306" r="11.5" fill="${skin}"/>`);
-  if (a === 'kolye') L.push(`<path d="M134 184 Q150 210 166 184" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M150 214 C144 206 136 212 150 224 C164 212 156 206 150 214 Z" fill="${ac}" ${ol(ac)}/>`);
-  if (a === 'gozluk') L.push(`<g fill="${ac}" fill-opacity=".18" stroke="${ac === '#ffffff' ? '#999' : ac}" stroke-width="4"><circle cx="128" cy="121" r="17"/><circle cx="172" cy="121" r="17"/></g><path d="M145 119 Q150 114 155 119 M111 118 L96 114 M189 118 L204 114" stroke="${ac === '#ffffff' ? '#999' : ac}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
-  if (a === 'asa') L.push(`<path d="M86 306 L54 240" stroke="#8d6e63" stroke-width="6" stroke-linecap="round"/><path d="M52 206 l9 18 20 3 -15 14 4 20 -18 -10 -18 10 4 -20 -15 -14 20 -3z" fill="${ac === '#ffffff' ? '#ffd23f' : ac}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="87" cy="306" r="11.5" fill="${skin}"/><g fill="#ffd23f"><circle cx="34" cy="220" r="3"/><circle cx="78" cy="206" r="2.5"/><circle cx="40" cy="262" r="2"/></g>`);
-  const vb = opt.vb || '0 0 300 500';
-  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" class="doll"${opt.cls ? ` class="${opt.cls}"` : ''}>${L.join('')}</svg>`;
+  if (hs === 'kivircik') { let s = ''; for (let i = 0; i < 7; i++) s += `<circle cx="${(114 + i * 12).toFixed(1)}" cy="${(52 + Math.abs(3 - i) * 4.5).toFixed(1)}" r="12.5"/>`; L.push(`<g fill="${hairFill}" ${ol(hc)}>${s}</g>`); }
+  /* ===== 8) başlık ===== */
+  const hd = st('head'), kc = col('head'), kcD = fShade(kc, -0.28);
+  const gold = lin('#ffd23f', 0.35, -0.15);
+  if (hd === 'tac') L.push(`<path d="M118 44 L122 12 L136 30 L150 4 L164 30 L178 12 L182 44 Q150 50 118 44 Z" fill="${gold}" stroke="#c79400" stroke-width="2" stroke-linejoin="round"/><g fill="${rad(kc, 0.5, -0.1)}" stroke="#fff" stroke-width="1.2"><circle cx="150" cy="34" r="5.5"/><circle cx="131" cy="38" r="4"/><circle cx="169" cy="38" r="4"/></g><g fill="#fff9c4"><circle cx="122" cy="12" r="3"/><circle cx="150" cy="4" r="3"/><circle cx="178" cy="12" r="3"/></g>`);
+  if (hd === 'sapka') L.push(`<ellipse cx="150" cy="50" rx="82" ry="17" fill="${lin('#f3d58a', 0.2, -0.15)}" stroke="#c9a24a" stroke-width="2"/><path d="M110 50 Q110 4 150 4 Q190 4 190 50 Z" fill="${lin('#f3d58a', 0.25, -0.1)}" stroke="#c9a24a" stroke-width="2"/><path d="M112 40 Q150 50 188 40 L189 50 Q150 60 111 50 Z" fill="${lin(kc, 0.2, -0.1)}"/><circle cx="182" cy="46" r="7" fill="${rad(kc, 0.45, -0.05)}" stroke="${kcD}" stroke-width="1.5"/><path d="M118 34 Q150 26 182 34" stroke="#e2c070" stroke-width="1.4" fill="none" opacity=".8"/>`);
+  if (hd === 'fiyonk') L.push(`<g transform="translate(178 40) rotate(16)"><path d="M0 0 C-10 -18 -32 -20 -32 0 C-32 20 -10 18 0 0 Z" fill="${lin(kc, 0.3, -0.15)}" ${ol(kc)}/><path d="M0 0 C10 -18 32 -20 32 0 C32 20 10 18 0 0 Z" fill="${lin(kc, 0.3, -0.15)}" ${ol(kc)}/><ellipse rx="7" ry="8" fill="${kcD}"/><path d="M-3 6 L-10 26 M3 6 L10 26" stroke="${kc}" stroke-width="5" stroke-linecap="round"/></g>`);
+  if (hd === 'bere') L.push(`<path d="M104 84 Q100 14 150 12 Q200 14 196 84 Z" fill="${lin(kc, 0.25, -0.15)}" ${ol(kc)}/><rect x="100" y="70" width="100" height="20" rx="9" fill="${lin(kcD, 0.1, -0.1)}"/><path d="M110 72 v16 M122 72 v16 M134 72 v16 M146 72 v16 M158 72 v16 M170 72 v16 M182 72 v16 M194 72 v16" stroke="${fShade(kc, -0.45)}" stroke-width="1.6" opacity=".35"/><circle cx="150" cy="12" r="13" fill="${rad(fShade(kc, 0.45), 0.2, -0.1)}" ${ol(kc)}/>`);
+  if (hd === 'cicek') { let s = ''; for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i / 6 * 0.84), x = 150 + Math.cos(a) * 48, y = 84 + Math.sin(a) * 50, c = i % 2 ? kc : '#ffffff';
+      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0, 72, 144, 216, 288].map(r => `<ellipse rx="4.5" ry="7.5" transform="rotate(${r}) translate(0 -6)" fill="${c}" stroke="${fShade(kc, -0.25)}" stroke-width="1"/>`).join('')}<circle r="3.5" fill="#ffd23f"/></g>`; }
+    L.push(`<path d="M104 72 Q150 20 196 72" stroke="#4caf50" stroke-width="3.5" fill="none"/>${s}`); }
+  /* ===== 9) aksesuar ===== */
+  const ac = col('acc'), acD = fShade(ac, -0.28), a = st('acc'), acL = ac === '#ffffff' ? '#9a9a9a' : ac;
+  if (a === 'canta') L.push(`<path d="M196 330 Q206 300 222 330" stroke="${acD}" stroke-width="3.5" fill="none"/><path d="M190 328 L234 328 L238 366 Q212 372 186 366 Z" fill="${lin(ac, 0.3, -0.2)}" ${ol(ac)}/><path d="M190 338 L234 338" stroke="${acD}" stroke-width="2" opacity=".6"/><rect x="206" y="334" width="12" height="8" rx="2.5" fill="${gold}"/><ellipse cx="202" cy="334" rx="8.5" ry="13" fill="${skin}"/>`);
+  if (a === 'kolye') L.push(`<path d="M137 168 Q150 192 163 168" stroke="${gold}" stroke-width="2.5" fill="none"/><path d="M150 194 C145 187 138 192 150 203 C162 192 155 187 150 194 Z" fill="${rad(ac, 0.4, -0.1)}" ${ol(ac, 1.4)}/>`);
+  if (a === 'gozluk') L.push(`<g fill="${acL}" fill-opacity=".14" stroke="${acL}" stroke-width="3.2"><rect x="118" y="88" width="30" height="22" rx="10"/><rect x="152" y="88" width="30" height="22" rx="10"/></g><path d="M148 96 Q150 92 152 96 M118 96 L108 92 M182 96 L192 92" stroke="${acL}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M123 92 l6 6 M157 92 l6 6" stroke="#fff" stroke-width="2" opacity=".6"/>`);
+  if (a === 'asa') L.push(`<path d="M98 334 L64 262" stroke="${lin('#a1887f', 0.2, -0.2, 'h')}" stroke-width="5.5" stroke-linecap="round"/><path d="M60 226 l8 17 19 3 -14 13 4 19 -17 -9 -17 9 4 -19 -14 -13 19 -3z" fill="${rad(ac === '#ffffff' ? '#ffd23f' : ac, 0.45, -0.05)}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="98" cy="334" rx="8.5" ry="13" fill="${skin}"/><g fill="#ffd23f"><circle cx="42" cy="238" r="2.6"/><circle cx="86" cy="224" r="2.2"/><circle cx="46" cy="282" r="1.8"/></g>`);
+  const vb = opt.vb || '0 0 300 570';
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" class="doll"><defs>${defs.join('')}</defs>${L.join('')}</svg>`;
 }
 
 /* ---------- 5f) MODA ATÖLYESİ — temaya göre giydir, defilede yıldız ver ---------- */
@@ -2658,7 +2717,7 @@ const F_THEMES = [
   { n: 'Yağmurlu Gün', i: '☔', bg: ['#c7d2fe', '#eef2ff'] }, { n: 'Konser Gecesi', i: '🎤', bg: ['#ff9ad5', '#7c5cff'] },
   { n: 'Sirk Gösterisi', i: '🎪', bg: ['#ffd166', '#ff8fa3'] }, { n: 'Deniz Altı', i: '🐠', bg: ['#38bdf8', '#a7f3d0'] }
 ];
-const F_CROP = { hair: '50 10 200 200', top: '50 150 200 180', bottom: '60 270 180 200', dress: '30 150 240 330', shoes: '80 390 140 100', head: '50 0 200 160', acc: '20 150 260 210', skin: '70 40 160 160' };
+const F_CROP = { hair: '60 0 180 200', top: '60 140 180 170', bottom: '70 240 160 300', dress: '40 150 220 420', shoes: '90 450 120 110', head: '60 -10 180 150', acc: '20 150 260 240', skin: '90 30 120 130' };
 const F_TABS = ['hair', 'top', 'bottom', 'dress', 'shoes', 'head', 'acc', 'skin'];
 const themeBg = t => `linear-gradient(160deg, ${t.bg[0]}, ${t.bg[1]})`;
 const Fashion = {
@@ -3130,96 +3189,209 @@ const Race = {
     const sig = v.popups.map(p => p.t).join();
     if (pc.dataset.sig !== sig) { pc.dataset.sig = sig; pc.innerHTML = v.popups.slice(-2).map(p => `<div class="rpop" style="color:${p.color}">${p.text}</div>`).join(''); }
   },
-  /* ---- çizim ---- */
+  /* ---- çizim: arkadan bakışlı, perspektifli (sahte 3D) yol ---- */
+  P3: { ZS: 8, SEG: 200, N: 120, PZ: 900, RWW: 1000, CW: 6 },
+  curveAt(i, seed) { const p = (seed % 997) / 997 * 6.283; return (Math.sin(i * 0.021 + p) * 0.65 + Math.sin(i * 0.053 + p * 1.7) * 0.35); },
+  hash(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); },
   draw(App, now) {
     const cv = $('#rCanvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height; if (!W) return;
-    const v = this.v, g = App.room.game, ppu = H / this.VIEW, roadW = Math.min(W * 0.6, H * 1.05), rx = (W - roadW) / 2, carY = H * 0.78;
-    const Y = D => carY - (D - v.d) * ppu, X = x => rx + x * roadW;
-    // çimen (kayan şeritler)
-    c.fillStyle = '#8fd16a'; c.fillRect(0, 0, W, H);
-    const band = 160; for (let k = Math.floor((v.d - 300) / band); k < (v.d + this.VIEW) / band; k++) { if (k % 2) continue; const y1 = Y(k * band + band), y0 = Y(k * band); c.fillStyle = '#84c85e'; c.fillRect(0, y1, W, y0 - y1); }
-    // yol kenarı süsler
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${Math.round(roadW * 0.09)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-    const deco = ['🌳', '🌲', '🌷', '🌼', '🏡', '🍄', '🌳', '🌻', '🪨', '🌲'];
-    for (let k = Math.floor((v.d - 300) / 140); k < (v.d + this.VIEW) / 140; k++) {
-      const h = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, h2 = Math.abs(Math.sin(k * 78.233) * 12345.678) % 1;
-      const y = Y(k * 140);
-      if (h < 0.75) c.fillText(deco[Math.floor(h * 13) % deco.length], rx - roadW * (0.12 + h2 * 0.25), y);
-      if (h2 < 0.75) c.fillText(deco[Math.floor(h2 * 17) % deco.length], rx + roadW * (1.12 + h * 0.25), y);
+    const v = this.v, g = App.room.game, P = this.P3;
+    const HZ = H * 0.42, GY = H * 0.76, HALF = W * 0.4;
+    const camZ = v.d * P.ZS - P.PZ, camX = (v.x - 0.5) * 2 * P.RWW;
+    const base = Math.floor(camZ / P.SEG), pct = (camZ - base * P.SEG) / P.SEG;
+    // yolu önden arkaya projekte et (virajlar: x kaydırması birikir)
+    const pts = []; let xo = 0, dx = -this.curveAt(base, g.seed) * P.CW * pct;
+    for (let i = 0; i <= P.N; i++) {
+      const z = (base + i) * P.SEG - camZ;
+      const s = z > 1 ? P.PZ / z : 999;
+      pts.push({ i: base + i, z, s, xo, Y: HZ + (GY - HZ) * s, X: W / 2 + (-camX - xo) / P.RWW * HALF * s, w: HALF * s });
+      xo += dx; dx += this.curveAt(base + i, g.seed) * P.CW;
     }
-    // yol + bordür
-    c.fillStyle = '#5b5e75'; c.fillRect(rx, 0, roadW, H);
-    const cw = roadW * 0.035, seg = 70;
-    for (let k = Math.floor((v.d - 300) / seg); k < (v.d + this.VIEW) / seg; k++) { const y1 = Y(k * seg + seg), y0 = Y(k * seg); c.fillStyle = k % 2 ? '#ff4f6d' : '#ffffff'; c.fillRect(rx - cw, y1, cw, y0 - y1); c.fillRect(rx + roadW, y1, cw, y0 - y1); }
-    // şerit çizgileri
-    c.fillStyle = 'rgba(255,255,255,.75)';
-    for (let l = 1; l < 4; l++) for (let k = Math.floor((v.d - 300) / 120); k < (v.d + this.VIEW) / 120; k++) { const y1 = Y(k * 120 + 60), y0 = Y(k * 120); c.fillRect(X(l / 4) - roadW * 0.006, y1, roadW * 0.012, y0 - y1); }
-    // başlangıç ve bitiş çizgileri
-    const checker = D => { const y = Y(D), sq = roadW / 16; for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#222' : '#fff'; c.fillRect(rx + i * sq, y - sq * (j + 1), sq, sq); } };
-    checker(0); checker(v.len);
-    if (Y(v.len) > -50 && Y(v.len) < H) { c.font = `bold ${Math.round(roadW * 0.07)}px Fredoka, sans-serif`; c.fillStyle = '#fff'; c.fillText('🏁 BİTİŞ 🏁', W / 2, Y(v.len) - roadW * 0.14); }
-    // nesneler
+    { const f = P.PZ / P.SEG + pct, k0 = Math.floor(f), t = f - k0, xoP = pts[k0].xo + (pts[k0 + 1].xo - pts[k0].xo) * t;
+      for (const q of pts) { q.xo -= xoP; q.X = W / 2 + (-camX - q.xo) / P.RWW * HALF * q.s; } }
+    // gökyüzü, güneş, dağlar (virajda kayar)
+    const curNow = this.curveAt(base, g.seed);
+    v.bgX = (v.bgX || 0) + curNow * v.sp * 0.00004 * W;
+    const sky = c.createLinearGradient(0, 0, 0, HZ); sky.addColorStop(0, '#4fa8ff'); sky.addColorStop(0.7, '#a9dcff'); sky.addColorStop(1, '#e8f6ff');
+    c.fillStyle = sky; c.fillRect(0, 0, W, HZ + 2);
+    const sx = ((W * 0.78 - v.bgX * 0.15) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * 0.2;
+    const sun = c.createRadialGradient(sx, HZ * 0.3, 0, sx, HZ * 0.3, H * 0.12); sun.addColorStop(0, 'rgba(255,250,210,1)'); sun.addColorStop(0.3, 'rgba(255,236,150,.9)'); sun.addColorStop(1, 'rgba(255,236,150,0)');
+    c.fillStyle = sun; c.beginPath(); c.arc(sx, HZ * 0.3, H * 0.12, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    for (let k = 0; k < 5; k++) { const cx = ((k * W * 0.31 - v.bgX * 0.25 + now * 0.006 * (k % 2 + 1)) % (W * 1.3) + W * 1.3) % (W * 1.3) - W * 0.15, cy = HZ * (0.18 + (k % 3) * 0.14), r = H * (0.028 + (k % 2) * 0.012);
+      c.beginPath(); c.arc(cx, cy, r, 0, 7); c.arc(cx + r * 1.1, cy - r * 0.45, r * 1.2, 0, 7); c.arc(cx + r * 2.3, cy, r * 0.95, 0, 7); c.fill(); }
+    const mount = (par, col, hgt, seedK) => {
+      c.fillStyle = col; c.beginPath(); c.moveTo(0, HZ + 1);
+      const off = -v.bgX * par;
+      for (let px = -40; px <= W + 40; px += W / 40) { const u = (px - off) / W * 6 + seedK; const hh = (Math.sin(u) * 0.5 + Math.sin(u * 2.3 + 1) * 0.3 + Math.sin(u * 5.1) * 0.12 + 0.95) * hgt; c.lineTo(px, HZ - hh); }
+      c.lineTo(W, HZ + 1); c.closePath(); c.fill();
+    };
+    mount(0.3, '#9db7e6', H * 0.12, 1); mount(0.55, '#7fb36a', H * 0.07, 4);
+    // zemin şeritleri ve yol (uzaktan yakına)
+    c.fillStyle = '#79c95f'; c.fillRect(0, HZ, W, H - HZ);
+    for (let i = P.N; i >= 1; i--) {
+      const a = pts[i - 1], b = pts[i]; if (a.z <= 1) continue;
+      const Y1 = Math.min(a.Y, H + 4) + 1, Y2 = b.Y; if (Y2 >= Y1) continue;
+      const dark = Math.floor(b.i / 3) % 2;
+      c.fillStyle = dark ? '#6fbf55' : '#79c95f'; c.fillRect(0, Y2, W, Y1 - Y2 + 1);
+      const quad = (x1, w1, x2, w2, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x1 - w1, Y1); c.lineTo(x2 - w2, Y2); c.lineTo(x2 + w2, Y2); c.lineTo(x1 + w1, Y1); c.closePath(); c.fill(); };
+      quad(a.X, a.w * 1.14, b.X, b.w * 1.14, dark ? '#ff4f6d' : '#ffffff');
+      quad(a.X, a.w, b.X, b.w, dark ? '#5b5e73' : '#62657b');
+      if (b.i % 2) for (const l of [-0.5, 0, 0.5]) { const lw1 = a.w * 0.018, lw2 = b.w * 0.018; c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(a.X + a.w * l - lw1, Y1); c.lineTo(b.X + b.w * l - lw2, Y2); c.lineTo(b.X + b.w * l + lw2, Y2); c.lineTo(a.X + a.w * l + lw1, Y1); c.closePath(); c.fill(); }
+      const fz = v.len * P.ZS;   // bitiş ve başlangıç çizgisi
+      for (const lineZ of [0, fz]) {
+        const zz = lineZ - camZ;
+        if (zz > a.z && zz <= b.z) { const n = 12; for (let q = 0; q < n; q++) for (let r = 0; r < 2; r++) { c.fillStyle = (q + r) % 2 ? '#222' : '#fff'; const yy = Y2 + (Y1 - Y2) * r / 2, hh = (Y1 - Y2) / 2 + 1, xx = b.X - b.w + (2 * b.w) * q / n; c.fillRect(xx, yy, 2 * b.w / n + 1, hh); } }
+      }
+    }
+    // sprite listesi: yol kenarı süsleri + nesneler + hayalet arabalar
+    const spr = [];
+    const at = wz => { const z = wz - camZ; if (z < 40 || z > P.N * P.SEG) return null; const k = clamp(Math.floor(z / P.SEG + pct), 0, P.N), pp = pts[k], s = P.PZ / z; return { s, Y: HZ + (GY - HZ) * s, xo: pp.xo, z }; };
+    const toX = (wx, q) => W / 2 + (wx - camX - q.xo) / P.RWW * HALF * q.s;
+    for (let i = 2; i < P.N; i += 1) {
+      const si = base + i; if (si % 2) continue;
+      const h = this.hash(si), h2 = this.hash(si + 77.7);
+      const q = at(si * P.SEG); if (!q) continue;
+      if (h < 0.8) spr.push({ z: q.z, kind: h < 0.42 ? 'pine' : h < 0.66 ? 'tree' : 'bush', X: toX(-P.RWW * (1.35 + h2 * 1.2), q), Y: q.Y, s: q.s, v: h2 });
+      if (h2 < 0.8) spr.push({ z: q.z + 1, kind: h2 < 0.36 ? 'tree' : h2 < 0.6 ? 'pine' : h2 < 0.7 ? 'house' : 'bush', X: toX(P.RWW * (1.35 + h * 1.2), q), Y: q.Y, s: q.s, v: h });
+    }
     for (const it of v.items) {
-      if (it.d < v.d - 250) continue; if (it.d > v.d + this.VIEW) break;
-      if (v.taken[it.i] && (it.t === 'star')) continue;
-      this.drawItem(c, it, X(it.x), Y(it.d), roadW, now, v.taken[it.i]);
+      if (it.d < v.d - 120) continue; if (it.d * P.ZS - camZ > P.N * P.SEG) break;
+      if (v.taken[it.i] && it.t === 'star') continue;
+      const q = at(it.d * P.ZS); if (!q) continue;
+      spr.push({ z: q.z, kind: it.t, X: toX((it.x - 0.5) * 2 * P.RWW, q), Y: q.Y, s: q.s, hit: v.taken[it.i], i: it.i });
     }
-    // hayalet arabalar
-    const cw2 = roadW * 0.12;
     Object.entries(v.cars).forEach(([id, car]) => {
       if (id === Net.myId) return;
-      const D = car.d + (car.f ? 0 : car.sp * (now - v.carsAt) / 1000), y = Y(D);
-      if (y < -cw2 * 2 || y > H + cw2 * 2) return;
-      this.drawCar(c, X(car.x), y, cw2, g.colors[id] || '#999', App.pById(id).avatar, 0.55, car.c ? Math.sin(now / 60) * 0.5 : 0, false);
+      const D = car.d + (car.f ? 0 : car.sp * (now - v.carsAt) / 1000), q = at(D * P.ZS); if (!q) return;
+      spr.push({ z: q.z, kind: 'car', X: toX((car.x - 0.5) * 2 * P.RWW, q), Y: q.Y, s: q.s, color: g.colors[id] || '#999', av: App.pById(id).avatar, spin: car.c });
     });
+    spr.sort((p, q) => q.z - p.z);
+    const U = HALF / P.RWW;    // 1 dünya birimi = U * s piksel
+    for (const p of spr) {
+      const fog = clamp(p.s * 7, 0.35, 1);
+      c.globalAlpha = fog;
+      const k = U * p.s;
+      if (p.kind === 'pine') this.sPine(c, p.X, p.Y, 300 * k * (0.8 + p.v * 0.5));
+      else if (p.kind === 'tree') this.sTree(c, p.X, p.Y, 320 * k * (0.8 + p.v * 0.5));
+      else if (p.kind === 'bush') this.sBush(c, p.X, p.Y, 170 * k);
+      else if (p.kind === 'house') this.sHouse(c, p.X, p.Y, 420 * k, p.v);
+      else if (p.kind === 'car') { c.globalAlpha = fog * 0.62; this.drawCar(c, p.X, p.Y, 280 * k, p.color, p.av, p.spin ? Math.sin(now / 60) * 0.4 : 0, false); }
+      else this.drawItem(c, p, 1 * k, now);
+      c.globalAlpha = 1;
+    }
+    // hız çizgileri (turbo)
+    if (v.boostT > 0) { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(2, W * 0.003);
+      for (let k2 = 0; k2 < 14; k2++) { const yy = HZ + (H - HZ) * this.hash(k2 * 3.3 + Math.floor(now / 60)), side = k2 % 2 ? 1 : -1, x0 = W / 2 + side * W * (0.3 + this.hash(k2) * 0.2);
+        c.beginPath(); c.moveTo(x0, yy); c.lineTo(x0 + side * W * 0.12, yy + (yy - HZ) * 0.25); c.stroke(); } }
     // benim arabam
     const blink = v.inv > 0 && v.crashT <= 0 && Math.floor(now / 100) % 2;
-    this.drawCar(c, X(v.x), carY, cw2, g.colors[Net.myId] || '#ff4f6d', App.pById(Net.myId).avatar, blink ? 0.45 : 1, v.spin ? v.spin : ((v.btnR || v.keyR) - (v.btnL || v.keyL)) * 0.12, v.boostT > 0);
+    const steer = (v.btnR || v.keyR ? 1 : 0) - (v.btnL || v.keyL ? 1 : 0) + (v.useTilt && v.tilt != null ? clamp(v.tilt * (v.tiltInv ? -1 : 1) / 20, -1, 1) : 0);
+    c.globalAlpha = blink ? 0.5 : 1;
+    this.drawCar(c, W / 2, GY + H * 0.06, 280 * U * 1.2, g.colors[Net.myId] || '#ff4f6d', App.pById(Net.myId).avatar, v.spin ? Math.sin(v.spin) * 0.5 : steer * 0.05, v.boostT > 0, true);
+    c.globalAlpha = 1;
   },
-  drawItem(c, it, x, y, rw, now, hit) {
-    const s = rw * 0.085;
-    c.save(); c.translate(x, y);
-    if (it.t === 'cone') {
-      if (hit) { c.rotate(1.2); c.globalAlpha = 0.6; }
-      c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0, s * 0.55, s * 0.7, s * 0.22, 0, 0, 7); c.fill();
-      c.fillStyle = '#ff7a00'; c.beginPath(); c.moveTo(0, -s * 0.8); c.lineTo(s * 0.55, s * 0.5); c.lineTo(-s * 0.55, s * 0.5); c.closePath(); c.fill();
-      c.fillStyle = '#fff'; c.fillRect(-s * 0.32, -s * 0.1, s * 0.64, s * 0.2);
-      c.fillStyle = '#e35d00'; c.fillRect(-s * 0.7, s * 0.45, s * 1.4, s * 0.18);
-    } else if (it.t === 'box') {
-      if (hit) { c.rotate(0.5); c.globalAlpha = 0.6; }
-      c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(-s * 0.62, -s * 0.5, s * 1.3, s * 1.2);
-      c.fillStyle = '#c98a4b'; c.fillRect(-s * 0.65, -s * 0.65, s * 1.3, s * 1.3);
-      c.strokeStyle = '#8d5a2b'; c.lineWidth = s * 0.1; c.strokeRect(-s * 0.65, -s * 0.65, s * 1.3, s * 1.3);
-      c.beginPath(); c.moveTo(-s * 0.65, -s * 0.65); c.lineTo(s * 0.65, s * 0.65); c.moveTo(s * 0.65, -s * 0.65); c.lineTo(-s * 0.65, s * 0.65); c.stroke();
-    } else if (it.t === 'oil') {
-      c.fillStyle = '#2b2d42'; c.beginPath(); c.ellipse(0, 0, s * 0.95, s * 0.55, 0.3, 0, 7); c.fill();
-      c.beginPath(); c.ellipse(s * 0.5, s * 0.25, s * 0.35, s * 0.25, 0, 0, 7); c.fill();
-      c.fillStyle = 'rgba(160,140,255,.55)'; c.beginPath(); c.ellipse(-s * 0.25, -s * 0.15, s * 0.35, s * 0.12, 0.3, 0, 7); c.fill();
-    } else if (it.t === 'star') {
-      const b = Math.sin(now / 180 + it.i) * s * 0.12;
-      c.font = `${Math.round(s * 1.4)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = 'rgba(255,210,63,.35)'; c.beginPath(); c.arc(0, b, s * 0.85, 0, 7); c.fill(); c.fillText('⭐', 0, b);
-    } else if (it.t === 'boost') {
-      c.fillStyle = 'rgba(34,197,94,.3)'; c.fillRect(-s * 0.9, -s * 1.3, s * 1.8, s * 2.6);
+  sPine(c, x, y, h) {
+    if (h < 2) return;
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, h * 0.28, h * 0.05, 0, 0, 7); c.fill();
+    c.fillStyle = '#7a4a2a'; c.fillRect(x - h * 0.04, y - h * 0.18, h * 0.08, h * 0.18);
+    for (let k = 0; k < 3; k++) { const yb = y - h * (0.14 + k * 0.26), wb = h * (0.3 - k * 0.07), ht = h * 0.42;
+      const gr = c.createLinearGradient(x - wb, 0, x + wb, 0); gr.addColorStop(0, '#2f8f4e'); gr.addColorStop(0.5, '#3fae5f'); gr.addColorStop(1, '#23703b');
+      c.fillStyle = gr; c.beginPath(); c.moveTo(x - wb, yb); c.lineTo(x, yb - ht); c.lineTo(x + wb, yb); c.closePath(); c.fill(); }
+  },
+  sTree(c, x, y, h) {
+    if (h < 2) return;
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, h * 0.3, h * 0.05, 0, 0, 7); c.fill();
+    c.fillStyle = '#8a5a34'; c.fillRect(x - h * 0.05, y - h * 0.42, h * 0.1, h * 0.42);
+    const gr = c.createRadialGradient(x - h * 0.1, y - h * 0.72, h * 0.05, x, y - h * 0.6, h * 0.42); gr.addColorStop(0, '#8ee07a'); gr.addColorStop(1, '#3f9a45');
+    c.fillStyle = gr; c.beginPath(); c.arc(x, y - h * 0.62, h * 0.3, 0, 7); c.arc(x - h * 0.2, y - h * 0.5, h * 0.2, 0, 7); c.arc(x + h * 0.2, y - h * 0.5, h * 0.2, 0, 7); c.arc(x, y - h * 0.85, h * 0.2, 0, 7); c.fill();
+  },
+  sBush(c, x, y, h) {
+    if (h < 2) return;
+    c.fillStyle = '#4caf50'; c.beginPath(); c.arc(x - h * 0.3, y - h * 0.3, h * 0.32, 0, 7); c.arc(x + h * 0.3, y - h * 0.3, h * 0.32, 0, 7); c.arc(x, y - h * 0.48, h * 0.38, 0, 7); c.fill();
+    c.fillStyle = '#ff7eb6'; [[-0.3, -0.45], [0.15, -0.65], [0.38, -0.35]].forEach(([a, b]) => { c.beginPath(); c.arc(x + a * h, y + b * h, h * 0.06, 0, 7); c.fill(); });
+  },
+  sHouse(c, x, y, h, v) {
+    if (h < 3) return;
+    const w = h * 0.9, cols = ['#ffd6a5', '#cdeaff', '#ffe0ef', '#e2f5c8'];
+    c.fillStyle = cols[Math.floor(v * 4) % 4]; c.fillRect(x - w / 2, y - h * 0.55, w, h * 0.55);
+    c.fillStyle = '#e4572e'; c.beginPath(); c.moveTo(x - w * 0.6, y - h * 0.55); c.lineTo(x, y - h * 0.95); c.lineTo(x + w * 0.6, y - h * 0.55); c.closePath(); c.fill();
+    c.fillStyle = '#8d5a34'; c.fillRect(x - w * 0.1, y - h * 0.28, w * 0.2, h * 0.28);
+    c.fillStyle = '#9fd3ff'; c.fillRect(x - w * 0.38, y - h * 0.45, w * 0.18, h * 0.14); c.fillRect(x + w * 0.2, y - h * 0.45, w * 0.18, h * 0.14);
+  },
+  drawItem(c, p, k, now) {
+    const x = p.X, y = p.Y;
+    if (p.kind === 'cone') {
+      const w = 120 * k, h = 150 * k; if (w < 1) return;
+      c.save(); if (p.hit) { c.translate(x, y); c.rotate(1.25); c.translate(-x, -y); }
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, w * 0.6, w * 0.14, 0, 0, 7); c.fill();
+      c.fillStyle = '#e35d00'; c.fillRect(x - w * 0.55, y - h * 0.1, w * 1.1, h * 0.1);
+      const gr = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); gr.addColorStop(0, '#ff9a3c'); gr.addColorStop(0.5, '#ff7a00'); gr.addColorStop(1, '#d95f00');
+      c.fillStyle = gr; c.beginPath(); c.moveTo(x - w * 0.42, y - h * 0.1); c.lineTo(x - w * 0.08, y - h); c.lineTo(x + w * 0.08, y - h); c.lineTo(x + w * 0.42, y - h * 0.1); c.closePath(); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - w * 0.3, y - h * 0.38); c.lineTo(x - w * 0.2, y - h * 0.62); c.lineTo(x + w * 0.2, y - h * 0.62); c.lineTo(x + w * 0.3, y - h * 0.38); c.closePath(); c.fill();
+      c.restore();
+    } else if (p.kind === 'box') {
+      const w = 150 * k; if (w < 1) return;
+      c.save(); if (p.hit) { c.globalAlpha *= 0.55; c.translate(x, y); c.rotate(0.35); c.translate(-x, -y); }
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, w * 0.7, w * 0.14, 0, 0, 7); c.fill();
+      c.fillStyle = '#e0a868'; c.beginPath(); c.moveTo(x - w / 2, y - w); c.lineTo(x - w * 0.38, y - w * 1.14); c.lineTo(x + w * 0.62, y - w * 1.14); c.lineTo(x + w / 2, y - w); c.closePath(); c.fill();
+      c.fillStyle = '#c98a4b'; c.fillRect(x - w / 2, y - w, w, w);
+      c.strokeStyle = '#8d5a2b'; c.lineWidth = Math.max(1, w * 0.07); c.strokeRect(x - w / 2, y - w, w, w);
+      c.beginPath(); c.moveTo(x - w / 2, y - w); c.lineTo(x + w / 2, y); c.moveTo(x + w / 2, y - w); c.lineTo(x - w / 2, y); c.stroke();
+      c.restore();
+    } else if (p.kind === 'oil') {
+      const w = 220 * k;
+      c.fillStyle = '#23243a'; c.beginPath(); c.ellipse(x, y - w * 0.04, w * 0.55, w * 0.12, 0, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(x + w * 0.3, y - w * 0.02, w * 0.2, w * 0.07, 0, 0, 7); c.fill();
+      c.fillStyle = 'rgba(170,140,255,.55)'; c.beginPath(); c.ellipse(x - w * 0.15, y - w * 0.07, w * 0.22, w * 0.035, 0, 0, 7); c.fill();
+    } else if (p.kind === 'star') {
+      const r = 70 * k, yy = y - r * 1.6 + Math.sin(now / 180 + p.i) * r * 0.15;
+      const glow = c.createRadialGradient(x, yy, 0, x, yy, r * 1.6); glow.addColorStop(0, 'rgba(255,230,120,.7)'); glow.addColorStop(1, 'rgba(255,230,120,0)');
+      c.fillStyle = glow; c.beginPath(); c.arc(x, yy, r * 1.6, 0, 7); c.fill();
+      const gr = c.createLinearGradient(0, yy - r, 0, yy + r); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(1, '#f2b600');
+      c.fillStyle = gr; c.strokeStyle = '#c98f00'; c.lineWidth = Math.max(1, r * 0.08);
+      c.beginPath(); for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5 + now / 900, rr = q % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, yy + Math.sin(a) * rr); } c.closePath(); c.fill(); c.stroke();
+    } else if (p.kind === 'boost') {
+      const w = 230 * k;
+      c.fillStyle = 'rgba(34,197,94,.35)'; c.beginPath(); c.ellipse(x, y - w * 0.06, w * 0.55, w * 0.16, 0, 0, 7); c.fill();
       c.fillStyle = '#22c55e';
-      for (let k = 0; k < 3; k++) { const yy = -s * 0.9 + k * s * 0.8 + ((now / 8) % (s * 0.8)) - s * 0.4; c.beginPath(); c.moveTo(0, yy - s * 0.35); c.lineTo(s * 0.7, yy + s * 0.25); c.lineTo(s * 0.4, yy + s * 0.25); c.lineTo(0, yy - s * 0.05); c.lineTo(-s * 0.4, yy + s * 0.25); c.lineTo(-s * 0.7, yy + s * 0.25); c.closePath(); c.fill(); }
+      for (let q = 0; q < 3; q++) { const yy = y - w * (0.02 + q * 0.07) - ((now / 300) % 1) * w * 0.07, ww = w * (0.36 - q * 0.05);
+        c.beginPath(); c.moveTo(x - ww, yy); c.lineTo(x, yy - w * 0.08); c.lineTo(x + ww, yy); c.lineTo(x + ww * 0.7, yy); c.lineTo(x, yy - w * 0.045); c.lineTo(x - ww * 0.7, yy); c.closePath(); c.fill(); }
     }
-    c.restore();
   },
-  drawCar(c, x, y, w, color, avatar, alpha, ang, boost) {
-    const h = w * 1.75, dark = fShade(color, -0.3), r = w * 0.28;
-    c.save(); c.translate(x, y); c.rotate(ang || 0); c.globalAlpha = alpha;
-    if (boost) { const fl = h * (0.35 + Math.random() * 0.2); const gr = c.createLinearGradient(0, h / 2, 0, h / 2 + fl); gr.addColorStop(0, '#ffd23f'); gr.addColorStop(1, 'rgba(255,90,0,0)'); c.fillStyle = gr; c.beginPath(); c.moveTo(-w * 0.3, h / 2); c.lineTo(w * 0.3, h / 2); c.lineTo(0, h / 2 + fl); c.closePath(); c.fill(); }
-    c.fillStyle = 'rgba(0,0,0,.22)'; this.rr(c, -w / 2 + w * 0.06, -h / 2 + h * 0.06, w, h, r); c.fill();
-    c.fillStyle = '#1f2030'; [[-1, -0.3], [1, -0.3], [-1, 0.3], [1, 0.3]].forEach(([sx, sy]) => { this.rr(c, sx * w * 0.5 - w * 0.11, sy * h - h * 0.11, w * 0.22, h * 0.22, w * 0.06); c.fill(); });
-    c.fillStyle = color; this.rr(c, -w / 2, -h / 2, w, h, r); c.fill();
-    c.strokeStyle = dark; c.lineWidth = w * 0.06; c.stroke();
-    c.fillStyle = 'rgba(190,230,255,.95)'; this.rr(c, -w * 0.36, -h * 0.3, w * 0.72, h * 0.18, w * 0.08); c.fill();
-    c.fillStyle = 'rgba(190,230,255,.75)'; this.rr(c, -w * 0.32, h * 0.22, w * 0.64, h * 0.12, w * 0.06); c.fill();
-    c.fillStyle = fShade(color, 0.35); this.rr(c, -w * 0.08, -h * 0.5, w * 0.16, h * 0.95, w * 0.05); c.fill();
-    c.fillStyle = '#fff59d'; c.beginPath(); c.arc(-w * 0.3, -h * 0.47, w * 0.08, 0, 7); c.arc(w * 0.3, -h * 0.47, w * 0.08, 0, 7); c.fill();
-    c.font = `${Math.round(w * 0.6)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(avatar, 0, h * 0.02);
+  drawCar(c, x, y, w, color, avatar, ang, boost, mine) {
+    if (w < 2) return;
+    const h = w * 0.62, light = fShade(color, 0.3), dark = fShade(color, -0.35);
+    c.save(); c.translate(x, y); c.rotate(ang || 0);
+    c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(0, 0, w * 0.6, w * 0.08, 0, 0, 7); c.fill();
+    // tekerlekler
+    c.fillStyle = '#1b1c26'; this.rr(c, -w * 0.5, -h * 0.4, w * 0.2, h * 0.42, w * 0.05); c.fill(); this.rr(c, w * 0.3, -h * 0.4, w * 0.2, h * 0.42, w * 0.05); c.fill();
+    c.fillStyle = '#4a4c5e'; this.rr(c, -w * 0.47, -h * 0.34, w * 0.14, h * 0.08, w * 0.02); c.fill(); this.rr(c, w * 0.33, -h * 0.34, w * 0.14, h * 0.08, w * 0.02); c.fill();
+    // gövde
+    let gr = c.createLinearGradient(0, -h, 0, 0); gr.addColorStop(0, light); gr.addColorStop(0.55, color); gr.addColorStop(1, dark);
+    c.fillStyle = gr; this.rr(c, -w * 0.48, -h * 0.66, w * 0.96, h * 0.56, w * 0.12); c.fill();
+    // kabin ve arka cam
+    c.fillStyle = fShade(color, -0.12); c.beginPath(); c.moveTo(-w * 0.38, -h * 0.64); c.lineTo(-w * 0.27, -h * 1.02); c.quadraticCurveTo(0, -h * 1.1, w * 0.27, -h * 1.02); c.lineTo(w * 0.38, -h * 0.64); c.closePath(); c.fill();
+    gr = c.createLinearGradient(0, -h * 1.0, 0, -h * 0.68); gr.addColorStop(0, '#bfe6ff'); gr.addColorStop(1, '#3b4a6b');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(-w * 0.31, -h * 0.68); c.lineTo(-w * 0.23, -h * 0.97); c.quadraticCurveTo(0, -h * 1.03, w * 0.23, -h * 0.97); c.lineTo(w * 0.31, -h * 0.68); c.closePath(); c.fill();
+    c.font = `${Math.round(w * 0.24)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(avatar, 0, -h * 0.8);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(-w * 0.2, -h * 0.95); c.lineTo(-w * 0.1, -h * 0.97); c.lineTo(-w * 0.24, -h * 0.7); c.lineTo(-w * 0.3, -h * 0.7); c.closePath(); c.fill();
+    // spoiler
+    c.fillStyle = dark; this.rr(c, -w * 0.46, -h * 0.76, w * 0.92, h * 0.08, w * 0.03); c.fill();
+    c.fillRect(-w * 0.3, -h * 0.7, w * 0.04, h * 0.08); c.fillRect(w * 0.26, -h * 0.7, w * 0.04, h * 0.08);
+    // stop lambaları
+    c.shadowColor = 'rgba(255,40,40,.9)'; c.shadowBlur = mine ? w * 0.08 : 0;
+    c.fillStyle = '#ff3049'; this.rr(c, -w * 0.44, -h * 0.56, w * 0.2, h * 0.12, w * 0.03); c.fill(); this.rr(c, w * 0.24, -h * 0.56, w * 0.2, h * 0.12, w * 0.03); c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-w * 0.41, -h * 0.54, w * 0.06, h * 0.03); c.fillRect(w * 0.27, -h * 0.54, w * 0.06, h * 0.03);
+    // tampon ve plaka
+    c.fillStyle = '#2b2d3a'; this.rr(c, -w * 0.47, -h * 0.24, w * 0.94, h * 0.14, w * 0.05); c.fill();
+    c.fillStyle = '#fff'; this.rr(c, -w * 0.11, -h * 0.42, w * 0.22, h * 0.13, w * 0.02); c.fill();
+    c.fillStyle = '#2d2a4a'; c.font = `bold ${Math.round(w * 0.065)}px Fredoka, sans-serif`; c.fillText('ALP', 0, -h * 0.355);
+    // egzoz ve turbo alevi
+    c.fillStyle = '#9aa0b5'; c.beginPath(); c.arc(-w * 0.2, -h * 0.13, w * 0.035, 0, 7); c.arc(w * 0.2, -h * 0.13, w * 0.035, 0, 7); c.fill();
+    if (boost) [-0.2, 0.2].forEach(sx => { const fl = w * (0.18 + Math.random() * 0.12); const fg = c.createLinearGradient(0, -h * 0.13, 0, -h * 0.13 + fl); fg.addColorStop(0, '#fff6b0'); fg.addColorStop(0.4, '#ffb020'); fg.addColorStop(1, 'rgba(255,60,0,0)'); c.fillStyle = fg; c.beginPath(); c.moveTo(w * sx - w * 0.04, -h * 0.13); c.lineTo(w * sx + w * 0.04, -h * 0.13); c.lineTo(w * sx, -h * 0.13 + fl); c.closePath(); c.fill(); });
     c.restore();
   },
   rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },
