@@ -614,7 +614,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 .adv-card.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .adv-cw{font-size:clamp(2.6rem,9vh,4.5rem);line-height:1}.adv-cn{font-weight:700;color:var(--purple);font-size:clamp(1rem,3vh,1.4rem)}
 .adv-ct{font-weight:700;font-size:clamp(1.5rem,5.5vh,2.6rem);color:#2d2a4a}.adv-cs{font-size:clamp(.85rem,2.5vh,1.1rem);opacity:.75}
-.adv-pick{position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.adv-pick.show{display:flex}
+.adv-pick{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:10px;pointer-events:none}.adv-pick.show{display:flex}
 .adv-pick-top{display:flex;align-items:center;gap:10px;pointer-events:auto;padding-right:110px}
 #advCount{top:68%}.adv-pick-top h2{flex:1;text-align:center;color:#2d2a4a;font-size:clamp(1.3rem,4.5vh,2.2rem);text-shadow:0 2px 0 #fff}
 .adv-pick-row{display:flex;gap:14px;justify-content:space-between}
@@ -632,6 +632,19 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 .adv-sel{display:flex;flex-direction:column;gap:6px}.adv-wrow{display:flex;align-items:center;gap:6px}.adv-wn{flex:1;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adv-wrow .lvl{flex:0 0 74px;padding:5px 4px}.adv-lb.lock{opacity:.45}.adv-done{margin-top:8px;text-align:center;font-weight:700}
 @media (max-height:520px){.adv-top{gap:5px}.adv-top .round-btn{width:42px;height:42px;font-size:1.2rem}.adv-pls{display:none}}
+.adv-map{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;pointer-events:auto;margin-top:6px}
+.adv-mw{background:rgba(255,255,255,.92);border-radius:18px;padding:6px 6px 8px;box-shadow:0 5px 0 rgba(0,0,0,.12);border-top:6px solid var(--wc);min-width:0}
+.adv-mw.adv-cur{box-shadow:0 0 0 3px #ffd23f,0 5px 0 rgba(0,0,0,.12)}.adv-mw.lock{opacity:.6}
+.adv-mwn{font-weight:700;font-size:clamp(.72rem,2.2vh,1rem);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2d2a4a}
+.adv-mlv{display:flex;gap:4px;margin-top:5px}
+.adv-ml{flex:1;min-width:0;border-radius:12px;background:var(--soft);color:#2d2a4a;font-weight:700;font-size:clamp(.85rem,2.6vh,1.2rem);padding:5px 0 3px;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 #e0d8fb}
+.adv-ml small{font-size:.7em;color:#ffb800;letter-spacing:-1px}.adv-ml.sel{background:var(--purple);color:#fff;box-shadow:0 3px 0 var(--purple-d)}.adv-ml.lock{opacity:.5}
+.adv-go{pointer-events:auto;align-self:center;border-radius:24px;background:linear-gradient(#3fe09a,#1fb874);color:#fff;font-weight:700;font-size:clamp(1.3rem,4.5vh,2rem);padding:10px 26px;box-shadow:0 7px 0 #138a55;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.adv-go small{font-size:.5em;opacity:.95}.adv-go:active{transform:translateY(4px);box-shadow:0 3px 0 #138a55}
+.adv-pick-row{align-items:flex-end}.adv-pick-msg{margin-top:auto}.adv-pc{flex:0 1 min(300px,32%)}
+.adv-rbtns{display:flex;gap:10px;justify-content:center;margin-top:8px}.adv-rbtns .btn{flex:1;max-width:240px}
+.adv-note{background:var(--soft);border-radius:14px;padding:8px 12px;font-weight:600}
+@media (max-height:520px){.adv-map{gap:4px}.adv-mw{padding:3px 3px 5px;border-radius:12px}.adv-ml{padding:2px 0 1px;border-radius:8px}.adv-pc small{display:none}.adv-pc{padding:6px 10px}.adv-pick-top h2{font-size:1.1rem}.adv-pick-top .round-btn{width:40px;height:40px}.adv-go{padding:6px 16px}}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1287,6 +1300,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
       <div class="adv-top">
         <button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button>
         <div class="adv-pill lvl" id="advLvl"></div>
+        <button class="round-btn adv-mapb" id="advMapBtn" title="Macera haritasına dön">🗺️</button>
         <div class="adv-pill" id="advCoins">🪙 0</div>
         <div class="adv-pill stars" id="advStars"></div>
         <div class="adv-pill pow" id="advPow"></div>
@@ -1301,12 +1315,14 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
       <div class="adv-msg" id="advMsg"></div>
     </div>
     <div class="adv-pick" id="advPick">
-      <div class="adv-pick-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><h2>Karakterini seç!</h2><span class="adv-pill" id="advPickT"></span></div>
-      <div class="adv-pick-row">
-        <button class="adv-pc a" data-c="asya"><b>🐰 Asya Ela</b><small>Pembe kâşif • tavşan ve kedi dostu</small><div class="adv-who" id="advWhoA"></div></button>
-        <button class="adv-pc y" data-c="yavuz"><b>🦖 Yavuz Alp</b><small>Mavi kâşif • dinozor ve köpekbalığı dostu</small><div class="adv-who" id="advWhoY"></div></button>
-      </div>
+      <div class="adv-pick-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><h2>🗺️ Macera Haritası</h2></div>
+      <div class="adv-map" id="advMap"></div>
       <div class="adv-pick-msg" id="advPickMsg"></div>
+      <div class="adv-pick-row">
+        <button class="adv-pc a" data-c="asya"><b>🐰 Asya Ela</b><small>Pembe kâşif</small><div class="adv-who" id="advWhoA"></div></button>
+        <button class="adv-go" id="advGo">▶ Başla</button>
+        <button class="adv-pc y" data-c="yavuz"><b>🦖 Yavuz Alp</b><small>Mavi kâşif</small><div class="adv-who" id="advWhoY"></div></button>
+      </div>
     </div>
     <div class="adv-card" id="advCard"></div>
     <div class="rcount" id="advCount"></div>
@@ -1441,7 +1457,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.12.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.12.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -7582,24 +7598,13 @@ const Adv = {
     return `📜 <b>Nasıl oynanır:</b> Herkes kendi tabletinde <b>Asya Ela 🐰</b> ya da <b>Yavuz Alp 🦖</b> olur, aynı dünyada birlikte koşar. Soldaki <b>◀ ▶</b> ile yürü, sağdaki büyük düğmeyle <b>zıpla</b>. Düşmanların üstüne zıplayarak yen, ★ kutulara alttan vur. 🥕 büyütür, 🔥 ateş topu attırır, 🪽 uçurur. Düşersen arkadaşına doğru uçan bir baloncuğa dönüşürsün; arkadaşın baloncuğa dokununca geri gelirsin. <b>BİTİŞ</b> kapısına ulaşın! Her dünyanın sonunda bir 👑 boss var.<br>
       ⭐ <b>Puan:</b> altın +${this.PTS.coin} • büyük yıldız +${this.PTS.star} • düşman +${this.PTS.kill} • bölüm bitince herkese +${this.PTS.clear}`;
   },
-  settingsHTML(r, isHost) {
-    const S = AdvSave.load(), cur = r.opts.advLvl != null ? +r.opts.advLvl : S.unlocked;
-    return `<div class="lbl" style="margin-bottom:6px">Bölüm seç${isHost ? '' : ' (kurucu seçer)'}</div><div class="adv-sel">` + ADV_WORLDS.map((W, w) => `<div class="adv-wrow"><span class="adv-wn">${W.icon} ${W.name}</span>` +
-      [0, 1, 2].map(k => { const L = w * 3 + k, lock = isHost && L > S.unlocked, st = AdvSave.starCount(S, L);
-        return `<button class="lvl adv-lb ${cur === L ? 'sel' : ''} ${lock ? 'lock' : ''}" data-opt="advLvl" data-val="${L}" ${isHost ? '' : 'disabled'}>${lock ? '🔒' : k === 2 ? '👑' : `${w + 1}-${k + 1}`}<small>${lock ? '' : '★'.repeat(st) + '☆'.repeat(3 - st)}</small></button>`; }).join('') + `</div>`).join('') +
-      `</div>${S.done ? '<div class="adv-done">🏆 Tüm dünyaları bitirdiniz!</div>' : ''}`;
-  },
-  bindSettings(App) {
-    $$('#gameSettings .adv-lb').forEach(b => onTap(b, () => {
-      if (!Net.isHost) { Toast.show('Bunu kurucu seçer 👑'); return; }
-      if (b.classList.contains('lock')) { Toast.show('Önce önceki bölümü bitirin 🔒'); return; }
-      Sound.click(); App.sendIntent({ t: 'setOpt', key: 'advLvl', val: b.dataset.val });
-    }));
-  },
+  noRounds: true,
+  settingsHTML() { return `<div class="adv-note">🗺️ Dünyayı ve bölümü oyunun içindeki <b>Macera Haritası</b>ndan seçeceksiniz. Bölüm bitince sıradaki bölüme kendiliğinden geçilir.</div>`; },
+  bindSettings() {},
   /* ================= kurucu ================= */
   hostInit(H) {
     const r = H.room, S = AdvSave.load(), L = r.opts.advLvl != null ? clamp(+r.opts.advLvl, 0, ADV_LEVELS - 1) : S.unlocked;
-    return { id: 'adv', lvl: L, total: r.rounds, played: 0, status: 'pick', picks: {}, order: aliveIds(H), deadline: Date.now() + this.PICK_MS, seqL: 0, tot: {}, event: null };
+    return { id: 'adv', lvl: L, total: 99, played: 0, status: 'pick', picks: {}, order: aliveIds(H), unl: S.unlocked, hstars: Object.assign({}, S.stars), seqL: 0, tot: {}, event: null };
   },
   newLevel(H, g, L) {
     const lv = advGenLevel(L), now = Date.now(), n = aliveIds(H).length;
@@ -7611,6 +7616,11 @@ const Adv = {
   hostHandle(H, msg, from) {
     const g = H.room.game; if (!g || msg.t !== 'g') return;
     if (msg.k === 'pick') { if (g.status === 'pick' && this.CH[msg.c]) { g.picks[from] = msg.c; H.broadcast(); } return; }
+    const isHost = from === H.room.hostId;
+    if (msg.k === 'lvl') { const L = msg.L | 0; if (isHost && g.status === 'pick' && L >= 0 && L <= Math.min(g.unl, ADV_LEVELS - 1)) { g.lvl = L; H.broadcast(); } return; }
+    if (msg.k === 'go') { if (isHost && g.status === 'pick') this.begin(H, g); return; }
+    if (msg.k === 'next') { if (isHost && g.status === 'clear') this.advance(H, g); return; }
+    if (msg.k === 'map') { if (isHost && (g.status === 'clear' || g.status === 'play' || g.status === 'intro')) { if (g.status === 'clear') g.lvl = Math.min(g.unl, g.lvl + 1); g.status = 'pick'; g.order = aliveIds(H); H.broadcast(); } return; }
     if (msg.q !== g.seqL) return;
     if (msg.k === 'ap' || msg.k === 'fb') { this.relay(Object.assign({}, msg, { id: from })); return; }
     if (msg.k !== 'ev' || g.status !== 'play') return;
@@ -7646,20 +7656,24 @@ const Adv = {
       const T = g.tot[id] || (g.tot[id] = { c: 0, s: 0, k: 0 }); T.c += st.c; T.s += st.s; T.k += st.k;
       return { id, c: st.c, s: st.s, k: st.k, pts: st.p, first: id === by };
     }).sort((a, b) => b.pts - a.pts);
-    g.results = { rows, stars: Object.keys(g.stars).map(Number), last: g.played >= g.total || g.lvl >= ADV_LEVELS - 1 };
+    g.results = { rows, stars: Object.keys(g.stars).map(Number), last: g.lvl >= ADV_LEVELS - 1 };
+    g.unl = Math.max(g.unl, Math.min(ADV_LEVELS - 1, g.lvl + 1)); let m = g.hstars[g.lvl] | 0; g.results.stars.forEach(i => m |= 1 << i); g.hstars[g.lvl] = m;
     g.event = { kind: 'clear', id: ++H.seq }; H.broadcast();
   },
   hostTick(H) {
     const g = H.room.game, now = Date.now(); if (!g) return;
-    if (g.status === 'pick') {
-      const ids = aliveIds(H);
-      if (now >= g.deadline || (ids.length && ids.every(id => g.picks[id]))) {
-        ids.forEach(id => { if (!g.picks[id]) { const a = ids.filter(q => g.picks[q] === 'asya').length, y = ids.filter(q => g.picks[q] === 'yavuz').length; g.picks[id] = a <= y ? 'asya' : 'yavuz'; } });
-        g.order = ids; this.newLevel(H, g, g.lvl);
-      }
-    } else if (g.status === 'intro' && now >= g.startAt) { g.status = 'play'; H.broadcast(); }
-    else if (g.status === 'clear' && now >= g.deadline) { if (g.results && g.results.last) return H.endGame(); this.newLevel(H, g, g.lvl + 1); }
+    if (g.status === 'intro' && now >= g.startAt) { g.status = 'play'; H.broadcast(); }
+    else if (g.status === 'clear' && now >= g.deadline) this.advance(H, g);
     if (g.dirty && now - (g.lastB || 0) > 700) { g.dirty = false; g.lastB = now; H.broadcast(); }
+  },
+  begin(H, g) {
+    const ids = aliveIds(H);
+    ids.forEach(id => { if (!g.picks[id]) { const a = ids.filter(q => g.picks[q] === 'asya').length, y = ids.filter(q => g.picks[q] === 'yavuz').length; g.picks[id] = a <= y ? 'asya' : 'yavuz'; } });
+    g.order = ids; this.newLevel(H, g, clamp(g.lvl, 0, Math.min(g.unl, ADV_LEVELS - 1)));
+  },
+  advance(H, g) {   // sıradaki bölüm; son bölümden sonra haritaya dön
+    if (g.lvl >= ADV_LEVELS - 1) { g.status = 'pick'; g.order = aliveIds(H); H.broadcast(); return; }
+    g.order = aliveIds(H); this.newLevel(H, g, g.lvl + 1);
   },
   hostPlayerLeft(H) { if (!aliveIds(H).length) H.endGame(); },
   publicView(g) {
@@ -7704,6 +7718,14 @@ const Adv = {
     document.addEventListener('keydown', e => { if (App.screen !== 'adv' || !K[e.key]) return; e.preventDefault(); const k = K[e.key]; if (!v.inp[k] && (k === 'j' || k === 'f')) v.inp[k + 'p'] = 1; v.inp[k] = 1; Sound.unlock(); });
     document.addEventListener('keyup', e => { if (K[e.key]) v.inp[K[e.key]] = 0; });
     $$('#advPick .adv-pc').forEach(b => onTap(b, () => { Sound.click(); App.sendIntent({ t: 'g', k: 'pick', c: b.dataset.c }); }));
+    $('#advMap').addEventListener('pointerdown', e => {
+      const b = e.target.closest('.adv-ml'); if (!b) return; e.preventDefault(); Sound.unlock();
+      if (!Net.isHost) { Toast.show('Bölümü kurucu seçer 👑'); return; }
+      if (b.classList.contains('lock')) { Toast.show('Önce önceki bölümü bitirin 🔒'); return; }
+      Sound.click(); App.sendIntent({ t: 'g', k: 'lvl', L: +b.dataset.l });
+    });
+    onTap($('#advGo'), () => { Sound.click(); App.sendIntent({ t: 'g', k: 'go' }); });
+    onTap($('#advMapBtn'), () => { if (!Net.isHost) { Toast.show('Haritaya kurucu döndürebilir 👑'); return; } const now = Date.now(); if (now - (this._mapTap || 0) < 2500) { Sound.click(); App.sendIntent({ t: 'g', k: 'map' }); } else { this._mapTap = now; Toast.show('Haritaya dönmek için 🗺️ düğmesine bir kez daha bas'); } });
     onTap($('#advMusic'), () => { AdvMusic.toggle(); $('#advMusic').classList.toggle('off', !AdvMusic.on); });
     $('#advMusic').classList.toggle('off', !AdvMusic.on);
   },
@@ -7729,7 +7751,7 @@ const Adv = {
     return m;
   },
   showPick(App) {
-    const v = this.v, T = THREE; v.mode = 'pick'; AdvGfx.clear(); Object.values(v.models || {}).forEach(m => m.g.visible = false);
+    const v = this.v, T = THREE; v.mode = 'pick'; $('#advRes').classList.remove('show'); $('#advCard').classList.remove('show'); $('#advCount').className = 'rcount'; $('#advBoss').classList.remove('show'); v.mapHtml = ''; AdvGfx.clear(); Object.values(v.models || {}).forEach(m => m.g.visible = false);
     const root = AdvGfx.root = new T.Group(); AdvGfx.scene.add(root);
     AdvGfx.scene.background = AdvGfx.tex(4, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9fd8ff'); gr.addColorStop(1, '#ffe6f2'); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
     AdvGfx.scene.fog = null; AdvGfx.hemi.color.set('#ffffff'); AdvGfx.hemi.groundColor.set('#c9b8ff'); AdvGfx.hemi.intensity = 1.2; AdvGfx.sun.intensity = 2; AdvGfx.sun.color.set('#fff4dc');
@@ -7737,7 +7759,7 @@ const Adv = {
     const flo = AdvGfx.mesh(new T.CircleGeometry(30, 40), AdvGfx.M('#bde8a8', { roughness: 1 }), 0, -0.3, 0); flo.rotation.x = -Math.PI / 2; root.add(flo);
     if (!v.show) v.show = { a: AlpChars.makeAsya(), y: AlpChars.makeYavuz() };
     v.show.a.root.position.set(-1.15, 0, 0); v.show.y.root.position.set(1.15, 0, 0); root.add(v.show.a.root, v.show.y.root);
-    AdvGfx.cam.position.set(0, 1.45, 6.6); AdvGfx.cam.lookAt(0, 1.05, 0); AdvGfx.cam.fov = 40; AdvGfx.cam.updateProjectionMatrix();
+    AdvGfx.cam.position.set(0, 2.1, 7.6); AdvGfx.cam.lookAt(0, 1.75, 0); AdvGfx.cam.fov = 40; AdvGfx.cam.updateProjectionMatrix();
     AdvGfx.sun.position.set(3, 7, 6); AdvGfx.sun.target.position.set(0, 0, 0);
     AdvMusic.song = -1;
   },
@@ -7823,7 +7845,7 @@ const Adv = {
     if (g.status === 'intro' || g.status === 'play') v.startLocal = now + g.startIn;
     v.statusEnd = now + g.timeLeft;
     $('#advPick').classList.toggle('show', g.status === 'pick');
-    $('#advHud').classList.toggle('show', g.status !== 'pick');
+    $('#advHud').classList.toggle('show', g.status !== 'pick'); $('#advMapBtn').style.display = Net.isHost ? '' : 'none';
     this.paintPick(App, g);
     if (!AdvGfx.ready) return;
     if (g.status === 'pick') { if (v.mode !== 'pick') this.showPick(App); return; }
@@ -7844,7 +7866,14 @@ const Adv = {
     const who = c => g.order.filter(id => (g.picks || {})[id] === c).map(id => { const p = App.pById(id); return `<span class="adv-chip">${p.avatar} ${esc(p.name)}${id === Net.myId ? ' (sen)' : ''}</span>`; }).join('') || '<span class="adv-chip dim">henüz kimse</span>';
     $('#advWhoA').innerHTML = who('asya'); $('#advWhoY').innerHTML = who('yavuz');
     const mine = (g.picks || {})[Net.myId]; $$('#advPick .adv-pc').forEach(b => b.classList.toggle('sel', b.dataset.c === mine));
-    $('#advPickMsg').textContent = mine ? 'Diğer oyuncular bekleniyor… ⏳' : 'Kimi oynamak istiyorsun? Dokun!';
+    const host = Net.isHost, unl = g.unl | 0, hs = g.hstars || {};
+    const html = ADV_WORLDS.map((W, w) => `<div class="adv-mw ${Math.floor(g.lvl / 3) === w ? 'adv-cur' : ''} ${w * 3 > unl ? 'lock' : ''}" style="--wc:${W.sky[0]}"><div class="adv-mwn">${W.icon} ${W.name}</div><div class="adv-mlv">` +
+      [0, 1, 2].map(k => { const L = w * 3 + k, lock = L > unl, m = hs[L] | 0, st = (m & 1) + (m >> 1 & 1) + (m >> 2 & 1);
+        return `<button class="adv-ml ${g.lvl === L ? 'sel' : ''} ${lock ? 'lock' : ''}" data-l="${L}">${lock ? '🔒' : k === 2 ? '👑' : `${w + 1}-${k + 1}`}<small>${lock ? '&nbsp;' : '★'.repeat(st) + '☆'.repeat(3 - st)}</small></button>`; }).join('') + `</div></div>`).join('');
+    if (html !== this.v.mapHtml) { this.v.mapHtml = html; $('#advMap').innerHTML = html; }
+    $('#advGo').style.display = host ? '' : 'none';
+    $('#advGo').innerHTML = `▶ Başla<small>${esc(advLevelName(g.lvl))}</small>`;
+    $('#advPickMsg').textContent = !mine ? 'Karakterini seç: aşağıdaki kartlardan birine dokun!' : host ? 'Bölümü haritadan seç, sonra ▶ Başla' : 'Kurucu bölümü seçip başlatacak ⏳';
   },
   showCard(g) {
     const lv = this.v.lv, W = ADV_WORLDS[lv.w], c = $('#advCard');
@@ -7855,7 +7884,7 @@ const Adv = {
     const R = g.results; if (!R) return;
     const v = this.v, me = R.rows.find(r => r.id === Net.myId), before = AdvSave.load().unlocked;
     const S = AdvSave.clear(g.lvl, R.stars, me ? me.c : 0);
-    Sound.win(); if (typeof Confetti !== 'undefined') Confetti.run();
+    Sound.win();
     const lv = v.lv, W = ADV_WORLDS[lv.w];
     $('#advResTitle').innerHTML = lv.boss ? `👑 ${esc(W.boss.name)} yenildi!` : `🎉 ${esc(advLevelName(g.lvl))} tamam!`;
     $('#advResList').innerHTML = `<div class="adv-rstars">${[0, 1, 2].map(i => `<b class="${R.stars.includes(i) ? 'on' : ''}">★</b>`).join('')}</div>` + R.rows.map((r, i) => {
@@ -7864,7 +7893,9 @@ const Adv = {
         <span class="nm">${esc(p.name)}${r.first ? ' 🏁' : ''}</span><span class="tm">🪙 ${r.c} • ⭐ ${r.s} • 💥 ${r.k}</span><span class="pt">+${r.pts}</span></div>`;
     }).join('') + (S.unlocked > before ? `<div class="adv-unlock">🔓 Yeni bölüm açıldı: <b>${esc(advLevelName(S.unlocked))}</b></div>` : '') +
       (g.lvl === ADV_LEVELS - 1 ? `<div class="adv-unlock">🏆 Bütün dünyaları kurtardınız! Harikasınız!</div>` : '') +
-      (!R.last ? `<div class="adv-next">Sıradaki: <b>${esc(advLevelName(g.lvl + 1))}</b></div>` : '');
+      (!R.last ? `<div class="adv-next">Sıradaki: <b>${esc(advLevelName(g.lvl + 1))}</b> — kendiliğinden başlayacak</div>` : '') +
+      (Net.isHost ? `<div class="adv-rbtns"><button class="btn" id="advToMap">🗺️ Haritaya dön</button>${R.last ? '' : '<button class="btn green" id="advNext">Sıradaki bölüm ▶</button>'}</div>` : '<div class="adv-next">Kurucu devam ettirecek ⏳</div>');
+    if (Net.isHost) { onTap($('#advToMap'), () => { Sound.click(); App.sendIntent({ t: 'g', k: 'map' }); }); if ($('#advNext')) onTap($('#advNext'), () => { Sound.click(); App.sendIntent({ t: 'g', k: 'next' }); }); }
     $('#advRes').classList.add('show');
   },
   /* ================= döngü ================= */
@@ -7889,14 +7920,13 @@ const Adv = {
       [3, 2, 1].forEach(k => { if (toGo <= k * 1000 && toGo > k * 1000 - 300 && v.beep !== k) { v.beep = k; Sound.beep(); } }); }
     else if (g.status === 'play' && toGo > -800) { cd.textContent = 'BAŞLA!'; cd.className = 'rcount show go'; if (v.beep !== 0) { v.beep = 0; Sound.go(); } }
     else cd.className = 'rcount';
-    this.draw(dt, T, now, g);
-    if (g.status === 'clear') App.paintTimer('#advResTimer', '#advResTimerTxt', Math.max(0, v.statusEnd - now), this.CLEAR_MS, g.results && g.results.last ? '🏁 ' : '⏭ ', 'sn');
+    v.fr = (v.fr || 0) + 1; if (g.status !== 'clear' || v.fr % 3 === 0) this.draw(g.status === 'clear' ? dt * 3 : dt, T, now, g);
+    if (g.status === 'clear') App.paintTimer('#advResTimer', '#advResTimerTxt', Math.max(0, v.statusEnd - now), this.CLEAR_MS, g.results && g.results.last ? '🗺️ ' : '⏭ ', 'sn');
   },
   loopPick(now, g) {
     const v = this.v, t = now / 1000;
     if (v.show) { v.show.a.root.rotation.y = Math.sin(t * 0.8) * 0.5 + 0.2; v.show.y.root.rotation.y = Math.sin(t * 0.8 + 1) * 0.5 - 0.2; AlpChars.animate(v.show.a, t, 'idle'); AlpChars.animate(v.show.y, t + 1, 'idle');
       const mine = (g.picks || {})[Net.myId]; if (mine) { const P = mine === 'asya' ? v.show.a : v.show.y; P.body.position.y = Math.abs(Math.sin(t * 6)) * 0.15; } }
-    $('#advPickT').textContent = `⏱ ${Math.max(0, Math.ceil((v.statusEnd - now) / 1000))} sn`;
   },
   /* ---- karo yardımcıları ---- */
   tile(x, y) { const lv = this.v.lv; if (x < 0) return 6; if (x >= lv.W || y < 0) return 0; if (y >= lv.H) return 0; return this.v.tiles[y * lv.W + x]; },
