@@ -50,6 +50,7 @@ h1,h2,h3{font-weight:700;letter-spacing:.3px}
 .logo{font-size:clamp(2rem,5vh,3rem);text-align:center;background:linear-gradient(90deg,var(--purple),var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--ink2);font-size:1.1rem}
 .upd-btn{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+.upd-btn.how-btn{left:auto;right:max(14px,env(safe-area-inset-right))}
 .ver{display:none!important;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));font-size:.85rem;color:#a7a2c6;z-index:2}
 .btn{--c:var(--purple);--cd:var(--purple-d);background:var(--c);color:#fff;border-radius:24px;padding:14px 26px;min-height:64px;
   font-size:clamp(1.2rem,2.8vh,1.6rem);font-weight:600;box-shadow:0 6px 0 var(--cd);display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .08s,box-shadow .08s,filter .2s}
@@ -405,9 +406,9 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 .r-turbo.ready{background:linear-gradient(90deg,#ff8a3c,#ff4f6d);box-shadow:0 6px 0 #c93a52;pointer-events:auto;animation:bump 1s infinite}
 .r-tilt{position:absolute;top:10px;right:66px;display:flex;gap:6px}
 .r-tilt .round-btn.on{background:var(--yellow)}
-.r-res{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,42,74,.35);backdrop-filter:blur(2px)}
+.r-res{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,42,74,.35);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .r-res.show{display:flex}
-.r-garage{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,42,74,.45);backdrop-filter:blur(3px);z-index:6;padding:10px}
+.r-garage{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,42,74,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:6;padding:10px}
 .r-garage.show{display:flex}
 .rg-card{background:#fff;border-radius:26px;padding:14px 18px;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 0 rgba(0,0,0,.12);overflow:auto}
 .rg-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.rg-head h2{margin:0;font-size:1.6rem}
@@ -652,7 +653,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 .dh-wrap.dim #dhCanvas{filter:blur(3px) brightness(.92)}
 .dh-ov{position:absolute;inset:0;display:none;flex-direction:column;padding:10px;gap:8px}.dh-ov.show{display:flex}
 .dh-welcome{align-items:center;justify-content:center}.dh-welcome .exit-btn{position:absolute;top:10px;left:10px}
-.dh-logo{text-align:center;line-height:.95;animation:dhFloat 3s ease-in-out infinite;background:rgba(255,255,255,.55);backdrop-filter:blur(4px);border-radius:32px;padding:12px 40px 16px;box-shadow:0 10px 30px rgba(124,92,255,.25)}
+.dh-logo{text-align:center;line-height:.95;animation:dhFloat 3s ease-in-out infinite;background:rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:32px;padding:12px 40px 16px;box-shadow:0 10px 30px rgba(124,92,255,.25)}
 .dh-roof{font-size:clamp(2.4rem,9vh,4.5rem);animation:dhBounce 1.6s ease-in-out infinite}
 .dh-logo span,.dh-logo b{display:block;font-weight:700;letter-spacing:.06em;font-size:clamp(2.6rem,12vh,6.5rem);background:linear-gradient(90deg,#ff5fa8,#7c5cff,#3f8cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(255,255,255,.9))}
 .dh-logo b{background:linear-gradient(90deg,#3f8cff,#2ed38c,#ffb020);-webkit-background-clip:text;background-clip:text}
@@ -731,6 +732,43 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
  .dh-panel{width:clamp(210px,30vw,280px);top:52px}.dh-check{top:52px;max-height:calc(100% - 110px)}.dh-items{gap:4px}.dh-it img{max-height:60px}.dh-cats{grid-template-columns:repeat(4,1fr)}.dh-cat span{font-size:1rem}
  .dh-mgrid{gap:8px}.dh-mode{padding:6px 8px;border-radius:18px}.dh-mode small{display:none}.dh-tgrid{grid-template-columns:repeat(5,1fr);gap:6px}.dh-task small{display:none}
  .dh-selbar{bottom:6px;padding:4px 6px;gap:3px}.dh-sw.sm{grid-template-columns:repeat(6,18px)}.dh-sw.sm .dh-c{width:18px;height:18px}.dh-mini{min-width:32px;height:32px;font-size:.95rem}.dh-selbar,.dh-hint{left:130px;right:calc(clamp(210px,30vw,280px) + 12px)}.dh-hint{bottom:58px;font-size:.78rem}.dh-title{max-width:130px}.dh-cam button{width:36px;height:36px;font-size:1rem}}
+/* Sohbet */
+.chat-btn{position:relative}
+body.ingame #btnFull,body.inroom #btnFull{display:none!important}
+.chat-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--pink);color:#fff;font-size:.8rem;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 0 var(--pink-d)}
+.chat-badge.show{display:flex;animation:pop .3s}
+.chat-panel{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 60px);right:max(12px,env(safe-area-inset-right));width:min(380px,calc(100vw - 24px));max-height:calc(var(--vh) - 90px);z-index:45;background:#fff;border-radius:24px;box-shadow:0 10px 0 rgba(124,92,255,.12),0 14px 40px rgba(45,42,74,.25);display:none;flex-direction:column;overflow:hidden}
+.chat-panel.show{display:flex;animation:pop .25s}
+.chat-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 4px 14px;font-size:1.15rem}
+.chat-h .round-btn{width:38px;height:38px;font-size:1rem;box-shadow:0 3px 0 #e3dcf7;background:var(--soft)}
+.chat-in{display:flex;gap:6px;padding:4px 10px}
+.chat-in input{flex:1;min-width:0;font-size:1.05rem;padding:9px 12px;border-radius:16px;border:3px solid #e6defc;outline:none}
+.chat-in input:focus{border-color:var(--purple)}
+.chat-in button{width:46px;border-radius:16px;background:var(--purple);color:#fff;font-size:1.3rem;box-shadow:0 3px 0 var(--purple-d)}
+.chat-emo{display:flex;gap:2px;padding:4px 8px;overflow-x:auto;flex-shrink:0}
+.chat-emo .ce{font-size:1.6rem;padding:2px 4px;border-radius:12px;flex-shrink:0}.chat-emo .ce:active{transform:scale(1.3)}
+.chat-quick{display:flex;gap:5px;padding:2px 10px 6px;overflow-x:auto;flex-shrink:0}
+.chat-quick .cq{flex-shrink:0;background:var(--soft);border-radius:14px;padding:6px 10px;font-weight:600;font-size:.92rem;white-space:nowrap;box-shadow:0 2px 0 #e3dcf7}
+.chat-list{flex:1;min-height:80px;overflow-y:auto;padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px;background:#faf8ff;border-top:2px solid #f0ebff}
+.cm{display:flex;gap:6px;align-items:flex-end}.cm .av{font-size:1.4rem}.cm .bb{background:#fff;border-radius:16px 16px 16px 4px;padding:5px 10px;box-shadow:0 2px 0 #ece6fb;max-width:82%;word-wrap:break-word;font-size:.98rem}
+.cm .bb b{display:block;font-size:.78rem;color:var(--purple)}.cm .bb i{display:block;font-style:normal;font-size:.68rem;color:#aaa4c8;text-align:right}
+.cm.me{flex-direction:row-reverse}.cm.me .bb{background:#efe9ff;border-radius:16px 16px 4px 16px}
+.cm .big{font-size:2rem;line-height:1.1}
+.chat-empty{text-align:center;color:var(--ink2);padding:12px;font-weight:600}
+.chat-pops{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 62px);right:max(12px,env(safe-area-inset-right));z-index:44;display:flex;flex-direction:column;gap:6px;align-items:flex-end;max-width:min(360px,70vw)}
+.chat-pop{background:rgba(45,42,74,.92);color:#fff;border-radius:16px;padding:7px 12px;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:popIn .25s;transition:opacity .4s,transform .4s;cursor:pointer}
+.chat-pop .av{margin-right:4px}.chat-pop.out{opacity:0;transform:translateX(30px)}
+@keyframes popIn{from{opacity:0;transform:translateX(30px)}}
+#emoLayer{position:fixed;inset:0;pointer-events:none;z-index:43;overflow:hidden}
+.emo-float{position:absolute;bottom:-60px;font-size:3.4rem;animation:emoUp 2.6s ease-out forwards;display:flex;flex-direction:column;align-items:center}
+.emo-float small{font-size:1.3rem;margin-top:-6px}
+@keyframes emoUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-15vh) scale(1.15)}100%{transform:translateY(-75vh) scale(1);opacity:0}}
+/* iPhone / iPad kurulum rehberi */
+.ios-steps{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.ios-steps>div{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:16px;padding:8px 12px;font-size:1.05rem}
+.ios-steps b.n{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.ios-share{display:inline-flex;align-items:center;gap:3px;background:#fff;border-radius:10px;padding:1px 8px;box-shadow:0 2px 0 #e3dcf7;font-weight:700;color:#0a84ff}
+@media (max-height:520px){.chat-panel{top:calc(max(8px,env(safe-area-inset-top)) + 50px);max-height:calc(var(--vh) - 60px)}.chat-quick .cq{font-size:.82rem;padding:4px 8px}.chat-emo .ce{font-size:1.3rem}.chat-in input{padding:6px 10px;font-size:.95rem}.chat-pops{top:56px}.ios-steps>div{padding:5px 10px;font-size:.92rem}}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -979,9 +1017,19 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 <body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="corner">
+  <button class="round-btn chat-btn" id="btnChat" title="Sohbet" style="display:none">💬<span class="chat-badge" id="chatBadge"></span></button>
   <button class="round-btn" id="btnFull" title="Tam ekran">⛶</button>
   <button class="round-btn" id="btnSound" title="Ses aç/kapat">🔊</button>
 </div>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-h"><b>💬 Sohbet</b><button class="round-btn" id="chatClose" title="Kapat">✕</button></div>
+  <div class="chat-in"><input id="chatInput" maxlength="140" placeholder="Mesajını yaz…" autocomplete="off" enterkeyhint="send"><button id="chatSendBtn" title="Gönder">➤</button></div>
+  <div class="chat-emo" id="chatEmo"></div>
+  <div class="chat-quick" id="chatQuick"></div>
+  <div class="chat-list" id="chatList"></div>
+</div>
+<div class="chat-pops" id="chatPops"></div>
+<div id="emoLayer"></div>
 <div class="ver" id="verTxt"></div>
 
 <!-- 1) PROFİL -->
@@ -1026,6 +1074,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
     <div class="numpad" id="numpad"></div>
   </div>
   <button class="btn ghost small upd-btn" id="btnCheckUpd">🔄 Güncellemeleri kontrol et</button>
+  <button class="btn ghost small upd-btn how-btn" id="btnHowInstall">📲 Nasıl yüklenir?</button>
 </section>
 
 <!-- 3) ODA / ANA OYUN MENÜSÜ -->
@@ -1572,6 +1621,14 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
   <button class="btn green big" id="btnInstallGo">📲 Yükle</button>
   <button class="sub" id="btnInstallLater" style="padding:10px 20px;font-size:1.1rem">Şimdi değil</button>
 </div></div>
+<div class="overlay" id="iosOv"><div class="help-card" style="align-items:center;text-align:center">
+  <img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px;box-shadow:0 6px 0 rgba(124,92,255,.2)">
+  <h2 id="iosTitle">Alpasya'yı ana ekrana ekle</h2>
+  <div class="ios-steps" id="iosSteps"></div>
+  <div class="sub" id="iosNote"></div>
+  <button class="btn green" id="btnIosOk">👍 Tamam</button>
+  <button class="sub" id="btnIosNever" style="padding:6px 16px;font-size:1rem">Bir daha gösterme</button>
+</div></div>
 <div class="overlay" id="updOv"><div class="help-card" style="align-items:center;text-align:center">
   <div style="font-size:3.6rem">🎉</div>
   <h2>Yeni sürüm var!</h2>
@@ -1588,7 +1645,7 @@ label.lbl,.lbl{font-size:1.3rem;font-weight:600;color:var(--ink2)}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.13.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.14.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -9411,7 +9468,7 @@ const Host = {
           if (r.players.length >= CONFIG.MAX_PLAYERS) return Net.sendGameData({ t: 'reject', reason: 'Oda dolu 🙈' }, from);
           r.players.push(mkPlayer(from, msg.profile));
         }
-        this.broadcast(); break;
+        this.broadcast(); Chat.welcome(from); break;
       }
       case 'pickGame': if (isHost && r.phase === 'room' && GAMES[msg.id] && GAMES[msg.id].active) { if (r.selectedGame !== msg.id) r.rounds = GAMES[msg.id].defaultRounds || CONFIG.ROUNDS_DEFAULT; r.selectedGame = msg.id; this.broadcast(); } break;
       case 'setRounds': if (isHost && r.phase === 'room') { const G = GAMES[r.selectedGame], n = Math.round(Number(msg.n)); r.rounds = clamp(Number.isFinite(n) ? n : CONFIG.ROUNDS_DEFAULT, G.roundsMin || CONFIG.ROUNDS_MIN, G.roundsMax || CONFIG.ROUNDS_MAX); this.broadcast(); } break;
@@ -9421,6 +9478,7 @@ const Host = {
         break;
       }
       case 'start': if (isHost && r.phase === 'room') this.startGame(); break;
+      case 'chat': Chat.hostHandle(msg, from); break;
       case 'again': if (isHost && r.phase === 'ended') { this.cleanup(); this.startGame(); } break;
       case 'toMenu': if (isHost) { this.cleanup(); r.phase = 'room'; r.game = null; r.players.forEach(p => p.score = 0); this.broadcast(); } break;
       default: if (r.phase === 'playing' && r.game) GAMES[r.game.id].hostHandle(this, msg, from);
@@ -9730,6 +9788,8 @@ const App = {
     if (d.t === 'state') this.onState(d.room);
     else if (d.t === 'typing') this.onTyping(d);
     else if (d.t === 'g') this.onGameMsg(d);
+    else if (d.t === 'chat') Chat.recv(d.m);
+    else if (d.t === 'chatHist') Chat.hist(d.list);
     else if (d.t === 'reject') { Net.leaveRoom(); this.room = null; this.connecting(false); Sound.wrong(); Toast.show(d.reason, 'err'); this.show('lobby'); }
     else if (d.t === 'closed') { Net.leaveRoom(); this.room = null; this.hideOverlays(); Toast.show('Kurucu odayı kapattı 👋', 'err'); this.show('lobby'); }
   },
@@ -9842,6 +9902,94 @@ const App = {
       Chrome, uygulama YÜKLÜYSE 'beforeinstallprompt' göndermez; yüklü
       DEĞİLSE her açılışta gönderir. Pencere sadece bu olay gelince açılır.
    ===================================================================== */
+/* =====================================================================
+   8b) SOHBET — odadaki herkesle yazışma: serbest yazı, hazır mesajlar, emoji tepkileri.
+       Mesajlar kurucu üzerinden herkese iletilir; hiçbir yere kaydedilmez.
+   ===================================================================== */
+const Chat = {
+  QUICK: ['Merhaba! 👋', 'Hadi oynayalım! 🎮', 'Harika! 👏', 'Sıra sende!', 'Beni bekle ⏳', 'Hazırım ✅', 'Bir oyun daha? 🔁', 'Kazanacağım 😎', 'Tebrikler! 🏆', 'Çok eğlenceli! 😂', 'Biraz bekle 🙏', 'İyi oyundu 🤝'],
+  EMO: ['👍', '😂', '❤️', '😮', '😢', '🔥', '🎉', '👏', '😎', '🤩'],
+  BAD: ['amk', 'aq', 'amq', 'amına', 'amina', 'aminakoyim', 'orospu', 'oç', 'oc', 'piç', 'pic', 'sik', 'sikik', 'sikim', 'sikiş', 'yarak', 'yarrak', 'göt', 'götveren', 'ibne', 'kahpe', 'pezevenk', 'şerefsiz', 'serefsiz',
+    'aptal', 'salak', 'gerizekalı', 'gerizekali', 'dangalak', 'mal', 'ananı', 'anani', 'avradını', 'bok', 'boktan', 'kaltak', 'yavşak', 'yavsak', 'puşt', 'pust', 'fuck', 'fucking', 'shit', 'bitch', 'dick', 'idiot', 'stupid', 'bastard', 'asshole'],
+  BADP: ['siktir', 'sikerim', 'sikeyim', 'sikis', 'orospu', 'amına', 'amina', 'yarra', 'pezeven', 'götvere', 'şerefsi', 'serefsi', 'gerizek', 'fuck', 'motherf', 'ananı', 'anasını', 'yavşa'],
+  log: [], unread: 0, isOpen: false, rate: {}, seq: 0, hostLog: [], code: null,
+  isBad(w) {
+    const n = w.toLocaleLowerCase('tr').replace(/(.)\1{2,}/g, '$1$1');
+    const n1 = n.replace(/(.)\1+/g, '$1');
+    return this.BAD.includes(n) || this.BAD.includes(n1) || this.BADP.some(p => n.startsWith(p) || n1.startsWith(p));
+  },
+  clean(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    try { return t.replace(/[\p{L}\p{N}]+/gu, w => this.isBad(w) ? '★'.repeat(Math.min(5, w.length)) : w); } catch (e) { return t.replace(/[A-Za-zÇĞİÖŞÜçğıöşü0-9]+/g, w => this.isBad(w) ? '★★★' : w); }
+  },
+  /* ---- kurucu tarafı ---- */
+  hostHandle(msg, from) {
+    this.sync(); const r = Host.room, p = r && Host.player(from); if (!p) return;
+    const now = Date.now(), q = (this.rate[from] = (this.rate[from] || []).filter(t => now - t < 6000));
+    if (q.length >= 6) return; q.push(now);
+    const m = { k: ++this.seq, id: from, n: p.name, a: p.avatar, at: now };
+    if (msg.e && this.EMO.includes(msg.e)) m.e = msg.e;
+    else { const x = this.clean(msg.x); if (!x) return; m.x = x; }
+    this.hostLog.push(m); if (this.hostLog.length > 60) this.hostLog.shift();
+    Net.sendGameData({ t: 'chat', m }); this.recv(m);
+  },
+  welcome(to) { if (this.hostLog.length) Net.sendGameData({ t: 'chatHist', list: this.hostLog.slice(-30) }, to); },
+  /* ---- herkes ---- */
+  send(o) { if (!App.room) return; App.sendIntent(Object.assign({ t: 'chat' }, o)); },
+  hist(list) { this.sync(); (list || []).forEach(m => { if (!this.log.some(q => q.k === m.k)) this.log.push(m); }); this.paint(); },
+  recv(m) {
+    this.sync();
+    if (!m || this.log.some(q => q.k === m.k)) return;
+    this.log.push(m); if (this.log.length > 80) this.log.shift();
+    const mine = m.id === Net.myId;
+    if (m.e) this.floatEmo(m.e, m.a);
+    if (this.isOpen) this.paint();
+    else if (!mine) { this.unread++; this.badge(); if (m.x) this.pop(m); }
+    if (!mine) { try { Sound.tone(m.e ? 880 : 660, 0.08, 'sine', 0.08); Sound.tone(m.e ? 1175 : 880, 0.1, 'sine', 0.06, 0.07); } catch (e) {} }
+  },
+  badge() { const b = $('#chatBadge'); b.textContent = this.unread > 9 ? '9+' : this.unread; b.classList.toggle('show', this.unread > 0); },
+  pop(m) {
+    const el = document.createElement('div'); el.className = 'chat-pop';
+    el.innerHTML = `<span class="av">${m.a}</span><b>${esc(m.n)}:</b> ${esc(m.x)}`;
+    const box = $('#chatPops'); box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.classList.add('out'), 3600); setTimeout(() => el.remove(), 4100);
+  },
+  floatEmo(e, av) {
+    const el = document.createElement('div'); el.className = 'emo-float'; el.innerHTML = `${e}<small>${av || ''}</small>`;
+    el.style.left = (12 + Math.random() * 70) + '%'; $('#emoLayer').appendChild(el); setTimeout(() => el.remove(), 2600);
+  },
+  paint() {
+    if (!this.isOpen) return;
+    const L = $('#chatList');
+    L.innerHTML = this.log.length ? this.log.slice().reverse().map(m => { const me = m.id === Net.myId, t = new Date(m.at);
+      return `<div class="cm ${me ? 'me' : ''} ${m.e ? 'emo' : ''}"><span class="av">${m.a}</span><div class="bb"><b>${me ? 'Sen' : esc(m.n)}</b>${m.e ? `<span class="big">${m.e}</span>` : esc(m.x)}<i>${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}</i></div></div>`; }).join('')
+      : `<div class="chat-empty">Henüz mesaj yok. İlk mesajı sen yaz! ✍️</div>`;
+  },
+  open() { this.isOpen = true; this.unread = 0; this.badge(); $('#chatPanel').classList.add('show'); $('#chatPops').innerHTML = ''; this.paint(); },
+  close() { this.isOpen = false; $('#chatPanel').classList.remove('show'); const i = $('#chatInput'); if (i) i.blur(); },
+  sendText() { const i = $('#chatInput'), x = (i.value || '').trim(); if (!x) return; this.send({ x }); i.value = ''; Sound.click(); },
+  sync() {   // odadayken düğmeyi göster; oda değişince sohbeti sıfırla
+    const code = App.room ? App.room.code : null;
+    if (code !== this.code) { this.code = code; this.log = []; this.unread = 0; this.badge(); if (!code) this.close(); if (Net.isHost) { this.hostLog = []; this.seq = 0; } }
+    $('#btnChat').style.display = code ? '' : 'none';
+    document.body.classList.toggle('inroom', !!code);
+  },
+  init() {
+    $('#chatQuick').innerHTML = this.QUICK.map(q => `<button class="cq">${esc(q)}</button>`).join('');
+    $('#chatEmo').innerHTML = this.EMO.map(e => `<button class="ce">${e}</button>`).join('');
+    onTap($('#btnChat'), () => { Sound.click(); this.isOpen ? this.close() : this.open(); });
+    onTap($('#chatClose'), () => { Sound.click(); this.close(); });
+    $('#chatQuick').addEventListener('click', e => { const b = e.target.closest('.cq'); if (b) { this.send({ x: b.textContent }); Sound.click(); } });
+    $('#chatEmo').addEventListener('click', e => { const b = e.target.closest('.ce'); if (b) { this.send({ e: b.textContent }); Sound.click(); } });
+    onTap($('#chatSendBtn'), () => this.sendText());
+    const inp = $('#chatInput');
+    ['keydown', 'keyup', 'keypress'].forEach(ev => inp.addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Enter') this.sendText(); }));
+    $('#chatPops').addEventListener('click', () => this.open());
+    setInterval(() => this.sync(), 500); this.sync();
+  }
+};
+
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(typeof r === 'number' ? r : (r && r[0]) || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
 const Installer = {
   deferred: null, laterThisVisit: false,
   standalone() { return matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
@@ -9857,6 +10005,29 @@ const Installer = {
     });
     $('#btnInstallLater').addEventListener('click', () => { Sound.click(); this.laterThisVisit = true; $('#installOv').classList.remove('show'); });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+    onTap($('#btnHowInstall'), () => { Sound.click(); this.guide(true); });
+    onTap($('#btnIosOk'), () => { Sound.click(); $('#iosOv').classList.remove('show'); this.laterThisVisit = true; });
+    onTap($('#btnIosNever'), () => { Sound.click(); $('#iosOv').classList.remove('show'); try { localStorage.setItem('alpasya_ios_hide', '1'); } catch (e) {} });
+    $('#btnHowInstall').style.display = this.standalone() ? 'none' : '';
+    if (this.isIOS() && !this.standalone()) setTimeout(() => { let hide = false; try { hide = localStorage.getItem('alpasya_ios_hide') === '1'; } catch (e) {} if (!hide && (App.screen === 'lobby' || App.screen === 'profile')) this.guide(false); }, 1800);
+  },
+  isIOS() { const u = navigator.userAgent || ''; return /iPad|iPhone|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  guide(manual) {
+    if (this.standalone()) { Toast.show('Alpasya zaten yüklü ✓', 'ok'); return; }
+    if (!this.isIOS() && this.deferred) { $('#installOv').classList.add('show'); return; }
+    const u = navigator.userAgent || '', ios = this.isIOS(), ipad = /iPad/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), safari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(u);
+    let steps, note = '';
+    if (ios) {
+      $('#iosTitle').textContent = ipad ? "iPad'e yükle" : "iPhone'a yükle";
+      steps = [`Safari'de ${ipad ? 'sağ üstteki' : 'alttaki'} <span class="ios-share">Paylaş ⬆️</span> düğmesine dokun`, 'Listeyi aşağı kaydır, <b>“Ana Ekrana Ekle” ➕</b> seç', 'Sağ üstte <b>“Ekle”</b>ye dokun. Alpasya ikonu ana ekranda! 🎉'];
+      if (!safari) note = '⚠️ En sağlamı <b>Safari</b> ile açmak. Bu adresi Safari\'ye yazıp aynı adımları yap: <b>masmak44-eng.github.io/alpasya</b>';
+    } else {
+      $('#iosTitle').textContent = 'Telefona / tablete yükle';
+      steps = ['<b>Chrome</b>\'da sağ üstteki <span class="ios-share">⋮</span> menüsüne dokun', '<b>“Uygulamayı yükle”</b> ya da <b>“Ana ekrana ekle”</b>yi seç', '<b>“Yükle”</b>ye dokun. Alpasya ikonu ana ekranda! 🎉'];
+    }
+    $('#iosSteps').innerHTML = steps.map((t, i) => `<div><b class="n">${i + 1}</b><span>${t}</span></div>`).join('');
+    $('#iosNote').innerHTML = note; $('#btnIosNever').style.display = manual ? 'none' : '';
+    $('#iosOv').classList.add('show');
   }
 };
 
@@ -9903,6 +10074,7 @@ window.addEventListener('beforeunload', () => { if (Net.isHost) Net.sendGameData
 App.init();
 Installer.init();
 Updater.init();
+Chat.init();
 DICTS.tr.load(); DICTS.en.load();
 </script>
 </body>
