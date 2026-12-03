@@ -769,6 +769,23 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 .ios-steps b.n{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
 .ios-share{display:inline-flex;align-items:center;gap:3px;background:#fff;border-radius:10px;padding:1px 8px;box-shadow:0 2px 0 #e3dcf7;font-weight:700;color:#0a84ff}
 @media (max-height:520px){.chat-panel{top:calc(max(8px,env(safe-area-inset-top)) + 50px);max-height:calc(var(--vh) - 60px)}.chat-quick .cq{font-size:.82rem;padding:4px 8px}.chat-emo .ce{font-size:1.3rem}.chat-in input{padding:6px 10px;font-size:.95rem}.chat-pops{top:56px}.ios-steps>div{padding:5px 10px;font-size:.92rem}}
+/* Görüşme */
+.call-row{display:flex;gap:6px;padding:2px 10px 2px;flex-wrap:wrap}.call-row .btn{flex:1;padding:8px 6px;font-size:.95rem;min-width:0}
+.call-info{display:flex;align-items:center;gap:6px;padding:2px 12px 6px;font-size:.82rem;color:var(--ink2)}.call-info span{flex:1}
+.cam-allow{font-size:.75rem;background:var(--soft);border-radius:10px;padding:3px 7px;font-weight:600;color:var(--ink2);white-space:nowrap}.cam-allow.on{color:var(--mint-d)}
+.chat-btn.live{box-shadow:0 0 0 4px var(--mint),0 4px 0 #e3dcf7;animation:livePulse 1.4s infinite}
+@keyframes livePulse{50%{box-shadow:0 0 0 8px rgba(34,211,160,.35),0 4px 0 #e3dcf7}}
+.call-dock{position:fixed;left:max(8px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:42;background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 6px 24px rgba(45,42,74,.25);padding:4px 6px 6px;display:none;flex-direction:column;align-items:center;gap:4px;max-height:calc(var(--vh) - 20px)}
+.call-dock.show{display:flex}
+.cd-drag{font-size:.7rem;font-weight:700;color:var(--ink2);cursor:grab;touch-action:none;padding:2px 6px;user-select:none}
+.cd-tiles{display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.ct{display:flex;flex-direction:column;align-items:center;gap:1px}.ct b{font-size:.68rem;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv{position:relative;width:clamp(58px,11vh,84px);height:clamp(58px,11vh,84px);border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#e8e2ff,#ffe1ef);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--mint);display:flex;align-items:center;justify-content:center}
+.ct.me .cv{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--purple)}
+.cv video{width:100%;height:100%;object-fit:cover}.cv video.hid{position:absolute;width:1px;height:1px;opacity:0}.ct.me video{transform:scaleX(-1)}
+.cav{font-size:clamp(1.8rem,5vh,2.6rem)}.cm-mute{position:absolute;bottom:2px;right:6px;font-style:normal;font-size:1rem}
+.cd-ctrl{display:flex;gap:4px}.cd-ctrl button{width:34px;height:34px;border-radius:50%;background:var(--soft);font-size:1rem;box-shadow:0 2px 0 #e3dcf7}
+.cd-ctrl button.off{background:#ffe1e6}.cd-ctrl .end{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-d);transform:rotate(135deg)}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1023,12 +1040,15 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 </div>
 <div class="chat-panel" id="chatPanel">
   <div class="chat-h"><b>💬 Sohbet</b><button class="round-btn" id="chatClose" title="Kapat">✕</button></div>
+  <div class="call-row"><button class="btn small green" id="callJoinA">🎤 Sesli katıl</button><button class="btn small" id="callJoinV">📹 Görüntülü katıl</button><button class="btn small pink" id="callLeave">📞 Görüşmeden çık</button></div>
+  <div class="call-info"><span id="callInfo"></span><button class="cam-allow" id="camAllow" title="Ebeveyn ayarı: kamera izni"></button></div>
   <div class="chat-in"><input id="chatInput" maxlength="140" placeholder="Mesajını yaz…" autocomplete="off" enterkeyhint="send"><button id="chatSendBtn" title="Gönder">➤</button></div>
   <div class="chat-emo" id="chatEmo"></div>
   <div class="chat-quick" id="chatQuick"></div>
   <div class="chat-list" id="chatList"></div>
 </div>
 <div class="chat-pops" id="chatPops"></div>
+<div class="call-dock" id="callDock"><div class="cd-drag" id="cdDrag" title="Sürükleyerek taşı">⋮⋮ Görüşme</div><div class="cd-tiles"></div><div class="cd-ctrl"><button id="cdMic" title="Mikrofon">🎤</button><button id="cdCam" title="Kamera">📹</button><button id="cdEnd" class="end" title="Görüşmeden çık">📞</button></div></div>
 <div id="emoLayer"></div>
 <div class="ver" id="verTxt"></div>
 
@@ -1645,7 +1665,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.14.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.15.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -1813,7 +1833,7 @@ const Sound = {
    ===================================================================== */
 const Net = (() => {
   const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
-  const handlers = { data: [], peerLeft: [], disconnected: [] };
+  const handlers = { data: [], peerLeft: [], disconnected: [], call: [] };
   const conns = new Map(), lastSeen = new Map();
   let peer = null, hostConn = null, hb = null, lastHostMsg = 0;
   const api = { isHost: false, myId: null, roomCode: null, PEER_OPTS };
@@ -1824,6 +1844,7 @@ const Net = (() => {
       const p = id ? new Peer(id, PEER_OPTS) : new Peer(PEER_OPTS);
       let done = false;
       const to = setTimeout(() => { if (!done) { done = true; try { p.destroy(); } catch (e) {} rej({ type: 'timeout' }); } }, 12000);
+      p.on('call', c => emit('call', c));
       p.on('open', () => { if (done) return; done = true; clearTimeout(to); res(p); });
       p.on('error', e => { if (!done) { done = true; clearTimeout(to); try { p.destroy(); } catch (x) {} rej(e); } });
     });
@@ -1884,6 +1905,8 @@ const Net = (() => {
   api.onDataReceived = cb => handlers.data.push(cb);
   api.onPeerLeft = cb => handlers.peerLeft.push(cb);
   api.onDisconnected = cb => handlers.disconnected.push(cb);
+  api.onCall = cb => handlers.call.push(cb);
+  api.peerObj = () => peer;
   api.leaveRoom = () => {
     stopHb();
     const list = [...conns.values()]; conns.clear(); lastSeen.clear(); list.forEach(c => { try { c.close(); } catch (e) {} });
@@ -9479,6 +9502,7 @@ const Host = {
       }
       case 'start': if (isHost && r.phase === 'room') this.startGame(); break;
       case 'chat': Chat.hostHandle(msg, from); break;
+      case 'call': Calls.hostHandle(msg, from); break;
       case 'again': if (isHost && r.phase === 'ended') { this.cleanup(); this.startGame(); } break;
       case 'toMenu': if (isHost) { this.cleanup(); r.phase = 'room'; r.game = null; r.players.forEach(p => p.score = 0); this.broadcast(); } break;
       default: if (r.phase === 'playing' && r.game) GAMES[r.game.id].hostHandle(this, msg, from);
@@ -9790,6 +9814,7 @@ const App = {
     else if (d.t === 'g') this.onGameMsg(d);
     else if (d.t === 'chat') Chat.recv(d.m);
     else if (d.t === 'chatHist') Chat.hist(d.list);
+    else if (d.t === 'callers') Calls.onCallers(d.list);
     else if (d.t === 'reject') { Net.leaveRoom(); this.room = null; this.connecting(false); Sound.wrong(); Toast.show(d.reason, 'err'); this.show('lobby'); }
     else if (d.t === 'closed') { Net.leaveRoom(); this.room = null; this.hideOverlays(); Toast.show('Kurucu odayı kapattı 👋', 'err'); this.show('lobby'); }
   },
@@ -9990,6 +10015,143 @@ const Chat = {
 };
 
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(typeof r === 'number' ? r : (r && r[0]) || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
+/* =====================================================================
+   8c) SESLİ / GÖRÜNTÜLÜ GÖRÜŞME — odadakiler birbirine doğrudan bağlanır (WebRTC).
+       Görüntü ve ses hiçbir yere kaydedilmez. 3D oyunlarda tablet yorulmasın diye
+       görüntü kendiliğinden kapanır, ses devam eder.
+   ===================================================================== */
+const Calls = {
+  on: false, wantVideo: false, mic: true, cam: true, local: null, remote: {}, callers: [], hostCallers: {}, code: null,
+  HEAVY: ['adv', 'dream'], MAX_VIDEO: 4,
+  camAllowed() { try { return localStorage.getItem('alpasya_cam_ok') !== '0'; } catch (e) { return true; } },
+  setCamAllowed(v) { try { localStorage.setItem('alpasya_cam_ok', v ? '1' : '0'); } catch (e) {} if (!v && this.on && this.local) { this.local.getVideoTracks().forEach(t => { t.enabled = false; }); this.cam = false; } this.paint(); },
+  /* ---- kurucu: kim görüşmede? ---- */
+  hostHandle(msg, from) {
+    if (!Host.room || !Host.player(from)) return;
+    if (msg.on) this.hostCallers[from] = { v: !!msg.v }; else delete this.hostCallers[from];
+    this.hostSend();
+  },
+  hostSend() { const list = Object.keys(this.hostCallers).map(id => ({ id, v: this.hostCallers[id].v })); Net.sendGameData({ t: 'callers', list }); this.onCallers(list); },
+  hostSweep() { if (!Net.isHost || !Host.room) return; let ch = false; Object.keys(this.hostCallers).forEach(id => { const p = Host.player(id); if (!p || p.connected === false) { delete this.hostCallers[id]; ch = true; } }); if (ch) this.hostSend(); },
+  /* ---- katıl / ayrıl ---- */
+  async join(video) {
+    if (this.on) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { Toast.show('Bu cihazda görüşme desteklenmiyor 😕', 'err'); return; }
+    video = video && this.camAllowed() && this.callers.filter(c => c.id !== Net.myId).length < this.MAX_VIDEO;
+    App.connecting(true, video ? 'Kamera ve mikrofon açılıyor…' : 'Mikrofon açılıyor…');
+    let s = null;
+    try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 20 }, facingMode: 'user' } : false }); }
+    catch (e) {
+      if (video) { try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); Toast.show('Kamera açılamadı, sesli devam 🎤'); video = false; } catch (e2) {} }
+    }
+    App.connecting(false);
+    if (!s) { Toast.show('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin ver 🎤', 'err'); return; }
+    if (!App.room) { s.getTracks().forEach(t => t.stop()); return; }
+    this.local = s; this.on = true; this.wantVideo = video; this.mic = true; this.cam = video;
+    App.sendIntent({ t: 'call', on: true, v: video });
+    Sound.correct(); this.paint(); this.onCallers(this.callers);
+    if (!this._tipShown) { this._tipShown = true; Toast.show('İpucu: Aynı odadaysanız sesi kısın ya da kulaklık takın 🎧'); }
+  },
+  leave(silent) {
+    if (!this.on && !this.local) return;
+    Object.keys(this.remote).forEach(id => this.drop(id));
+    if (this.local) this.local.getTracks().forEach(t => t.stop());
+    this.local = null; this.on = false;
+    if (!silent && App.room) App.sendIntent({ t: 'call', on: false });
+    this.paint();
+  },
+  toggleMic() { if (!this.local) return; this.mic = !this.mic; this.local.getAudioTracks().forEach(t => { t.enabled = this.mic; }); Sound.click(); this.paint(); },
+  announce() { if (this.on && App.room) App.sendIntent({ t: 'call', on: true, v: !!(this.cam && !this.heavy() && this.camAllowed() && this.local && this.local.getVideoTracks().length) }); },
+  toggleCam() {
+    if (!this.local) return;
+    if (!this.local.getVideoTracks().length) { Toast.show('Görüntülü için görüşmeden çıkıp 📹 ile yeniden katıl'); return; }
+    if (!this.camAllowed()) { Toast.show('Kamera ebeveyn ayarından kapalı 🔒'); return; }
+    this.cam = !this.cam; this.applyCam(); this.announce(); Sound.click(); this.paint();
+  },
+  heavy() { return this.HEAVY.includes(App.screen); },
+  applyCam() { if (!this.local) return; const on = this.cam && !this.heavy() && this.camAllowed(); this.local.getVideoTracks().forEach(t => { t.enabled = on; }); },
+  /* ---- bağlantılar ---- */
+  onCallers(list) {
+    const prev = this.callers.map(c => c.id);
+    this.callers = list || [];
+    if (!this.on) this.callers.forEach(c => { if (c.id !== Net.myId && !prev.includes(c.id)) { const p = App.pById(c.id); Chat.pop({ a: p.avatar, n: p.name, x: 'görüşmeye katıldı! Katılmak için 💬 → 🎤' }); } });
+    const ids = this.callers.map(c => c.id);
+    Object.keys(this.remote).forEach(id => { if (!ids.includes(id) || !this.on) this.drop(id); });
+    if (this.on && this.local) this.callers.forEach(c => { if (c.id === Net.myId || this.remote[c.id]) return; if (Net.myId < c.id) this.dial(c.id); });
+    this.paint();
+  },
+  dial(id) {
+    const P = Net.peerObj && Net.peerObj(); if (!P || !this.local) return;
+    let call; try { call = P.call(id, this.local); } catch (e) { return; }
+    if (!call) return; this.hook(id, call);
+  },
+  incoming(call) {
+    const id = call.peer;
+    if (!this.on || !this.local || !this.callers.some(c => c.id === id)) { try { call.close(); } catch (e) {} return; }
+    if (this.remote[id]) this.drop(id);
+    try { call.answer(this.local); } catch (e) { return; }
+    this.hook(id, call);
+  },
+  hook(id, call) {
+    const R = this.remote[id] = { call, stream: null, at: Date.now() };
+    call.on('stream', st => { R.stream = st; this.paint(); });
+    call.on('close', () => { if (this.remote[id] === R) { delete this.remote[id]; this.paint(); this.retry(id); } });
+    call.on('error', () => { if (this.remote[id] === R) { delete this.remote[id]; this.paint(); this.retry(id); } });
+    this.paint();
+  },
+  retry(id) { clearTimeout(this['_r' + id]); this['_r' + id] = setTimeout(() => { if (this.on && !this.remote[id] && this.callers.some(c => c.id === id) && Net.myId < id) this.dial(id); }, 2500); },
+  drop(id) { const R = this.remote[id]; if (!R) return; delete this.remote[id]; try { R.call.close(); } catch (e) {} const el = $(`#callDock [data-cid="${CSS.escape(id)}"] video`); if (el) el.srcObject = null; },
+  /* ---- arayüz ---- */
+  tile(id, stream, mine) {
+    const p = App.pById(id), c = this.callers.find(q => q.id === id) || {}, showV = stream && stream.getVideoTracks().length && !this.heavy() && (mine ? this.cam : c.v);
+    return `<div class="ct ${mine ? 'me' : ''}" data-cid="${esc(id)}"><div class="cv">${showV ? '' : `<span class="cav">${p.avatar}</span>`}<video autoplay playsinline ${mine ? 'muted' : ''} class="${showV ? '' : 'hid'}"></video>${mine && !this.mic ? '<i class="cm-mute">🔇</i>' : ''}</div><b>${mine ? 'Sen' : esc(p.name)}</b></div>`;
+  },
+  paint() {
+    const dock = $('#callDock'), inCall = this.on && this.local;
+    // sohbet panelindeki düğmeler
+    const others = this.callers.filter(c => c.id !== Net.myId);
+    $('#callJoinA').style.display = inCall ? 'none' : ''; $('#callJoinV').style.display = inCall || !this.camAllowed() ? 'none' : ''; $('#callLeave').style.display = inCall ? '' : 'none';
+    $('#callInfo').textContent = others.length ? `🔊 Görüşmede: ${others.map(c => App.pById(c.id).name).join(', ')}` : (inCall ? 'Görüşmedesin. Arkadaşların katılınca sesleri gelir.' : 'Arkadaşlarınla sesli ya da görüntülü konuş!');
+    $('#camAllow').classList.toggle('on', this.camAllowed()); $('#camAllow').textContent = this.camAllowed() ? '📹 Kamera: açık' : '🔒 Kamera: kapalı';
+    $('#btnChat').classList.toggle('live', others.length > 0 && !inCall);
+    if (!inCall) { dock.classList.remove('show'); dock.querySelector('.cd-tiles').innerHTML = ''; return; }
+    dock.classList.add('show');
+    const ids = [Net.myId].concat(Object.keys(this.remote)), key = ids.map(id => id + ':' + (id === Net.myId ? (this.cam ? 1 : 0) + '' + (this.mic ? 1 : 0) : ((this.remote[id] && this.remote[id].stream) ? 1 : 0) + '' + ((this.callers.find(c => c.id === id) || {}).v ? 1 : 0))).join('|') + (this.heavy() ? 'H' : '');
+    if (key !== this._key) {
+      this._key = key;
+      dock.querySelector('.cd-tiles').innerHTML = this.tile(Net.myId, this.local, true) + Object.keys(this.remote).map(id => this.tile(id, this.remote[id].stream, false)).join('');
+      ids.forEach(id => { const v = dock.querySelector(`[data-cid="${CSS.escape(id)}"] video`); const st = id === Net.myId ? this.local : this.remote[id] && this.remote[id].stream; if (v && st) { v.srcObject = st; if (id !== Net.myId) v.muted = false; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } });
+    }
+    $('#cdMic').textContent = this.mic ? '🎤' : '🔇'; $('#cdMic').classList.toggle('off', !this.mic);
+    $('#cdCam').textContent = this.cam && !this.heavy() ? '📹' : '🚫'; $('#cdCam').classList.toggle('off', !(this.cam && !this.heavy()));
+    $('#cdCam').style.display = this.local.getVideoTracks().length ? '' : 'none';
+  },
+  sync() {
+    const code = App.room ? App.room.code : null;
+    if (code !== this.code) { this.code = code; this.leave(true); this.callers = []; this.hostCallers = {}; this._key = ''; this.paint(); }
+    this.hostSweep();
+    const h = this.heavy(); if (h !== this._heavy) { this._heavy = h; this.applyCam(); this.announce(); this._key = ''; this.paint(); }
+  },
+  init() {
+    if (Net.onCall) Net.onCall(c => this.incoming(c));
+    onTap($('#callJoinA'), () => { Sound.click(); this.join(false); });
+    onTap($('#callJoinV'), () => { Sound.click(); this.join(true); });
+    onTap($('#callLeave'), () => { Sound.click(); this.leave(); });
+    onTap($('#cdMic'), () => this.toggleMic());
+    onTap($('#cdCam'), () => this.toggleCam());
+    onTap($('#cdEnd'), () => { Sound.click(); this.leave(); });
+    onTap($('#camAllow'), () => { Sound.click(); this.setCamAllowed(!this.camAllowed()); });
+    // görüşme penceresi sürüklenebilir
+    const dock = $('#callDock'), hd = $('#cdDrag'); let d = null;
+    hd.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const b = dock.getBoundingClientRect(); d = { x: e.clientX - b.left, y: e.clientY - b.top }; try { hd.setPointerCapture(e.pointerId); } catch (er) {} });
+    hd.addEventListener('pointermove', e => { if (!d) return; const W = innerWidth, H = innerHeight, b = dock.getBoundingClientRect(); dock.style.left = clamp(e.clientX - d.x, 0, W - b.width) + 'px'; dock.style.top = clamp(e.clientY - d.y, 0, H - b.height) + 'px'; dock.style.transform = 'none'; });
+    const up = () => { d = null; }; hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+    setInterval(() => this.sync(), 700);
+    window.addEventListener('pagehide', () => this.leave(true));
+    this.paint();
+  }
+};
+
 const Installer = {
   deferred: null, laterThisVisit: false,
   standalone() { return matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
@@ -10075,6 +10237,7 @@ App.init();
 Installer.init();
 Updater.init();
 Chat.init();
+Calls.init();
 DICTS.tr.load(); DICTS.en.load();
 </script>
 </body>
