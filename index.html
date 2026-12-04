@@ -786,6 +786,18 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 .cav{font-size:clamp(1.8rem,5vh,2.6rem)}.cm-mute{position:absolute;bottom:2px;right:6px;font-style:normal;font-size:1rem}
 .cd-ctrl{display:flex;gap:4px}.cd-ctrl button{width:34px;height:34px;border-radius:50%;background:var(--soft);font-size:1rem;box-shadow:0 2px 0 #e3dcf7}
 .cd-ctrl button.off{background:#ffe1e6}.cd-ctrl .end{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-d);transform:rotate(135deg)}
+/* Bilgi yarışmaları */
+.m-opts.two{grid-template-rows:1fr}
+.qz-cat{background:var(--soft);color:var(--purple);border-radius:16px;padding:4px 14px;font-weight:700;font-size:clamp(.85rem,2.6vh,1.15rem)}
+.qz-e{font-size:clamp(2.6rem,10vh,4.6rem);line-height:1.05}
+.qz-text{font-size:clamp(1.15rem,4.2vh,2.1rem);font-weight:700;text-align:center;color:var(--ink);line-height:1.2;max-width:95%}
+.qz-text.tf{font-size:clamp(1.2rem,4.6vh,2.3rem)}.qz-text.big{font-size:clamp(1.8rem,7vh,3.4rem);color:var(--purple)}
+.qz-fact{background:#fff6d6;border-radius:16px;padding:6px 14px;font-size:clamp(.85rem,2.6vh,1.15rem);font-weight:600;text-align:center;animation:popIn .4s;max-width:95%}
+.qz-fact.yes{background:#dcfbee}.qz-fact.no{background:#ffe3e6}
+.qz-flag{font-size:clamp(4.5rem,20vh,9rem);line-height:1}.qz-flag.sm{font-size:clamp(3rem,11vh,5rem)}
+.qz-o{font-size:clamp(1rem,3.4vh,1.7rem);font-weight:700;line-height:1.15;text-align:center;padding:0 10px}
+.qz-oflag{font-size:clamp(3rem,11vh,5.2rem);line-height:1}
+.qz-tf{display:flex;align-items:center;gap:10px;font-size:clamp(1.6rem,6vh,3rem)}.qz-tf b{font-weight:700}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1665,7 +1677,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.15.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.16.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -2251,15 +2263,15 @@ function makeQuiz(spec) {
   G.hostInit = H => {
     const r = H.room;
     const g = { id: spec.id, level: r.opts[spec.optKey] || Object.keys(spec.levels)[0], total: r.rounds, qi: 0, status: 'question', q: null, answers: {},
-      firstId: null, deadline: 0, revealUntil: 0, event: null, order: aliveIds(H), correct: {}, best: null };
+      firstId: null, deadline: 0, revealUntil: 0, event: null, order: aliveIds(H), correct: {}, best: null, ro: Object.assign({}, r.opts) };
     G.newQ(g); return g;
   };
-  G.newQ = g => { g.q = spec.gen(g.level); g.answers = {}; g.firstId = null; g.status = 'question'; g.deadline = Date.now() + G.qMs(g.level); };
+  G.newQ = g => { g.q = spec.gen(g.level, g); g.answers = {}; g.firstId = null; g.status = 'question'; g.deadline = Date.now() + G.qMs(g.level); };
   G.hostHandle = (H, msg, from) => {
     const g = H.room.game;
     if (msg.t !== 'answer' || g.status !== 'question' || from in g.answers) return;
     const p = H.player(from); if (!p || p.connected === false) return;
-    const i = msg.i | 0; if (i < 0 || i > 3) return;
+    const i = msg.i | 0; if (i < 0 || i > 3 || i >= (g.q.opts || []).length) return;
     const ms = G.qMs(g.level), remain = Math.max(0, g.deadline - Date.now()), ok = i === g.q.ci;
     let pts = spec.wrong || 0, first = false;
     if (ok) { pts = spec.base + Math.round(remain / ms * spec.speed); if (!g.firstId) { g.firstId = from; first = true; pts += spec.first; } }
@@ -2318,7 +2330,9 @@ function makeQuiz(spec) {
       return { badge: a.ok ? `<span class="badge ok">+${a.pts}</span>` : `<span class="badge no">${a.pts < 0 ? a.pts : '✗'}</span>` };
     });
     $('#mQ').innerHTML = spec.qHTML(g.q, reveal);
+    $('#mOpts').classList.toggle('two', g.q.opts.length === 2);
     $$('#mOpts .opt').forEach((b, i) => {
+      b.style.display = i < g.q.opts.length ? '' : 'none'; if (i >= g.q.opts.length) return;
       const o = g.q.opts[i];
       b.querySelector('.n').innerHTML = spec.optHTML ? spec.optHTML(o, reveal) : esc(o);
       b.className = `opt o${i}`;
@@ -9456,12 +9470,353 @@ const Dream = {
   }
 };
 
+/* ---------- 5d) BİLGİ YARIŞMALARI: soru bankaları ----------
+   Bilgi Yarışması satırı: [seviye(1 kolay,2 orta,3 zor), emoji, soru, doğru, yanlış1, yanlış2, yanlış3, ilginç bilgi] */
+const QZ_CATS = {
+  karisik: { name: 'Karışık', note: 'Her konudan', i: '🎲' }, hayvan: { name: 'Hayvanlar', note: '🐾', i: '🐾' }, bilim: { name: 'Bilim', note: '🔬', i: '🔬' },
+  dunya: { name: 'Dünya', note: '🌍', i: '🌍' }, turkiye: { name: 'Türkiye', note: '🇹🇷', i: '🇹🇷' }, uzay: { name: 'Uzay', note: '🚀', i: '🚀' },
+  vucut: { name: 'Vücudumuz', note: '🫀', i: '🫀' }, spor: { name: 'Spor & Oyun', note: '⚽', i: '⚽' }, sanat: { name: 'Sanat & Müzik', note: '🎨', i: '🎨' }
+};
+const QZ_BANK = {
+  hayvan: [
+    [1, '🦒', 'Boyu en uzun kara hayvanı hangisidir?', 'Zürafa', 'Fil', 'Deve', 'At', 'Zürafalar 5 metreden uzun olabilir.'],
+    [1, '🐧', 'Penguenler nerede yaşar?', 'Güney Yarımküre', 'Kuzey Kutbu', 'Çöllerde', 'Yağmur ormanlarında', 'Penguenlerin neredeyse hepsi Dünya’nın güneyinde yaşar.'],
+    [1, '🐝', 'Bal yapan böcek hangisidir?', 'Arı', 'Kelebek', 'Karınca', 'Uğur böceği', 'Bir arı kolonisi bir yazda kilolarca bal yapabilir.'],
+    [1, '🐄', 'İnek yavrusuna ne denir?', 'Buzağı', 'Kuzu', 'Oğlak', 'Tay', 'Atın yavrusu tay, koyununki kuzu, keçininki oğlaktır.'],
+    [1, '🐸', 'Kurbağalar yumurtadan çıkınca ilk neye benzer?', 'İribaş', 'Tırtıl', 'Civciv', 'Larva kurdu', 'İribaşlar suda yaşar, sonra bacak çıkarıp kurbağa olur.'],
+    [1, '🦁', '“Ormanlar kralı” denen hayvan hangisi?', 'Aslan', 'Kaplan', 'Ayı', 'Kurt', 'Aslanlar aslında çoğunlukla savanlarda yaşar.'],
+    [1, '🐫', 'Hörgücünde yağ depolayan hayvan hangisi?', 'Deve', 'At', 'Lama', 'Zebra', 'Deve hörgücünde su değil yağ saklar.'],
+    [1, '🦇', 'Uçabilen memeli hangisidir?', 'Yarasa', 'Penguen', 'Tavuk', 'Uçan balık', 'Yarasalar uçabilen tek memelilerdir.'],
+    [2, '🐋', 'Dünyanın en büyük hayvanı hangisidir?', 'Mavi balina', 'Fil', 'Köpekbalığı', 'Dinozor', 'Mavi balina 30 metreye kadar uzayabilir.'],
+    [2, '🐆', 'Karadaki en hızlı hayvan hangisi?', 'Çita', 'Aslan', 'At', 'Tavşan', 'Çita kısa mesafede saatte yaklaşık 100 km hıza ulaşır.'],
+    [2, '🐙', 'Ahtapotun kaç kolu vardır?', '8', '6', '10', '12', 'Ahtapotun üç kalbi de vardır!'],
+    [2, '🕷️', 'Örümceklerin kaç bacağı vardır?', '8', '6', '10', '4', 'Örümcekler böcek değildir; böceklerin 6 bacağı olur.'],
+    [2, '🦈', 'Köpekbalıklarının iskeleti neyden oluşur?', 'Kıkırdak', 'Kemik', 'Taş', 'Kabuk', 'Kulağımızın ucundaki yumuşak kısım da kıkırdaktır.'],
+    [2, '🐼', 'Pandaların en sevdiği yiyecek nedir?', 'Bambu', 'Balık', 'Bal', 'Muz', 'Bir panda günde 10 saatten fazla bambu yiyebilir.'],
+    [2, '🦉', 'Gece avlanan, başını çok geriye çevirebilen kuş hangisi?', 'Baykuş', 'Kartal', 'Papağan', 'Serçe', 'Baykuşlar başlarını yaklaşık 270 derece çevirebilir.'],
+    [2, '🐢', 'Hangisi sürüngendir?', 'Kaplumbağa', 'Kurbağa', 'Yunus', 'Semender', 'Kurbağa ve semender iki yaşamlıdır, yunus memelidir.'],
+    [3, '🐬', 'Yunuslar nasıl nefes alır?', 'Akciğerle', 'Solungaçla', 'Deriyle', 'Yüzgeçle', 'Yunuslar memelidir, nefes almak için su yüzüne çıkar.'],
+    [3, '🦩', 'Flamingoların pembe rengi nereden gelir?', 'Yedikleri karideslerden', 'Güneşten', 'Doğuştan', 'Tüylerini boyamalarından', 'Yiyecekleri değişirse flamingolar solgunlaşır.'],
+    [3, '🐨', 'Koalalar en çok hangi ağacın yaprağını yer?', 'Okaliptüs', 'Meşe', 'Çam', 'Muz', 'Koalalar günde 20 saate kadar uyuyabilir.'],
+    [3, '🐘', 'Fillerin hortumu aslında nedir?', 'Burun ve üst dudak', 'Uzun bir dil', 'Boyun', 'Kulak', 'Hortumda on binlerce kas vardır.']
+  ],
+  bilim: [
+    [1, '💧', 'Su kaç derecede donar?', '0 °C', '10 °C', '100 °C', '−50 °C', 'Su 100 °C’de kaynar, 0 °C’de donar.'],
+    [1, '🌈', 'Gökkuşağı ne zaman oluşur?', 'Güneş ve yağmur birlikteyken', 'Sadece gece', 'Kar yağarken', 'Rüzgâr esince', 'Işık yağmur damlalarında kırılıp renklerine ayrılır.'],
+    [1, '🧲', 'Mıknatıs hangisini çeker?', 'Demir çivi', 'Tahta kalem', 'Plastik kaşık', 'Kâğıt', 'Mıknatıslar demir, nikel ve kobaltı çeker.'],
+    [1, '🌱', 'Bitkiler büyümek için neye ihtiyaç duyar?', 'Güneş ışığı ve su', 'Sadece karanlık', 'Şeker ve çikolata', 'Sadece rüzgâr', 'Bitkiler ışıkla kendi besinlerini yapar.'],
+    [1, '🧊', 'Buz ısınınca neye dönüşür?', 'Suya', 'Taşa', 'Kuma', 'Tuza', 'Buna erime denir.'],
+    [2, '🌬️', 'Soluduğumuz havada en çok hangi gaz vardır?', 'Azot', 'Oksijen', 'Karbondioksit', 'Helyum', 'Havanın yaklaşık %78’i azottur.'],
+    [2, '⚡', 'Elektriği en iyi hangisi iletir?', 'Bakır tel', 'Lastik', 'Tahta', 'Cam', 'Kablolarda bu yüzden bakır kullanılır.'],
+    [2, '🔊', 'Ses hangisinde yayılamaz?', 'Boşlukta (uzayda)', 'Suda', 'Havada', 'Tahtada', 'Uzayda hava olmadığı için ses taşınamaz.'],
+    [2, '🌡️', 'Su kaç derecede kaynar (deniz seviyesinde)?', '100 °C', '50 °C', '200 °C', '0 °C', 'Dağın tepesinde su daha düşük sıcaklıkta kaynar.'],
+    [2, '🍃', 'Bitkilerin besin üretmesine ne denir?', 'Fotosentez', 'Sindirim', 'Buharlaşma', 'Erime', 'Fotosentez sırasında bitkiler oksijen de üretir.'],
+    [2, '🔦', 'Işık en hızlı nerede yol alır?', 'Boşlukta', 'Suda', 'Camda', 'Taşta', 'Işık saniyede yaklaşık 300.000 km gider.'],
+    [3, '⚛️', 'Suyun kimyasal formülü nedir?', 'H₂O', 'CO₂', 'O₂', 'NaCl', 'İki hidrojen ve bir oksijen atomu.'],
+    [3, '🧂', 'Sofra tuzunun kimyasal adı nedir?', 'Sodyum klorür', 'Kalsiyum', 'Karbondioksit', 'Demir oksit', 'Formülü NaCl’dir.'],
+    [3, '🔬', 'Canlıların en küçük yapı birimi nedir?', 'Hücre', 'Organ', 'Doku', 'Kas', 'Vücudumuzda trilyonlarca hücre vardır.'],
+    [3, '🪨', 'Elmas hangi elementten oluşur?', 'Karbon', 'Altın', 'Demir', 'Gümüş', 'Kurşun kalemin içindeki grafit de karbondur!'],
+    [3, '🧪', 'Sirke ile karbonat karışınca ne olur?', 'Köpürür, gaz çıkar', 'Donar', 'Yanar', 'Hiçbir şey olmaz', 'Çıkan gaz karbondioksittir.']
+  ],
+  dunya: [
+    [1, '🌍', 'Dünyadaki en büyük okyanus hangisidir?', 'Büyük Okyanus (Pasifik)', 'Atlas Okyanusu', 'Hint Okyanusu', 'Arktik Okyanusu', 'Pasifik, bütün kıtaların toplamından büyüktür.'],
+    [1, '🏜️', 'Dünyanın en büyük sıcak çölü hangisidir?', 'Sahra Çölü', 'Gobi Çölü', 'Kalahari Çölü', 'Atacama Çölü', 'Sahra, Afrika’nın kuzeyindedir.'],
+    [1, '🗼', 'Eyfel Kulesi hangi şehirdedir?', 'Paris', 'Londra', 'Roma', 'Berlin', 'Kule 1889’da tamamlandı.'],
+    [1, '🧊', 'Kutup ayıları hangi kutupta yaşar?', 'Kuzey Kutbu', 'Güney Kutbu', 'İkisinde de', 'Hiçbirinde', 'Güney Kutbu’nda kutup ayısı yoktur, penguenler vardır.'],
+    [1, '🌎', 'Dünyada kaç kıta vardır?', '7', '5', '9', '3', 'Asya, Afrika, Kuzey ve Güney Amerika, Antarktika, Avrupa ve Okyanusya.'],
+    [2, '🏔️', 'Dünyanın en yüksek dağı hangisidir?', 'Everest', 'Ağrı Dağı', 'Kilimanjaro', 'Mont Blanc', 'Everest yaklaşık 8.849 metredir.'],
+    [2, '🌊', 'Dünyanın en uzun nehirlerinden olan Nil hangi kıtadadır?', 'Afrika', 'Asya', 'Avrupa', 'Güney Amerika', 'Nil, Mısır’dan geçip Akdeniz’e dökülür.'],
+    [2, '🗽', 'Özgürlük Heykeli hangi ülkededir?', 'ABD', 'Fransa', 'İngiltere', 'Kanada', 'Heykel, Fransa’nın bir hediyesidir.'],
+    [2, '🏯', 'Çin Seddi hangi ülkededir?', 'Çin', 'Japonya', 'Hindistan', 'Moğolistan', 'Sed binlerce kilometre uzunluğundadır.'],
+    [2, '🌴', 'Amazon yağmur ormanları en çok hangi ülkededir?', 'Brezilya', 'Mısır', 'Avustralya', 'Kanada', 'Amazon, dünyanın en büyük yağmur ormanıdır.'],
+    [2, '🦘', 'Kangurular hangi ülkede doğal olarak yaşar?', 'Avustralya', 'Brezilya', 'Hindistan', 'Kenya', 'Kanguru yavruları annesinin kesesinde büyür.'],
+    [3, '🏛️', 'Piramitleriyle ünlü ülke hangisidir?', 'Mısır', 'Yunanistan', 'İtalya', 'Meksika', 'Keops Piramidi dünyanın yedi harikasından biridir.'],
+    [3, '🌐', 'Dünyanın en kalabalık kıtası hangisidir?', 'Asya', 'Afrika', 'Avrupa', 'Kuzey Amerika', 'Dünya nüfusunun yarıdan fazlası Asya’da yaşar.'],
+    [3, '🧭', 'Ekvator Dünya’yı hangi iki yarıya ayırır?', 'Kuzey ve Güney', 'Doğu ve Batı', 'Sıcak ve Soğuk', 'Gece ve Gündüz', 'Doğu ve Batı’yı ayıran çizgi başlangıç meridyenidir.'],
+    [3, '🗾', 'Japonya’nın başkenti neresidir?', 'Tokyo', 'Kyoto', 'Osaka', 'Seul', 'Tokyo dünyanın en kalabalık şehirlerindendir.']
+  ],
+  turkiye: [
+    [1, '🇹🇷', 'Türkiye’nin başkenti neresidir?', 'Ankara', 'İstanbul', 'İzmir', 'Bursa', 'Ankara 1923’te başkent oldu.'],
+    [1, '🌉', 'İstanbul Boğazı hangi iki kıtayı ayırır?', 'Avrupa ve Asya', 'Asya ve Afrika', 'Avrupa ve Afrika', 'Amerika ve Avrupa', 'İstanbul iki kıtada kurulu bir şehirdir.'],
+    [1, '🎉', 'Cumhuriyet Bayramı hangi gün kutlanır?', '29 Ekim', '23 Nisan', '19 Mayıs', '30 Ağustos', 'Cumhuriyet 29 Ekim 1923’te ilan edildi.'],
+    [1, '🧒', '23 Nisan hangi bayramdır?', 'Ulusal Egemenlik ve Çocuk Bayramı', 'Zafer Bayramı', 'Cumhuriyet Bayramı', 'Gençlik ve Spor Bayramı', 'TBMM 23 Nisan 1920’de açıldı.'],
+    [1, '🍵', 'Türkiye’de en çok çay üretilen bölge hangisidir?', 'Karadeniz', 'Ege', 'İç Anadolu', 'Akdeniz', 'Rize, çayıyla ünlüdür.'],
+    [2, '⛰️', 'Türkiye’nin en yüksek dağı hangisidir?', 'Ağrı Dağı', 'Erciyes', 'Uludağ', 'Palandöken', 'Ağrı Dağı yaklaşık 5.137 metredir.'],
+    [2, '🏞️', 'Türkiye’nin en büyük gölü hangisidir?', 'Van Gölü', 'Tuz Gölü', 'Beyşehir Gölü', 'Eğirdir Gölü', 'Van Gölü sodalı bir göldür.'],
+    [2, '🎈', 'Peri bacaları ve balonlarıyla ünlü yer neresidir?', 'Kapadokya', 'Pamukkale', 'Efes', 'Nemrut', 'Kapadokya Nevşehir’dedir.'],
+    [2, '🤍', 'Bembeyaz traverten basamaklarıyla ünlü yer hangisidir?', 'Pamukkale', 'Kapadokya', 'Sümela', 'Göreme', 'Pamukkale Denizli’dedir.'],
+    [2, '🏃', '19 Mayıs hangi bayramdır?', 'Gençlik ve Spor Bayramı', 'Çocuk Bayramı', 'Zafer Bayramı', 'Cumhuriyet Bayramı', 'Atatürk 19 Mayıs 1919’da Samsun’a çıktı.'],
+    [2, '🌊', 'Türkiye kaç denizle çevrilidir?', '3', '2', '4', '1', 'Karadeniz, Ege ve Akdeniz. Marmara ise iç denizdir.'],
+    [3, '🏺', 'Türkiye’nin en uzun nehri hangisidir?', 'Kızılırmak', 'Fırat', 'Sakarya', 'Dicle', 'Kızılırmak tamamen Türkiye topraklarından geçer.'],
+    [3, '🗿', 'Dev heykelleriyle ünlü Nemrut Dağı hangi ildedir?', 'Adıyaman', 'Mardin', 'Erzurum', 'Konya', 'Gün doğumunu izlemek için çok ziyaret edilir.'],
+    [3, '🏛️', 'Antik kent Efes hangi ilimizdedir?', 'İzmir', 'Muğla', 'Antalya', 'Aydın', 'Efes, Selçuk ilçesindedir.'],
+    [3, '🌷', 'Lale hangi şehrin festivali ile ünlüdür?', 'İstanbul', 'Erzurum', 'Trabzon', 'Van', 'Her nisan İstanbul’da milyonlarca lale açar.']
+  ],
+  uzay: [
+    [1, '☀️', 'Güneş bir … dır.', 'Yıldız', 'Gezegen', 'Uydu', 'Kuyruklu yıldız', 'Güneş, bize en yakın yıldızdır.'],
+    [1, '🌙', 'Dünya’nın uydusu hangisidir?', 'Ay', 'Mars', 'Güneş', 'Venüs', 'Ay, Dünya’nın tek doğal uydusudur.'],
+    [1, '🪐', 'Halkalarıyla ünlü gezegen hangisi?', 'Satürn', 'Mars', 'Merkür', 'Dünya', 'Satürn’ün halkaları buz ve taş parçalarından oluşur.'],
+    [1, '🔴', '“Kızıl gezegen” denen gezegen hangisi?', 'Mars', 'Jüpiter', 'Venüs', 'Neptün', 'Mars’ın toprağında bol demir oksit (pas) vardır.'],
+    [2, '🌍', 'Güneş Sistemi’nde kaç gezegen vardır?', '8', '9', '7', '10', 'Plüton artık cüce gezegen sayılıyor.'],
+    [2, '🟠', 'Güneş Sistemi’nin en büyük gezegeni hangisi?', 'Jüpiter', 'Satürn', 'Dünya', 'Uranüs', 'Jüpiter’in içine 1.300 Dünya sığabilir.'],
+    [2, '👨‍🚀', 'Ay’a ilk ayak basan insan kimdir?', 'Neil Armstrong', 'Yuri Gagarin', 'Buzz Aldrin', 'Galileo', '1969’da Apollo 11 ile gitti.'],
+    [2, '☿️', 'Güneş’e en yakın gezegen hangisi?', 'Merkür', 'Venüs', 'Mars', 'Dünya', 'Merkür en küçük gezegendir.'],
+    [2, '⏳', 'Dünya Güneş’in etrafında bir turunu ne kadarda tamamlar?', 'Yaklaşık 1 yılda', '1 günde', '1 ayda', '10 yılda', 'Kendi etrafında bir turu ise 1 gündür.'],
+    [3, '🚀', 'Uzaya çıkan ilk insan kimdir?', 'Yuri Gagarin', 'Neil Armstrong', 'Laika', 'Isaac Newton', 'Gagarin 1961’de uzaya çıktı.'],
+    [3, '🌌', 'İçinde bulunduğumuz galaksinin adı nedir?', 'Samanyolu', 'Andromeda', 'Büyük Ayı', 'Orion', 'Samanyolu’nda milyarlarca yıldız vardır.'],
+    [3, '🔥', 'Güneş Sistemi’nin en sıcak gezegeni hangisi?', 'Venüs', 'Merkür', 'Mars', 'Jüpiter', 'Kalın atmosferi ısıyı hapseder.'],
+    [3, '🧑‍🚀', 'Türkiye’nin ilk astronotu kimdir?', 'Alper Gezeravcı', 'Cahit Arf', 'Aziz Sancar', 'Tuva Atasever', 'Alper Gezeravcı 2024’te Uluslararası Uzay İstasyonu’na gitti.']
+  ],
+  vucut: [
+    [1, '🦴', 'Vücudumuzu dik tutan yapı hangisidir?', 'İskelet', 'Mide', 'Saç', 'Deri', 'Yetişkin iskeletinde 206 kemik bulunur.'],
+    [1, '👃', 'Koku almaya yarayan organımız hangisi?', 'Burun', 'Kulak', 'Göz', 'Dil', 'Burnumuz binlerce farklı koku ayırt edebilir.'],
+    [1, '🦷', 'Yetişkin bir insanın kaç dişi olur (yirmilik dişler dahil)?', '32', '20', '42', '12', 'Çocuklarda 20 süt dişi bulunur.'],
+    [1, '❤️', 'Kanı vücuda pompalayan organ hangisi?', 'Kalp', 'Akciğer', 'Böbrek', 'Mide', 'Kalp günde yaklaşık 100.000 kez atar.'],
+    [2, '🫁', 'Nefes aldığımız organ hangisi?', 'Akciğer', 'Karaciğer', 'Kalp', 'Mide', 'İki akciğerimiz vardır.'],
+    [2, '🧠', 'Vücudumuzu yöneten organ hangisi?', 'Beyin', 'Kalp', 'Mide', 'Dalak', 'Beyin vücut enerjisinin yaklaşık beşte birini kullanır.'],
+    [2, '👁️', 'Gözün renkli kısmına ne denir?', 'İris', 'Retina', 'Mercek', 'Kirpik', 'Ortadaki siyah kısım göz bebeğidir.'],
+    [2, '🖐️', 'Vücudumuzun en büyük organı hangisi?', 'Deri', 'Kalp', 'Beyin', 'Karaciğer', 'Deri bizi mikroplardan korur.'],
+    [3, '🦵', 'Vücudumuzdaki en uzun kemik hangisi?', 'Uyluk kemiği', 'Kaval kemiği', 'Kaburga', 'Kafatası', 'Uyluk kemiği bacağın üst kısmındadır.'],
+    [3, '👂', 'Vücudun en küçük kemiği nerededir?', 'Kulakta', 'Burunda', 'Ayak parmağında', 'El bileğinde', 'Üzengi kemiği pirinç tanesinden küçüktür.'],
+    [3, '🩸', 'Kana kırmızı rengini veren nedir?', 'Hemoglobin', 'Su', 'Şeker', 'Kalsiyum', 'Hemoglobin oksijen taşır.'],
+    [3, '🥛', 'Kemiklerin güçlü olması için hangi mineral önemlidir?', 'Kalsiyum', 'Tuz', 'Şeker', 'Demir', 'Süt ve peynir kalsiyumdan zengindir.']
+  ],
+  spor: [
+    [1, '⚽', 'Bir futbol takımı sahada kaç oyuncuyla oynar?', '11', '9', '7', '5', 'Kaleciyle birlikte 11 kişi.'],
+    [1, '🏀', 'Basketbolda topu nereye atarız?', 'Potaya', 'Kaleye', 'Fileye', 'Deliğe', 'Pota 3,05 metre yüksekliktedir.'],
+    [1, '♟️', 'Satrançta oyunu kazanmak için hangi taş mat edilir?', 'Şah', 'Vezir', 'Kale', 'At', 'Mat olan şah kaçamaz.'],
+    [2, '🏐', 'Voleybolda bir takım sahada kaç kişidir?', '6', '5', '11', '4', 'Türkiye kadın voleybol takımı dünyanın en iyileri arasındadır.'],
+    [2, '🥇', 'Olimpiyatlar kaç yılda bir yapılır?', '4', '2', '1', '10', 'Yaz ve kış olimpiyatları ayrı yıllarda yapılır.'],
+    [2, '🎾', 'Tenis topuna ne ile vurulur?', 'Raket', 'Sopa', 'Ayak', 'El', 'Wimbledon en eski tenis turnuvasıdır.'],
+    [2, '🏊', 'Olimpiyat yüzme havuzu kaç metredir?', '50', '25', '100', '10', 'Kısa kulvar havuzları 25 metredir.'],
+    [3, '🤼', 'Türkiye’nin ata sporu sayılan, yağlanarak yapılan güreşin adı nedir?', 'Yağlı güreş', 'Sumo', 'Judo', 'Boks', 'Kırkpınar, yüzyıllardır Edirne’de yapılır.'],
+    [3, '🏹', 'Hedefe ok atılan spor hangisidir?', 'Okçuluk', 'Eskrim', 'Golf', 'Bilardo', 'Mete Gazoz olimpiyat şampiyonu oldu.'],
+    [3, '🧩', 'Rubik küpünün kaç yüzü vardır?', '6', '4', '8', '9', 'Her yüzün kendine ait bir rengi vardır.']
+  ],
+  sanat: [
+    [1, '🎨', 'Kırmızı ve sarı karışınca hangi renk olur?', 'Turuncu', 'Yeşil', 'Mor', 'Mavi', 'Mavi ve sarı yeşil, kırmızı ve mavi mor yapar.'],
+    [1, '🎹', 'Siyah ve beyaz tuşları olan çalgı hangisi?', 'Piyano', 'Gitar', 'Davul', 'Keman', 'Piyanoda 88 tuş vardır.'],
+    [1, '🎻', 'Yaylı çalgı hangisidir?', 'Keman', 'Davul', 'Flüt', 'Ksilofon', 'Keman yay ile çalınır.'],
+    [2, '🎵', 'Notalar kaç tanedir? (do, re, mi…)', '7', '5', '8', '12', 'Do, re, mi, fa, sol, la, si.'],
+    [2, '🖌️', 'Mavi ve sarı karışınca hangi renk olur?', 'Yeşil', 'Turuncu', 'Mor', 'Pembe', 'Ana renkler kırmızı, sarı ve mavidir.'],
+    [2, '🖼️', 'Mona Lisa tablosunu kim yaptı?', 'Leonardo da Vinci', 'Picasso', 'Van Gogh', 'Michelangelo', 'Tablo Paris’teki Louvre Müzesi’ndedir.'],
+    [3, '🌻', '“Ayçiçekleri” tablolarıyla ünlü ressam kimdir?', 'Van Gogh', 'Da Vinci', 'Monet', 'Rembrandt', 'Van Gogh, Hollandalı bir ressamdır.'],
+    [3, '🪕', 'Türk halk müziğinde en çok çalınan telli çalgı hangisi?', 'Bağlama', 'Piyano', 'Arp', 'Trompet', 'Bağlamaya saz da denir.'],
+    [3, '🎼', 'İstiklal Marşı’nın sözlerini kim yazdı?', 'Mehmet Akif Ersoy', 'Namık Kemal', 'Yunus Emre', 'Nazım Hikmet', 'Marş 1921’de kabul edildi.']
+  ]
+};
+/* Doğru mu Yanlış mı: [seviye, emoji, ifade, doğru mu?, açıklama] */
+const TF_BANK = [
+  [1, '🐟', 'Balıklar suyun içinde solungaçlarıyla nefes alır.', true, 'Solungaçlar sudaki oksijeni alır.'],
+  [1, '🌞', 'Güneş, Dünya’nın etrafında döner.', false, 'Dünya, Güneş’in etrafında döner.'],
+  [1, '🐔', 'Tavuklar uçamayan, süt veren hayvanlardır.', false, 'Tavuklar yumurtlar; süt veren hayvanlar memelilerdir.'],
+  [1, '🍌', 'Muz bir meyvedir.', true, 'Muz ağacı aslında dev bir otsu bitkidir.'],
+  [1, '🐘', 'Filler zıplayamaz.', true, 'Yetişkin filler çok ağır olduğu için zıplayamaz.'],
+  [1, '🌙', 'Ay kendi ışığını üretir.', false, 'Ay, Güneş’in ışığını yansıtır.'],
+  [1, '❄️', 'Kar tanelerinin çoğu altı köşelidir.', true, 'Su molekülleri donarken altıgen düzende dizilir.'],
+  [1, '🦷', 'Köpekbalıklarının dişleri dökülünce yenisi çıkar.', true, 'Bir köpekbalığı ömrü boyunca binlerce diş değiştirir.'],
+  [1, '🐍', 'Yılanların bacakları vardır.', false, 'Yılanlar karınlarındaki pullarla ilerler.'],
+  [1, '🍎', 'Elma ağaçta yetişir.', true, 'Türkiye dünyanın en çok elma üreten ülkelerindendir.'],
+  [1, '🐧', 'Penguenler kuş değildir.', false, 'Penguenler uçamayan kuşlardır.'],
+  [1, '🌊', 'Deniz suyu tuzludur.', true, 'Karadeniz, Akdeniz’den daha az tuzludur.'],
+  [1, '🕷️', 'Örümcekler böcektir.', false, 'Örümceklerin 8 bacağı vardır; böceklerin 6.'],
+  [1, '🐄', 'İnekler süt verir.', true, 'Bir inek günde 20 litreden fazla süt verebilir.'],
+  [2, '🦒', 'Zürafanın boynunda insanla aynı sayıda (7) omur vardır.', true, 'Sadece her biri çok daha uzundur.'],
+  [2, '🧠', 'İnsanlar beyinlerinin sadece %10’unu kullanır.', false, 'Bu bir efsane; beynin neredeyse tamamı çalışır.'],
+  [2, '🍯', 'Bal binlerce yıl bozulmadan kalabilir.', true, 'Mısır piramitlerinde yenebilir bal bulundu.'],
+  [2, '🐙', 'Ahtapotların üç kalbi vardır.', true, 'Kanları da mavidir!'],
+  [2, '🪐', 'Satürn suya konsa yüzerdi.', true, 'Satürn’ün yoğunluğu sudan azdır.'],
+  [2, '🦇', 'Yarasalar kördür.', false, 'Yarasalar görür; ayrıca sesle yön bulurlar.'],
+  [2, '🐫', 'Develer hörgüçlerinde su saklar.', false, 'Hörgüçte yağ depolanır.'],
+  [2, '⚡', 'Yıldırım aynı yere asla iki kez düşmez.', false, 'Yüksek binalara her yıl defalarca düşer.'],
+  [2, '🐢', 'Kaplumbağalar kabuklarından çıkıp gezebilir.', false, 'Kabuk iskeletlerinin bir parçasıdır.'],
+  [2, '🌍', 'Dünya’nın yüzeyinin çoğu sularla kaplıdır.', true, 'Yaklaşık %71’i su.'],
+  [2, '🐝', 'Arılar dans ederek birbirine çiçeklerin yerini anlatır.', true, 'Buna “arı dansı” denir.'],
+  [2, '🦈', 'Köpekbalıkları memelidir.', false, 'Köpekbalıkları balıktır; yunus ve balinalar memelidir.'],
+  [2, '🍫', 'Çikolata köpekler için zararlıdır.', true, 'İçindeki teobromin köpeklere zehirlidir.'],
+  [2, '👅', 'Dilimizin farklı yerleri sadece farklı tatları alır.', false, 'Dilin her yeri her tadı algılayabilir.'],
+  [2, '🌵', 'Kaktüsler gövdelerinde su depolar.', true, 'Bu yüzden çölde yaşayabilirler.'],
+  [3, '🐬', 'Yunuslar uyurken beynin bir yarısı uyanık kalır.', true, 'Böylece nefes almayı unutmazlar.'],
+  [3, '🦴', 'Bebekler yetişkinlerden daha fazla kemikle doğar.', true, 'Büyürken bazı kemikler birleşir.'],
+  [3, '🧊', 'Sıcak su, soğuk sudan her zaman daha yavaş donar.', false, 'Bazı koşullarda sıcak su daha hızlı donabilir (Mpemba etkisi).'],
+  [3, '🍅', 'Domates bilimsel olarak bir meyvedir.', true, 'Çekirdekli olduğu için meyve sayılır.'],
+  [3, '🌕', 'Ay’da ayak izleri milyonlarca yıl kalabilir.', true, 'Ay’da rüzgâr ve yağmur yoktur.'],
+  [3, '🐜', 'Karınca kendi ağırlığının kat kat fazlasını taşıyabilir.', true, 'Bazı karıncalar ağırlığının 50 katını taşır.'],
+  [3, '🪨', 'Elmas dünyanın en sert doğal maddesidir.', true, 'Elmas ancak elmasla çizilebilir.'],
+  [3, '🐻‍❄️', 'Kutup ayılarının derisi beyazdır.', false, 'Derileri siyahtır, tüyleri şeffaftır.'],
+  [3, '🦵', 'Vücudumuzdaki en güçlü kas dildir.', false, 'Kuvvet olarak en güçlü kas çene kasıdır.'],
+  [3, '🌋', 'Türkiye’de sönmüş yanardağlar vardır.', true, 'Erciyes ve Ağrı Dağı sönmüş volkanlardır.'],
+  [3, '🗼', 'Eyfel Kulesi yazın sıcakta biraz uzar.', true, 'Metal ısınınca genleşir, kule yaklaşık 15 cm uzayabilir.'],
+  [3, '🐌', 'Salyangozlar birkaç yıl uyuyabilir.', true, 'Kuraklıkta uzun süre uyurlar.'],
+  [3, '💡', 'Ampulü Albert Einstein icat etti.', false, 'Ampulün gelişiminde Thomas Edison ünlüdür.']
+];
+/* Bayrak Ustası: [bayrak, ülke, başkent, kıta, seviye] */
+const FLAGS = [
+  ['🇹🇷', 'Türkiye', 'Ankara', 'as', 1], ['🇩🇪', 'Almanya', 'Berlin', 'eu', 1], ['🇫🇷', 'Fransa', 'Paris', 'eu', 1], ['🇮🇹', 'İtalya', 'Roma', 'eu', 1],
+  ['🇬🇧', 'Birleşik Krallık', 'Londra', 'eu', 1], ['🇪🇸', 'İspanya', 'Madrid', 'eu', 1], ['🇺🇸', 'ABD', 'Washington', 'am', 1], ['🇯🇵', 'Japonya', 'Tokyo', 'as', 1],
+  ['🇨🇳', 'Çin', 'Pekin', 'as', 1], ['🇧🇷', 'Brezilya', 'Brasília', 'am', 1], ['🇨🇦', 'Kanada', 'Ottawa', 'am', 1], ['🇷🇺', 'Rusya', 'Moskova', 'eu', 1],
+  ['🇦🇿', 'Azerbaycan', 'Bakü', 'as', 1], ['🇬🇷', 'Yunanistan', 'Atina', 'eu', 1], ['🇳🇱', 'Hollanda', 'Amsterdam', 'eu', 1], ['🇰🇷', 'Güney Kore', 'Seul', 'as', 1],
+  ['🇦🇷', 'Arjantin', 'Buenos Aires', 'am', 2], ['🇲🇽', 'Meksika', 'Meksiko', 'am', 2], ['🇮🇳', 'Hindistan', 'Yeni Delhi', 'as', 2], ['🇪🇬', 'Mısır', 'Kahire', 'af', 2],
+  ['🇦🇺', 'Avustralya', 'Kanberra', 'oc', 2], ['🇵🇹', 'Portekiz', 'Lizbon', 'eu', 2], ['🇸🇪', 'İsveç', 'Stockholm', 'eu', 2], ['🇳🇴', 'Norveç', 'Oslo', 'eu', 2],
+  ['🇨🇭', 'İsviçre', 'Bern', 'eu', 2], ['🇧🇪', 'Belçika', 'Brüksel', 'eu', 2], ['🇦🇹', 'Avusturya', 'Viyana', 'eu', 2], ['🇵🇱', 'Polonya', 'Varşova', 'eu', 2],
+  ['🇺🇦', 'Ukrayna', 'Kiev', 'eu', 2], ['🇰🇿', 'Kazakistan', 'Astana', 'as', 2], ['🇸🇦', 'Suudi Arabistan', 'Riyad', 'as', 2], ['🇿🇦', 'Güney Afrika', 'Pretorya', 'af', 2],
+  ['🇳🇬', 'Nijerya', 'Abuja', 'af', 2], ['🇩🇰', 'Danimarka', 'Kopenhag', 'eu', 2], ['🇫🇮', 'Finlandiya', 'Helsinki', 'eu', 2], ['🇮🇪', 'İrlanda', 'Dublin', 'eu', 2],
+  ['🇲🇦', 'Fas', 'Rabat', 'af', 2], ['🇧🇬', 'Bulgaristan', 'Sofya', 'eu', 2], ['🇬🇪', 'Gürcistan', 'Tiflis', 'as', 2], ['🇮🇷', 'İran', 'Tahran', 'as', 2],
+  ['🇨🇱', 'Şili', 'Santiago', 'am', 3], ['🇨🇴', 'Kolombiya', 'Bogota', 'am', 3], ['🇵🇪', 'Peru', 'Lima', 'am', 3], ['🇻🇪', 'Venezuela', 'Karakas', 'am', 3],
+  ['🇨🇺', 'Küba', 'Havana', 'am', 3], ['🇯🇲', 'Jamaika', 'Kingston', 'am', 3], ['🇳🇿', 'Yeni Zelanda', 'Wellington', 'oc', 3], ['🇮🇩', 'Endonezya', 'Cakarta', 'as', 3],
+  ['🇹🇭', 'Tayland', 'Bangkok', 'as', 3], ['🇻🇳', 'Vietnam', 'Hanoi', 'as', 3], ['🇵🇭', 'Filipinler', 'Manila', 'as', 3], ['🇵🇰', 'Pakistan', 'İslamabad', 'as', 3],
+  ['🇺🇿', 'Özbekistan', 'Taşkent', 'as', 3], ['🇹🇲', 'Türkmenistan', 'Aşkabat', 'as', 3], ['🇰🇬', 'Kırgızistan', 'Bişkek', 'as', 3], ['🇲🇳', 'Moğolistan', 'Ulan Batur', 'as', 3],
+  ['🇰🇪', 'Kenya', 'Nairobi', 'af', 3], ['🇪🇹', 'Etiyopya', 'Addis Ababa', 'af', 3], ['🇬🇭', 'Gana', 'Akra', 'af', 3], ['🇸🇳', 'Senegal', 'Dakar', 'af', 3],
+  ['🇹🇳', 'Tunus', 'Tunus', 'af', 3], ['🇩🇿', 'Cezayir', 'Cezayir', 'af', 3], ['🇭🇺', 'Macaristan', 'Budapeşte', 'eu', 3], ['🇨🇿', 'Çekya', 'Prag', 'eu', 3],
+  ['🇷🇴', 'Romanya', 'Bükreş', 'eu', 3], ['🇭🇷', 'Hırvatistan', 'Zagreb', 'eu', 3], ['🇷🇸', 'Sırbistan', 'Belgrad', 'eu', 3], ['🇧🇦', 'Bosna-Hersek', 'Saraybosna', 'eu', 3],
+  ['🇦🇱', 'Arnavutluk', 'Tiran', 'eu', 3], ['🇮🇸', 'İzlanda', 'Reykjavik', 'eu', 3], ['🇯🇴', 'Ürdün', 'Amman', 'as', 3], ['🇶🇦', 'Katar', 'Doha', 'as', 3]
+];
+/* ek sorular */
+QZ_BANK.hayvan.push(
+  [1, '🐶', 'Köpek yavrusuna ne denir?', 'Enik', 'Kuzu', 'Buzağı', 'Civciv', 'Kedi yavrusuna da yavru kedi ya da “enik” denir.'],
+  [1, '🐰', 'Tavşanların en sevdiği sebze olarak bilinen hangisi?', 'Havuç', 'Patlıcan', 'Biber', 'Soğan', 'Aslında tavşanlar en çok ot ve yaprak yer.'],
+  [2, '🐊', 'Timsahlar nerede yumurtlar?', 'Karada', 'Suyun dibinde', 'Ağaçta', 'Hiç yumurtlamaz', 'Yuvayı kumdan ya da bitkiden yaparlar.'],
+  [2, '🦋', 'Kelebek olmadan önce hangi aşamadan geçer?', 'Tırtıl ve koza', 'İribaş', 'Larva balık', 'Civciv', 'Bu değişime başkalaşım denir.'],
+  [3, '🐦', 'Hangi kuş geriye doğru uçabilir?', 'Sinekkuşu', 'Kartal', 'Güvercin', 'Baykuş', 'Kanatlarını saniyede 50 kez çırpabilir.'],
+  [3, '🦘', 'Kanguru yavrusuna ne ad verilir?', 'Joey', 'Tay', 'Kuzu', 'Enik', 'Doğduğunda bir fasulye tanesi kadardır.']);
+QZ_BANK.bilim.push(
+  [1, '🌧️', 'Yağmur nereden gelir?', 'Bulutlardan', 'Güneşten', 'Ay’dan', 'Rüzgârdan', 'Bulutlardaki su damlaları ağırlaşınca düşer.'],
+  [1, '🔥', 'Ateşin yanması için hangi gaz gerekir?', 'Oksijen', 'Helyum', 'Azot', 'Karbondioksit', 'Yangın söndürücüler ateşi oksijensiz bırakır.'],
+  [2, '🧲', 'Pusulanın iğnesi hangi yönü gösterir?', 'Kuzey', 'Güney', 'Doğu', 'Batı', 'Dünya dev bir mıknatıs gibidir.'],
+  [2, '🌋', 'Yanardağdan çıkan sıcak eriyik kayaya ne denir?', 'Lav', 'Kum', 'Buz', 'Çamur', 'Yer altındayken buna magma denir.'],
+  [3, '💡', 'Elektrik akımının birimi nedir?', 'Amper', 'Metre', 'Kilogram', 'Litre', 'Gerilimin birimi volttur.'],
+  [3, '🌑', 'Ay tutulmasında hangisi olur?', 'Dünya’nın gölgesi Ay’a düşer', 'Ay, Güneş’i kapatır', 'Güneş söner', 'Ay kaybolur', 'Ay, Güneş’i kapatınca Güneş tutulması olur.']);
+QZ_BANK.dunya.push(
+  [1, '🏝️', 'Etrafı tamamen suyla çevrili kara parçasına ne denir?', 'Ada', 'Yarımada', 'Körfez', 'Vadi', 'Üç tarafı suyla çevrili olana yarımada denir.'],
+  [1, '🧭', 'Güneş hangi yönden doğar?', 'Doğu', 'Batı', 'Kuzey', 'Güney', 'Ve batıdan batar.'],
+  [2, '🇮🇹', 'Haritada çizme şeklinde görünen ülke hangisi?', 'İtalya', 'İspanya', 'Norveç', 'Şili', 'İtalya bir yarımadadır.'],
+  [2, '🐧', 'Dünyanın en soğuk kıtası hangisidir?', 'Antarktika', 'Avrupa', 'Asya', 'Afrika', 'Antarktika’da −89 °C ölçüldü.'],
+  [3, '🌊', 'Dünyanın en derin noktası hangi okyanustadır?', 'Büyük Okyanus', 'Atlas Okyanusu', 'Hint Okyanusu', 'Arktik Okyanusu', 'Mariana Çukuru yaklaşık 11 km derinliktedir.'],
+  [3, '🏙️', 'Hangi şehir iki kıta üzerine kuruludur?', 'İstanbul', 'Paris', 'Kahire', 'Tokyo', 'İstanbul hem Avrupa hem Asya’dadır.']);
+QZ_BANK.turkiye.push(
+  [1, '🎗️', '30 Ağustos hangi bayramdır?', 'Zafer Bayramı', 'Çocuk Bayramı', 'Cumhuriyet Bayramı', 'Gençlik Bayramı', 'Büyük Taarruz 1922’de zaferle sonuçlandı.'],
+  [1, '🍑', 'Bursa hangi yemeğiyle ünlüdür?', 'İskender', 'Mantı', 'Lahmacun', 'Hamsi tava', 'Bursa ayrıca kestane şekeri ve Uludağ ile ünlüdür.'],
+  [2, '🌆', 'Türkiye’nin en kalabalık şehri hangisidir?', 'İstanbul', 'Ankara', 'İzmir', 'Konya', 'İstanbul’da 15 milyondan fazla insan yaşar.'],
+  [2, '🦩', 'Türkiye’nin yüz ölçümü en büyük ili hangisidir?', 'Konya', 'Ankara', 'Sivas', 'Erzurum', 'Konya, Türkiye’nin “tahıl ambarı” olarak da bilinir.'],
+  [3, '🏰', 'Ishak Paşa Sarayı hangi ilimizdedir?', 'Ağrı', 'Kars', 'Van', 'Erzurum', 'Doğubayazıt’taki bu saray yüzyıllar önce yapıldı.'],
+  [3, '📜', 'TBMM hangi yıl açıldı?', '1920', '1923', '1919', '1938', '23 Nisan 1920’de açıldı.']);
+QZ_BANK.uzay.push(
+  [1, '⭐', 'Gece gökyüzünde gördüğümüz yıldızlar nedir?', 'Uzak güneşler', 'Lambalar', 'Bulutlar', 'Uçaklar', 'Bazıları Güneş’ten bile büyüktür.'],
+  [2, '☄️', 'Uzaydan atmosfere girip yanan taşlara ne denir?', 'Göktaşı (meteor)', 'Gezegen', 'Uydu', 'Galaksi', 'Gece gördüğümüz “kayan yıldızlar” bunlardır.'],
+  [2, '🌕', 'Ay’ın Dünya’ya hep aynı yüzü mü görünür?', 'Evet, hep aynı yüz', 'Hayır, her gece başka', 'Sadece yazın', 'Ay döndüğü için hiç görünmez', 'Ay, kendi etrafında ve Dünya etrafında aynı sürede döner.'],
+  [3, '🔭', 'Gezegenleri büyüterek görmemizi sağlayan alet hangisi?', 'Teleskop', 'Mikroskop', 'Termometre', 'Pusula', 'Galileo teleskopla Jüpiter’in uydularını keşfetti.']);
+QZ_BANK.vucut.push(
+  [1, '👂', 'Duymamızı sağlayan organ hangisi?', 'Kulak', 'Burun', 'Göz', 'Dil', 'Kulağımız dengemizi de sağlar.'],
+  [1, '🪥', 'Dişlerimizi günde en az kaç kez fırçalamalıyız?', '2', '1', '5', 'Hiç', 'Sabah ve yatmadan önce fırçalamak en iyisi.'],
+  [2, '💧', 'Vücudumuzun yarıdan fazlası neden oluşur?', 'Su', 'Kemik', 'Yağ', 'Kas', 'Vücudun yaklaşık %60’ı sudur.'],
+  [3, '🫀', 'Kanı kalpten vücuda taşıyan damarlara ne denir?', 'Atardamar', 'Toplardamar', 'Sinir', 'Tendon', 'Kanı kalbe geri getirenler toplardamardır.']);
+QZ_BANK.spor.push(
+  [1, '🏓', 'Masa tenisinde top neyin üzerinde oynanır?', 'Masa', 'Çim', 'Kum', 'Buz', 'Topu çok hafif ve küçüktür.'],
+  [2, '⛸️', 'Buz üzerinde yapılan, pateni ile dans edilen spor hangisi?', 'Artistik patinaj', 'Sörf', 'Kano', 'Golf', 'Kış Olimpiyatlarında yer alır.'],
+  [3, '🏆', 'Dünya Kupası hangi sporun en büyük turnuvasıdır?', 'Futbol', 'Basketbol', 'Tenis', 'Voleybol', 'Dört yılda bir düzenlenir.']);
+QZ_BANK.sanat.push(
+  [1, '🥁', 'Hangisi vurmalı çalgıdır?', 'Davul', 'Keman', 'Flüt', 'Gitar', 'Ritim tutmak için kullanılır.'],
+  [2, '🎭', 'Sahnede oyuncuların hikâye canlandırdığı sanat dalı hangisi?', 'Tiyatro', 'Heykel', 'Resim', 'Mimarlık', 'Karagöz ve Hacivat geleneksel gölge oyunumuzdur.'],
+  [3, '🗿', 'Taşa ya da kile şekil vererek yapılan sanat dalı hangisi?', 'Heykel', 'Müzik', 'Dans', 'Edebiyat', 'Michelangelo’nun Davut heykeli çok ünlüdür.']);
+TF_BANK.push(
+  [1, '🐱', 'Kediler karanlıkta insanlardan daha iyi görür.', true, 'Gözleri az ışıkta çok iyi çalışır.'],
+  [1, '🌳', 'Ağaçlar oksijen üretir.', true, 'Bitkiler fotosentezle oksijen verir.'],
+  [1, '🐠', 'Balıklar hiç uyumaz.', false, 'Balıklar da dinlenir, sadece gözkapakları yoktur.'],
+  [1, '🦁', 'Aslanlar çoğunlukla grup halinde yaşar.', true, 'Aslan grubuna “sürü” denir.'],
+  [1, '🍓', 'Çilek ağaçta yetişir.', false, 'Çilek yere yakın küçük bir bitkide yetişir.'],
+  [2, '🌍', 'Dünya tam yuvarlak bir küredir.', false, 'Kutuplardan hafif basık, ekvatordan şişkindir.'],
+  [2, '🦉', 'Baykuşlar gözlerini yuvalarında döndüremez.', true, 'Bu yüzden başlarını çok çevirirler.'],
+  [2, '🧊', 'Buz sudan daha hafiftir, bu yüzden yüzer.', true, 'Su donunca genleşir.'],
+  [2, '🐞', 'Uğur böceğinin noktaları yaşını gösterir.', false, 'Nokta sayısı türüne göre değişir.'],
+  [2, '🌈', 'Gökkuşağında 7 renk sayılır.', true, 'Kırmızı, turuncu, sarı, yeşil, mavi, lacivert, mor.'],
+  [3, '🚀', 'Uzayda astronotlar biraz uzar.', true, 'Yer çekimi az olduğu için omurga açılır.'],
+  [3, '🐪', 'Develer birkaç gün su içmeden yaşayabilir.', true, 'Vücutları suyu çok iyi korur.'],
+  [3, '🍌', 'Muzlar hafif radyoaktiftir.', true, 'İçlerindeki potasyum yüzünden; ama hiç zararı yoktur.'],
+  [3, '🌙', 'Ay her yıl Dünya’dan biraz uzaklaşır.', true, 'Yılda yaklaşık 3,8 cm.'],
+  [3, '🐝', 'Bir arı hayatı boyunca bir çay kaşığı kadar bal yapar.', false, 'Çok daha az: yaklaşık 1/12 çay kaşığı!']);
+
+/* ---------- 5e) BİLGİ YARIŞMASI • DOĞRU MU YANLIŞ MI • BAYRAK USTASI ---------- */
+const qzTake = (g, list, key) => {   // aynı oyunda aynı soru tekrar gelmesin
+  g.used = g.used || []; let pool = list.filter(x => !g.used.includes(key(x)));
+  if (!pool.length) { g.used = []; pool = list; }
+  const x = pick(pool); g.used.push(key(x)); return x;
+};
+const QuizGame = makeQuiz({
+  id: 'quiz', name: 'Bilgi Yarışması', icon: '🧠', desc: 'Hayvanlar, uzay, dünya… Bil bakalım!', optKey: 'quizLevel', defaultRounds: 10,
+  levels: { kolay: { name: 'Kolay', note: '7 yaş ve üstü', ms: 15000, max: 1 }, orta: { name: 'Orta', note: '10 yaş ve üstü', ms: 15000, max: 2 }, zor: { name: 'Zor', note: '13 yaş ve üstü', ms: 15000, max: 3 } },
+  base: 50, speed: 50, first: 20, wrong: 0, revealMs: 5200, tick: true, prompt: 'Doğru cevaba dokun! 👆',
+  rules: () => `📜 <b>Nasıl oynanır:</b> Herkesin ekranına aynı soru gelir. 4 cevaptan doğru olana <b>tek seferde</b> dokun. Her sorunun ardından küçük bir <b>💡 ilginç bilgi</b> çıkar. Konuyu ve zorluğu kurucu seçer.<br>
+    ⭐ <b>Puan:</b> doğru +50 • hızlı olana +50'ye kadar • soruyu ilk bilen +20 • yanlışta puan kaybı yok`,
+  gen(level, g) {
+    const cat = (g && g.ro && QZ_CATS[g.ro.quizCat] && g.ro.quizCat) || 'karisik', max = this.levels[level].max;
+    const cats = cat === 'karisik' ? Object.keys(QZ_BANK) : [cat];
+    let pool = []; cats.forEach(c => QZ_BANK[c].forEach(row => pool.push([c, row])));
+    let fit = pool.filter(([, r]) => r[0] <= max);
+    if (max > 1) { const top = fit.filter(([, r]) => r[0] === max); if (top.length >= 4 && Math.random() < 0.6) fit = top; }
+    if (fit.length < 4) fit = pool;
+    const [c, r] = qzTake(g || {}, fit, ([cc, rr]) => cc + rr[2]);
+    const opts = shuffle([r[3], r[4], r[5], r[6]]);
+    return { c, e: r[1], text: r[2], fact: r[7] || '', opts, ci: opts.indexOf(r[3]) };
+  },
+  qHTML: (q, reveal) => `<div class="qz-cat">${QZ_CATS[q.c].i} ${QZ_CATS[q.c].name}</div><div class="qz-e">${q.e}</div><div class="qz-text">${esc(q.text)}</div>${reveal && q.fact ? `<div class="qz-fact">💡 ${esc(q.fact)}</div>` : ''}`,
+  optHTML: o => `<span class="qz-o">${esc(o)}</span>`,
+  answerText: q => q.opts[q.ci]
+});
+QuizGame.opts.quizCat = Object.keys(QZ_CATS);
+QuizGame.settingsHTML = (r, isHost) => lvlChips(r, isHost, 'quizLevel', QuizGame.levels, 'Zorluk') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'quizCat', QZ_CATS, 'Konu');
+QuizGame.endStat = r => { const g = r.game; if (!g) return ''; const c = (g.ro && QZ_CATS[g.ro.quizCat]) || QZ_CATS.karisik; return `${c.i} Konu: <b>${c.name}</b>` + (g.best ? ` • ⚡ En hızlı: <b>${App.pById(g.best.id).avatar} ${esc(App.pById(g.best.id).name)}</b> (${(g.best.ms / 1000).toFixed(1)} sn)` : ''); };
+
+const TrueFalse = makeQuiz({
+  id: 'truefalse', name: 'Doğru mu Yanlış mı?', icon: '✅', desc: 'Şaşırtıcı bilgiler: doğru mu, yanlış mı?', optKey: 'tfLevel', defaultRounds: 12,
+  levels: { kolay: { name: 'Kolay', note: '10 sn • 7 yaş ve üstü', ms: 10000, max: 1 }, orta: { name: 'Orta', note: '8 sn • 10 yaş ve üstü', ms: 8000, max: 2 }, zor: { name: 'Zor', note: '7 sn • 13 yaş ve üstü', ms: 7000, max: 3 } },
+  base: 40, speed: 40, first: 10, wrong: -10, revealMs: 4600, tick: true, prompt: 'Doğru mu, yanlış mı? 🤔',
+  rules: () => `📜 <b>Nasıl oynanır:</b> Ekrana ilginç bir cümle gelir. Sence doğruysa <b>✅ Doğru</b>'ya, değilse <b>❌ Yanlış</b>'a dokun. Cevaptan sonra gerçeği öğrenirsin!<br>
+    ⭐ <b>Puan:</b> doğru +40 • hızlı olana +40'a kadar • ilk bilen +10 • <b>yanlış −10</b> (rastgele basma!)`,
+  gen(level, g) {
+    const max = this.levels[level].max; let fit = TF_BANK.filter(r => r[0] <= max);
+    if (max > 1) { const top = fit.filter(r => r[0] === max); if (Math.random() < 0.55) fit = top; }
+    const r = qzTake(g || {}, fit, x => x[2]);
+    return { e: r[1], text: r[2], fact: r[4], opts: ['Doğru', 'Yanlış'], ci: r[3] ? 0 : 1 };
+  },
+  qHTML: (q, reveal) => `<div class="qz-e">${q.e}</div><div class="qz-text tf">${esc(q.text)}</div>${reveal ? `<div class="qz-fact ${q.ci === 0 ? 'yes' : 'no'}">${q.ci === 0 ? '✅ DOĞRU!' : '❌ YANLIŞ!'} ${esc(q.fact)}</div>` : ''}`,
+  optColor: o => o === 'Doğru' ? '#22c98f' : '#ff5a6a',
+  optHTML: o => `<span class="qz-tf">${o === 'Doğru' ? '✅' : '❌'}<b>${o}</b></span>`,
+  answerText: q => q.opts[q.ci]
+});
+
+const FLAG_MODES = { karisik: { name: 'Karışık', note: 'Hepsinden biraz' }, bayrak: { name: 'Bayrak', note: 'Bayrağa bak, ülkeyi bul' }, baskent: { name: 'Başkent', note: 'Ülkenin başkenti' } };
+const FlagGame = makeQuiz({
+  id: 'flags', name: 'Bayrak Ustası', icon: '🏳️', desc: 'Bayrakları ve başkentleri tanı!', optKey: 'flagLevel', defaultRounds: 12,
+  levels: { kolay: { name: 'Kolay', note: 'Çok bilinen ülkeler', ms: 12000, max: 1 }, orta: { name: 'Orta', note: 'Daha çok ülke', ms: 12000, max: 2 }, zor: { name: 'Zor', note: 'Bütün ülkeler', ms: 12000, max: 3 } },
+  base: 50, speed: 50, first: 20, wrong: 0, revealMs: 3800, tick: true, prompt: 'Hangisi? Dokun! 👆',
+  rules: () => `📜 <b>Nasıl oynanır:</b> Ekranda bir bayrak ya da ülke çıkar. <b>Bayrak</b> sorusunda hangi ülkenin bayrağı olduğunu, <b>başkent</b> sorusunda o ülkenin başkentini, <b>ters</b> soruda da doğru bayrağı bul!<br>
+    ⭐ <b>Puan:</b> doğru +50 • hızlı olana +50'ye kadar • ilk bilen +20`,
+  gen(level, g) {
+    const max = this.levels[level].max, mode = (g && g.ro && FLAG_MODES[g.ro.flagMode] && g.ro.flagMode) || 'karisik';
+    const pool = FLAGS.filter(f => f[4] <= max), f = qzTake(g || {}, pool, x => x[1]);
+    const type = mode === 'karisik' ? pick(['bayrak', 'bayrak', 'baskent', 'ters']) : mode;
+    const same = shuffle(pool.filter(x => x !== f && x[3] === f[3])), rest = shuffle(pool.filter(x => x !== f && x[3] !== f[3]));
+    const others = same.slice(0, 2).concat(rest).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+    const val = x => type === 'baskent' ? x[2] : type === 'ters' ? x[0] : x[1];
+    const set = [f].concat(others).map(val), opts = shuffle([...new Set(set)]);
+    while (opts.length < 4) { const x = pick(FLAGS); if (!opts.includes(val(x))) opts.push(val(x)); }
+    return { type, flag: f[0], name: f[1], cap: f[2], opts, ci: opts.indexOf(val(f)) };
+  },
+  qHTML: (q, reveal) => q.type === 'bayrak' ? `<div class="qz-cat">🏳️ Bu hangi ülkenin bayrağı?</div><div class="qz-flag">${q.flag}</div>${reveal ? `<div class="qz-fact">${q.flag} ${esc(q.name)} • Başkenti: ${esc(q.cap)}</div>` : ''}`
+    : q.type === 'baskent' ? `<div class="qz-cat">🏙️ Başkenti neresi?</div><div class="qz-flag sm">${q.flag}</div><div class="qz-text">${esc(q.name)}</div>${reveal ? `<div class="qz-fact">🏙️ ${esc(q.name)} → <b>${esc(q.cap)}</b></div>` : ''}`
+    : `<div class="qz-cat">🔁 Bu ülkenin bayrağı hangisi?</div><div class="qz-text big">${esc(q.name)}</div>${reveal ? `<div class="qz-fact">${q.flag} ${esc(q.name)} • Başkenti: ${esc(q.cap)}</div>` : ''}`,
+  optHTML: o => /^[\u{1F1E6}-\u{1F1FF}]{2}$/u.test(o) ? `<span class="qz-oflag">${o}</span>` : `<span class="qz-o">${esc(o)}</span>`,
+  answerText: q => q.type === 'ters' ? q.flag : q.opts[q.ci]
+});
+FlagGame.opts.flagMode = Object.keys(FLAG_MODES);
+FlagGame.settingsHTML = (r, isHost) => lvlChips(r, isHost, 'flagLevel', FlagGame.levels, 'Zorluk') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'flagMode', FLAG_MODES, 'Soru türü');
+
 const GAMES = {
   wordchain: WordChainTR, wordchain_en: WordChainEN, math: MathRace, color: ColorTrap,
-  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream,
+  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame,
   soon: { id: 'soon', name: 'Yeni Oyun', icon: '🔒', active: false, desc: 'Yakında eklenecek' }
 };
-const GAME_ORDER = ['dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
+const GAME_ORDER = ['quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
 
 
 /* =====================================================================
