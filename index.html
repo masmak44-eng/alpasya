@@ -1903,7 +1903,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.18.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.18.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -11456,7 +11456,7 @@ const App = {
     const gc = $('#gameCards'); gc.innerHTML = '';
     GAME_ORDER.forEach((id, idx) => {
       const G = GAMES[id], b = document.createElement('button');
-      b.className = `gcard ${G.active ? 'on g' + idx : 'off'} ${r.selectedGame === id ? 'sel' : ''}`;
+      b.className = `gcard ${G.active ? 'on g' + (idx % 19) : 'off'} ${r.selectedGame === id ? 'sel' : ''}`;
       b.innerHTML = `${G.active ? '' : '<span class="soon">Yakında</span>'}<div class="gi">${G.icon}</div><div class="gn">${G.name}</div><div class="gd">${G.desc}</div>`;
       onTap(b, () => {
         if (!G.active) { Sound.wrong(); Toast.show('Bu oyun yakında geliyor! 🚧'); return; }
