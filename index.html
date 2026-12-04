@@ -798,6 +798,56 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 .qz-o{font-size:clamp(1rem,3.4vh,1.7rem);font-weight:700;line-height:1.15;text-align:center;padding:0 10px}
 .qz-oflag{font-size:clamp(3rem,11vh,5.2rem);line-height:1}
 .qz-tf{display:flex;align-items:center;gap:10px;font-size:clamp(1.6rem,6vh,3rem)}.qz-tf b{font-weight:700}
+/* Emoji Anlat */
+#scr-emoji,#scr-spy,#scr-tele{flex-direction:column;gap:clamp(8px,1.4vh,12px)}
+.em-body,.spy-body,.te-body{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(10px,2vh,18px);min-height:0}
+.em-left,.spy-left,.te-main{background:#fff;border-radius:30px;padding:clamp(10px,2vh,22px);box-shadow:0 8px 0 rgba(124,92,255,.12);display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px);min-height:0;position:relative}
+.em-who{text-align:center;font-size:clamp(1rem,3.2vh,1.5rem);font-weight:600}
+.em-stage{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;font-size:clamp(2.4rem,9vh,4.6rem);background:var(--soft);border-radius:24px;min-height:0;overflow:hidden;padding:8px}
+.em-stage span{animation:popIn .35s both;line-height:1.1}.em-stage i{font-style:normal;font-size:clamp(1rem,3vh,1.4rem);color:var(--ink2)}
+.em-choose{position:absolute;inset:0;background:rgba(255,255,255,.96);border-radius:30px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.em-choose.show{display:flex}.em-choose b{font-size:clamp(1.1rem,3.6vh,1.6rem)}
+.em-ch{width:min(420px,90%);padding:14px;border-radius:20px;background:linear-gradient(135deg,#ffd36b,#ff9a3c);color:#fff;font-weight:700;font-size:clamp(1.2rem,4vh,1.8rem);box-shadow:0 6px 0 #e07a1f}
+.em-right{display:flex;flex-direction:column;min-height:0}
+.em-kbbox{flex:1;background:#fff;border-radius:26px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:0;box-shadow:0 8px 0 rgba(124,92,255,.12)}
+.em-kbtabs{display:flex;gap:4px;overflow-x:auto;flex-shrink:0}.ekt{font-size:1.5rem;padding:4px 8px;border-radius:12px;background:var(--soft)}.ekt.on{background:#ffe08a;box-shadow:inset 0 0 0 2px #ffb020}
+.em-kb{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(40px,7vh,56px),1fr));gap:3px;overflow-y:auto;align-content:start}
+.ek{font-size:clamp(1.6rem,5vh,2.3rem);border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}.ek:active{background:var(--soft);transform:scale(1.2)}
+.em-kbact{display:flex;gap:6px}.em-kbact .btn{flex:1}
+.em-opts{flex:1}
+/* Casus Kim? */
+.spy-card{flex:1;border-radius:24px;background:linear-gradient(135deg,#e8f4ff,#fff0f7);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:12px;font-size:clamp(1.2rem,4.4vh,2rem)}
+.spy-card.spy{background:linear-gradient(135deg,#2d2a4a,#5a3ee0);color:#fff}.spy-card small{font-size:clamp(.8rem,2.4vh,1.05rem);opacity:.85;max-width:90%}
+.spy-big{font-size:clamp(3.6rem,15vh,7rem);line-height:1.05}
+.spy-right{display:flex;flex-direction:column;gap:8px;min-height:0;position:relative}
+.spy-status{background:#fff;border-radius:20px;padding:10px 14px;font-size:clamp(.95rem,3vh,1.3rem);font-weight:600;text-align:center;box-shadow:0 5px 0 rgba(124,92,255,.1)}
+.spy-status:empty{display:none}
+.spy-inrow,.te-inrow{display:flex;gap:6px}.spy-inrow input,.te-inrow input{flex:1;min-width:0;font-size:1.2rem;padding:10px 14px;border-radius:16px;border:3px solid #e6defc;outline:none}.spy-inrow input:focus,.te-inrow input:focus{border-color:var(--purple)}
+.spy-vote,.spy-guess{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.spy-vb,.spy-gb{background:#fff;border-radius:18px;padding:10px;font-weight:700;font-size:clamp(.95rem,3vh,1.25rem);box-shadow:0 5px 0 #e3dcf7;display:flex;align-items:center;gap:8px;justify-content:center}
+.spy-vb span{font-size:1.6em}.spy-vb.dim{opacity:.45}.spy-vb:active,.spy-gb:active{transform:translateY(3px)}
+.spy-clues{flex:1;background:#fff;border-radius:20px;padding:8px 12px;overflow-y:auto;min-height:60px;display:flex;flex-direction:column;gap:4px;box-shadow:0 5px 0 rgba(124,92,255,.1)}
+.spy-cl{font-size:clamp(.9rem,2.8vh,1.15rem)}.spy-cl span{margin-right:4px}.spy-cl.dim{color:var(--ink2)}
+.spy-res{position:absolute;inset:0;background:rgba(255,255,255,.97);border-radius:24px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:14px;font-size:clamp(1rem,3.2vh,1.4rem)}
+.spy-res.show{display:flex;animation:popIn .4s}.spy-out{font-weight:700;padding:6px 14px;border-radius:14px;background:#fff3c4}.spy-out.caught{background:#dcfbee}.spy-out.escaped{background:#ffe3e6}
+.spy-pts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:700;color:var(--mint-d)}
+/* Kırık Telefon */
+.te-body{grid-template-columns:1.6fr 1fr}
+.te-prompt{text-align:center;font-size:clamp(1rem,3.4vh,1.6rem);font-weight:600}
+.te-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#teCanvas{border-radius:16px;box-shadow:inset 0 0 0 3px #efeaff;background:#fff;touch-action:none}
+.te-side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.te-tools{flex:1}.te-row{display:flex;gap:6px}.te-row .btn{flex:1}
+.te-show{flex:1;display:none;flex-direction:column;min-height:0;background:#fff;border-radius:30px;padding:12px;box-shadow:0 8px 0 rgba(124,92,255,.12)}
+.te-show.show{display:flex}
+.te-head{display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:700;font-size:clamp(1rem,3.2vh,1.4rem);padding:0 6px 6px}
+.te-list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(180px,26vw,300px),1fr));gap:10px;align-content:start}
+.te-it{background:var(--soft);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:4px}.te-it.new{animation:popIn .4s}
+.te-it small{color:var(--ink2);font-weight:600}.te-it b{font-size:clamp(1.2rem,4vh,1.9rem);text-align:center;padding:10px 4px}
+.te-it.word{background:#fff3c4}.te-it.guess.ok{background:#dcfbee}.te-it canvas{border-radius:12px;background:#fff}
+.te-end{text-align:center;font-weight:700;font-size:clamp(1rem,3.4vh,1.5rem);padding:8px;border-radius:16px;background:#ffe3e6;margin-top:6px}.te-end.ok{background:#dcfbee}
+.te-card{margin:auto;text-align:center;font-size:1.4rem}.te-big{font-size:4rem}
+@media (max-height:520px){.em-body,.spy-body,.te-body{gap:8px}.em-left,.spy-left,.te-main{border-radius:20px;padding:8px}.ekt{font-size:1.2rem;padding:2px 5px}.spy-vb,.spy-gb{padding:6px}.spy-inrow input,.te-inrow input{font-size:1rem;padding:6px 10px}}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1545,6 +1595,54 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
   </div>
 </section>
 
+<!-- 5f) EMOJİ ANLAT -->
+<section class="screen" id="scr-emoji">
+  <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="emRound"></div><div class="g-players" id="emPlayers"></div></div>
+  <div class="em-body">
+    <div class="em-left">
+      <div class="em-who" id="emWho"></div>
+      <div class="em-stage" id="emStage"></div>
+      <div class="timer"><div class="timer-fill" id="emTimer"></div><div class="timer-txt" id="emTimerTxt"></div></div>
+      <div class="m-msg" id="emMsg"></div>
+      <div class="em-choose" id="emChoose"></div>
+    </div>
+    <div class="em-right">
+      <div class="em-kbbox" id="emKbBox"><div class="em-kbtabs" id="emKbTabs"></div><div class="em-kb" id="emKb"></div>
+        <div class="em-kbact"><button class="btn ghost small" id="emUndo">⌫ Geri al</button><button class="btn ghost small" id="emClear">🗑️ Temizle</button></div></div>
+      <div class="m-opts em-opts" id="emOpts"></div>
+    </div>
+  </div>
+</section>
+<!-- 5g) CASUS KİM? -->
+<section class="screen" id="scr-spy">
+  <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="spyRound"></div><div class="g-players" id="spyPlayers"></div></div>
+  <div class="spy-body">
+    <div class="spy-left"><div class="spy-card" id="spyCard"></div><div class="timer"><div class="timer-fill" id="spyTimer"></div><div class="timer-txt" id="spyTimerTxt"></div></div></div>
+    <div class="spy-right">
+      <div class="spy-status" id="spyStatus"></div>
+      <div class="spy-inrow" id="spyInRow"><input id="spyIn" maxlength="30" placeholder="Kısa bir ipucu yaz…" autocomplete="off" enterkeyhint="send"><button class="btn green small" id="spySend">Gönder ➤</button><button class="btn ghost small" id="spyPass">Pas</button></div>
+      <div class="spy-vote" id="spyVote"></div>
+      <div class="spy-guess" id="spyGuess"></div>
+      <div class="spy-clues" id="spyClues"></div>
+      <div class="spy-res" id="spyRes"></div>
+    </div>
+  </div>
+</section>
+<!-- 5h) KIRIK TELEFON ÇİZİMİ -->
+<section class="screen" id="scr-tele">
+  <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="teRound"></div><div class="g-players" id="tePlayers"></div></div>
+  <div class="te-body" id="teWork">
+    <div class="te-main"><div class="te-prompt" id="tePrompt"></div><div class="te-wrap" id="teWrap"><canvas id="teCanvas"></canvas></div></div>
+    <div class="te-side">
+      <div class="timer"><div class="timer-fill" id="teTimer"></div><div class="timer-txt" id="teTimerTxt"></div></div>
+      <div class="te-inrow" id="teInRow"><input id="teIn" maxlength="30" placeholder="Bence bu bir…" autocomplete="off" enterkeyhint="send"></div>
+      <div class="d-tools te-tools" id="teTools"></div>
+      <button class="btn green" id="teDone">✓ Çizimim bitti</button>
+    </div>
+  </div>
+  <div class="te-show" id="teShow"></div>
+</section>
+
 <!-- 4n) YILAN ARENASI -->
 <section class="screen" id="scr-snake">
   <div class="g-top">
@@ -1677,7 +1775,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.16.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.17.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -9811,12 +9909,489 @@ const FlagGame = makeQuiz({
 FlagGame.opts.flagMode = Object.keys(FLAG_MODES);
 FlagGame.settingsHTML = (r, isHost) => lvlChips(r, isHost, 'flagLevel', FlagGame.levels, 'Zorluk') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'flagMode', FLAG_MODES, 'Soru türü');
 
+/* ---------- 5f) EMOJİ ANLAT — biri emojilerle anlatır, diğerleri tahmin eder ---------- */
+const EMOJI_WORDS = ['Doğum günü', 'Kardan adam', 'Yağmurlu gün', 'Plaj tatili', 'Uzay yolculuğu', 'Korsan', 'Prenses', 'Dinozor', 'Futbol maçı', 'Pizza', 'Dondurma', 'Diş fırçalamak',
+  'Okula gitmek', 'Kamp ateşi', 'Balık tutmak', 'Gökkuşağı', 'Hayalet', 'Süper kahraman', 'Robot', 'Ejderha', 'Çiftlik', 'Hayvanat bahçesi', 'Bisiklet sürmek', 'Uçak yolculuğu',
+  'Yılbaşı', 'Piknik', 'Kek yapmak', 'Kitap okumak', 'Uyumak', 'Kar topu savaşı', 'Deniz kızı', 'Sihirbaz', 'Astronot', 'Doktor', 'İtfaiyeci', 'Aşçı', 'Ressam', 'Kral', 'Hazine',
+  'Yanardağ', 'Fırtına', 'Bahçe', 'Arı', 'Kelebek', 'Köpekbalığı', 'Penguen', 'Aslan', 'Maymun', 'Hamburger', 'Sinema', 'Bilgisayar oyunu', 'Telefon', 'Kale', 'Hastane', 'Market',
+  'Lunapark', 'Sirk', 'Balon', 'Hediye', 'Mektup', 'Tren yolculuğu', 'Yüzmek', 'Dans etmek', 'Şarkı söylemek', 'Ağaç dikmek', 'Kayak yapmak', 'Fotoğraf çekmek', 'Uzaylı',
+  'Kurbağa prens', 'Bal', 'Mantar', 'Ay ışığı', 'Güneş gözlüğü', 'Şemsiye', 'Kamp çadırı', 'Ev ödevi', 'Pijama partisi', 'Çay saati', 'Futbol topu', 'Müzik konseri'];
+const EMOJI_KB = {
+  '😀': ['😀', '😂', '😍', '😎', '🤔', '😴', '😱', '😭', '😡', '🥳', '🤩', '😋', '🤢', '🥶', '🥵', '😇', '🤫', '🙄', '👻', '💀', '🤖', '👽', '🎃', '🤡', '💩', '👋', '👍', '👎', '👏', '🙏', '💪', '👀', '👂', '👃', '👄', '🦷'],
+  '👪': ['👶', '👦', '👧', '👨', '👩', '👴', '👵', '👮', '👨‍🚒', '👨‍🍳', '👨‍⚕️', '👨‍🎨', '👨‍🚀', '👨‍🏫', '👨‍🌾', '🧑‍🎤', '🤴', '👸', '🧙', '🧚', '🧜‍♀️', '🧛', '🦸', '🦹', '🏃', '💃', '🏊', '🚴', '⛷️', '🧘', '🛌', '🤹'],
+  '🐶': ['🐶', '🐱', '🐭', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦆', '🦉', '🐴', '🦄', '🐝', '🦋', '🐌', '🐞', '🕷️', '🐢', '🐍', '🦖', '🐙', '🦈', '🐬', '🐳', '🐟', '🐘', '🦒'],
+  '🍎': ['🍎', '🍌', '🍉', '🍇', '🍓', '🍒', '🍑', '🍍', '🥕', '🌽', '🍄', '🥦', '🍞', '🧀', '🥚', '🍳', '🍔', '🍟', '🍕', '🌭', '🥪', '🌮', '🍝', '🍣', '🍰', '🎂', '🧁', '🍩', '🍪', '🍫', '🍬', '🍭', '🍦', '🍿', '☕', '🍵'],
+  '⚽': ['⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🏓', '🥊', '⛸️', '🎿', '🏆', '🥇', '🎮', '🎲', '🧩', '🎨', '🎭', '🎤', '🎧', '🎸', '🎹', '🥁', '🎺', '🎻', '📚', '✏️', '🎁', '🎈', '🎉', '🎄', '🎃', '🎆', '🪁', '🛝', '🎪', '🎡'],
+  '🚗': ['🚗', '🚌', '🚑', '🚒', '🚓', '🚲', '🛴', '🚂', '✈️', '🚀', '🛸', '🚁', '⛵', '🚢', '⚓', '🏠', '🏫', '🏥', '🏰', '🏟️', '⛺', '🗼', '🌋', '🏖️', '🏝️', '🏔️', '🌲', '🌵', '🌳', '🌸', '🌻', '🌈', '☀️', '🌙', '⭐', '☁️'],
+  '💡': ['🌧️', '⛈️', '❄️', '⛄', '🔥', '💧', '🌊', '⚡', '💡', '📱', '💻', '📺', '📷', '⏰', '🔑', '💰', '💎', '👑', '🎩', '👓', '🕶️', '👗', '👟', '🧸', '🪄', '🗡️', '🛡️', '🏹', '🧲', '🔬', '🔭', '💊', '🩹', '🧹', '🛁', '🪥'],
+  '❤️': ['❤️', '💔', '💕', '⭐', '✨', '💥', '💤', '💨', '❓', '❗', '✅', '❌', '➕', '➖', '⬆️', '⬇️', '⬅️', '➡️', '🔄', '🔁', '🆕', '🔟', '1️⃣', '2️⃣', '3️⃣', '🎵', '💬', '💭', '🕐', '📍', '🚫', '⚠️', '♻️', '🏁', '🌍', '🗺️']
+};
+const EmojiTell = {
+  id: 'emoji', name: 'Emoji Anlat', icon: '😎', desc: 'Emojilerle anlat, arkadaşların bilsin!', active: true, lang: 'tr', screen: 'emoji',
+  roundsLabel: 'Kaç tur olsun?', defaultRounds: 6, roundsMin: 2, roundsMax: 16,
+  CHOOSE_MS: 12000, TELL_MS: 60000, REVEAL_MS: 4500, BASE: 30, SPEED: 70, FIRST: 20, PER: 20, MAX: 10, v: {},
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Herkes sırayla anlatıcı olur. Anlatıcı 3 gizli kelimeden birini seçer ve <b>sadece emojilerle</b> anlatır (en fazla ${this.MAX} emoji). Emojiler diğer ekranlarda anında görünür. Diğerleri 4 şıktan doğrusunu seçer. <b>Tek hak!</b><br>
+      ⭐ <b>Puan:</b> doğru +${this.BASE} • erken bilen +${this.SPEED}'e kadar • ilk bilen +${this.FIRST} • anlatıcı, bilen her arkadaşı için +${this.PER}`;
+  },
+  hostInit(H) {
+    const g = { id: 'emoji', total: H.room.rounds, turn: 0, tpos: -1, order: shuffle(aliveIds(H)), teller: null, status: 'choose', deadline: 0, revealUntil: 0,
+      choices: [], word: null, opts: null, ci: -1, guesses: {}, firstId: null, used: [], seq: [], event: null, correct: {}, tellPts: 0, secretSent: false };
+    this.startTurn(H, g); return g;
+  },
+  guessers(H, g) { return aliveIds(H).filter(id => id !== g.teller); },
+  startTurn(H, g) {
+    const alive = id => { const p = H.player(id); return p && p.connected !== false; };
+    let guard = 0; do { g.tpos = (g.tpos + 1) % g.order.length; } while (!alive(g.order[g.tpos]) && ++guard < 50);
+    g.teller = g.order[g.tpos]; const pool = EMOJI_WORDS.filter(w => !g.used.includes(w));
+    g.choices = shuffle(pool.length >= 3 ? pool : EMOJI_WORDS).slice(0, 3);
+    Object.assign(g, { word: null, opts: null, ci: -1, guesses: {}, firstId: null, seq: [], tellPts: 0, status: 'choose', deadline: Date.now() + this.CHOOSE_MS, secretSent: false });
+  },
+  setWord(H, g, w) {
+    g.word = w; g.used.push(w); g.opts = shuffle([w, ...shuffle(EMOJI_WORDS.filter(x => x !== w)).slice(0, 3)]); g.ci = g.opts.indexOf(w);
+    g.status = 'tell'; g.deadline = Date.now() + this.TELL_MS; g.secretSent = false; H.broadcast();
+  },
+  sendSecret(H, g) { const m = { t: 'g', k: 'esecret', turn: g.turn, choices: g.choices, word: g.word }; if (g.teller === Net.myId) App.onGameMsg(m); else Net.sendGameData(m, g.teller); },
+  hostHandle(H, msg, from) {
+    const g = H.room.game; if (msg.t !== 'g') return;
+    if (msg.k === 'epick') { if (g.status === 'choose' && from === g.teller) { const w = g.choices[msg.i | 0]; if (w) this.setWord(H, g, w); } return; }
+    if (msg.k === 'eneed') { if (from === g.teller && g.status !== 'reveal') this.sendSecret(H, g); return; }
+    if (msg.k === 'eseq') {
+      if (from !== g.teller || g.status !== 'tell' || !Array.isArray(msg.seq)) return;
+      const all = Object.values(EMOJI_KB).flat(); g.seq = msg.seq.filter(e => all.includes(e)).slice(0, this.MAX); H.broadcast(); return;
+    }
+    if (msg.k === 'eguess') {
+      if (g.status !== 'tell' || from === g.teller || from in g.guesses || !g.seq.length) return;
+      const i = msg.i | 0; if (i < 0 || i > 3) return;
+      const ok = i === g.ci, ratio = clamp((g.deadline - Date.now()) / this.TELL_MS, 0, 1); let pts = 0, first = false;
+      if (ok) { pts = this.BASE + Math.round(ratio * this.SPEED); if (!g.firstId) { g.firstId = from; first = true; pts += this.FIRST; } }
+      g.guesses[from] = { i, ok, pts, first };
+      if (this.guessers(H, g).every(id => id in g.guesses)) this.reveal(H, g); else H.broadcast();
+    }
+  },
+  reveal(H, g) {
+    let n = 0; Object.entries(g.guesses).forEach(([id, a]) => { const p = H.player(id); if (p) p.score += a.pts; if (a.ok) { n++; g.correct[id] = (g.correct[id] || 0) + 1; } });
+    g.tellPts = n * this.PER; const tp = H.player(g.teller); if (tp) tp.score += g.tellPts;
+    if (!g.word) { g.word = pick(g.choices); g.opts = [g.word]; g.ci = 0; }
+    g.status = 'reveal'; g.revealUntil = Date.now() + this.REVEAL_MS; g.event = { kind: 'reveal', n, id: ++H.seq }; H.broadcast();
+  },
+  hostTick(H) {
+    const g = H.room.game, now = Date.now();
+    if (!g.secretSent && (g.status === 'choose' || g.status === 'tell')) { g.secretSent = true; this.sendSecret(H, g); }
+    if (g.status === 'choose' && now >= g.deadline) this.setWord(H, g, pick(g.choices));
+    else if (g.status === 'tell' && now >= g.deadline) this.reveal(H, g);
+    else if (g.status === 'reveal' && now >= g.revealUntil) { g.turn++; if (g.turn >= g.total) return H.endGame(); this.startTurn(H, g); H.broadcast(); }
+  },
+  hostPlayerLeft(H, id) { const g = H.room.game; if (aliveIds(H).length < 1) return H.endGame(); if (id === g.teller && g.status !== 'reveal') return this.reveal(H, g); if (g.status === 'tell' && this.guessers(H, g).every(x => x in g.guesses)) this.reveal(H, g); },
+  publicView(g) {
+    const v = Object.assign({}, g); delete v.choices; delete v.used;
+    if (g.status !== 'reveal') { delete v.word; v.ci = -1; v.guesses = {}; Object.keys(g.guesses).forEach(id => v.guesses[id] = { done: true }); }
+    v.timeLeft = (g.status === 'choose' || g.status === 'tell') ? Math.max(0, g.deadline - Date.now()) : 0; delete v.deadline; return v;
+  },
+  endStat(r) { const g = r.game; if (!g || !g.correct) return ''; const best = Object.entries(g.correct).sort((a, b) => b[1] - a[1])[0]; return best ? `🔎 En çok bilen: <b>${App.pById(best[0]).avatar} ${esc(App.pById(best[0]).name)}</b> (${best[1]} kez)` : ''; },
+  playerExtra(p, g) { return `${(g.correct || {})[p.id] || 0} doğru tahmin`; },
+  /* ---- ekran ---- */
+  enter(App) {
+    this.v = { turnKey: '', secret: null, mySeq: [], myGuessTurn: -1, myChoice: null, cat: '😀', localDeadline: 0, lastRemain: 0, revealMsg: null, lastTick: -1, needT: null };
+    if (!this._bound) {
+      this._bound = true;
+      $('#emKbTabs').innerHTML = Object.keys(EMOJI_KB).map(k => `<button class="ekt" data-c="${k}">${k}</button>`).join('');
+      $('#emKbTabs').addEventListener('pointerdown', e => { const b = e.target.closest('.ekt'); if (!b) return; e.preventDefault(); this.v.cat = b.dataset.c; Sound.key(); this.paintKb(); });
+      $('#emKb').addEventListener('pointerdown', e => { const b = e.target.closest('.ek'); if (!b) return; e.preventDefault(); this.addEmoji(b.dataset.e); });
+      onTap($('#emUndo'), () => { this.v.mySeq.pop(); Sound.key(); this.sendSeq(); });
+      onTap($('#emClear'), () => { this.v.mySeq = []; Sound.click(); this.sendSeq(); });
+      $('#emOpts').addEventListener('pointerdown', e => { const b = e.target.closest('.opt'); if (!b) return; e.preventDefault(); this.guess(+b.dataset.i); });
+      $('#emChoose').addEventListener('pointerdown', e => { const b = e.target.closest('.em-ch'); if (!b) return; e.preventDefault(); Sound.click(); App.sendIntent({ t: 'g', k: 'epick', i: +b.dataset.i }); });
+    }
+    $('#emOpts').innerHTML = [0, 1, 2, 3].map(i => `<button class="opt o${i}" data-i="${i}"><span class="sh">${SHAPES[i]}</span><span class="n"></span><span class="who"></span></button>`).join('');
+    this.paintKb();
+  },
+  paintKb() { $$('#emKbTabs .ekt').forEach(b => b.classList.toggle('on', b.dataset.c === this.v.cat)); $('#emKb').innerHTML = EMOJI_KB[this.v.cat].map(e => `<button class="ek" data-e="${e}">${e}</button>`).join(''); },
+  addEmoji(e) {
+    const g = App.room && App.room.game; if (!g || g.status !== 'tell' || g.teller !== Net.myId) return;
+    if (this.v.mySeq.length >= this.MAX) { Toast.show(`En fazla ${this.MAX} emoji 🙂`); return; }
+    this.v.mySeq.push(e); Sound.pop(); this.sendSeq();
+  },
+  sendSeq() { App.sendIntent({ t: 'g', k: 'eseq', seq: this.v.mySeq.slice() }); },
+  guess(i) {
+    const g = App.room.game, v = this.v; if (g.status !== 'tell' || g.teller === Net.myId || v.myGuessTurn === g.turn) return;
+    if (!g.seq.length) { Toast.show('Önce anlatıcının emoji koymasını bekle 😉'); return; }
+    v.myGuessTurn = g.turn; v.myChoice = i; Sound.click(); App.sendIntent({ t: 'g', k: 'eguess', i }); this.render(App);
+  },
+  onNet(App, m) { const v = this.v, g = App.room && App.room.game; if (!g || g.id !== 'emoji') return; if (m.k === 'esecret' && m.turn === g.turn) { v.secret = m; this.render(App); } },
+  render(App) {
+    const r = App.room, g = r.game, v = this.v, me = Net.myId, iTell = g.teller === me, tp = App.pById(g.teller), reveal = g.status === 'reveal';
+    if (v.turnKey !== String(g.turn)) { v.turnKey = String(g.turn); v.mySeq = []; v.myChoice = null; v.revealMsg = null; v.lastTick = -1; if (v.secret && v.secret.turn !== g.turn) v.secret = null; if (iTell) Sound.myTurn(); }
+    if (g.status === 'choose' || g.status === 'tell') {
+      v.localDeadline = performance.now() + g.timeLeft;
+      if (iTell && (!v.secret || (g.status === 'tell' && !v.secret.word))) { clearTimeout(v.needT); v.needT = setTimeout(() => { const gg = App.room && App.room.game; if (gg && gg.id === 'emoji' && gg.teller === Net.myId && (!this.v.secret || (gg.status === 'tell' && !this.v.secret.word))) App.sendIntent({ t: 'g', k: 'eneed' }); }, 700); }
+    }
+    $('#emRound').textContent = `😎 ${Math.min(g.turn + 1, g.total)} / ${g.total}`;
+    $('#emPlayers').innerHTML = chipsHTML(g.order, r, id => {
+      if (id === g.teller) return { cls: 'turn', badge: reveal && g.tellPts ? `<span class="badge ok">+${g.tellPts}</span>` : '<span class="badge done">💬</span>' };
+      const a = g.guesses[id]; if (!a) return {}; if (!reveal) return { badge: '<span class="badge done">✓</span>' };
+      return { badge: a.ok ? `<span class="badge ok">+${a.pts}</span>` : '<span class="badge no">✗</span>' };
+    });
+    const word = reveal ? g.word : (v.secret && v.secret.word);
+    $('#emWho').innerHTML = reveal ? `🎉 Cevap: <b>${esc(g.word)}</b>` : iTell ? (g.status === 'choose' ? '🤫 Anlatacağın kelimeyi seç!' : `🤫 Anlat: <b>${esc(word || '…')}</b>`) : `${tp.avatar} <b>${esc(tp.name)}</b> ${g.status === 'choose' ? 'kelime seçiyor…' : 'emojilerle anlatıyor!'}`;
+    const seq = iTell && g.status === 'tell' ? v.mySeq : g.seq;
+    $('#emStage').innerHTML = seq.length ? seq.map((e, i) => `<span style="animation-delay:${Math.min(i, 3) * 0.04}s">${e}</span>`).join('') : `<i>${g.status === 'choose' ? '🤔' : iTell ? 'Aşağıdan emojilere dokun 👇' : '⏳'}</i>`;
+    // seçim ekranı
+    const ch = $('#emChoose'); const showCh = iTell && g.status === 'choose' && v.secret && v.secret.choices;
+    ch.classList.toggle('show', !!showCh); if (showCh) ch.innerHTML = `<b>Hangisini anlatmak istersin?</b>` + v.secret.choices.map((w, i) => `<button class="em-ch" data-i="${i}">${esc(w)}</button>`).join('');
+    $('#emKbBox').style.display = iTell && g.status === 'tell' ? '' : 'none';
+    $('#emOpts').style.display = !iTell && g.opts ? '' : 'none';
+    const answered = v.myGuessTurn === g.turn;
+    if (g.opts) $$('#emOpts .opt').forEach((b, i) => {
+      const o = g.opts[i]; b.style.display = o ? '' : 'none'; if (!o) return;
+      b.querySelector('.n').innerHTML = `<span class="qz-o">${esc(o)}</span>`; b.className = `opt o${i}`;
+      b.querySelector('.who').textContent = reveal ? Object.entries(g.guesses).filter(([, a]) => a.i === i).map(([id]) => App.pById(id).avatar).join('') : '';
+      if (reveal) { b.classList.add('lock'); if (i === g.ci) b.classList.add('right'); else if (answered && v.myChoice === i) b.classList.add('wrongmine'); else b.classList.add('dim'); }
+      else if (answered) b.classList.add(v.myChoice === i ? 'mine' : 'dim');
+    });
+    const msg = $('#emMsg'); msg.className = 'm-msg';
+    if (!reveal) msg.textContent = iTell ? (g.status === 'tell' ? `${v.mySeq.length}/${this.MAX} emoji` : '') : answered ? 'Cevabın alındı! ⏳' : g.status === 'tell' ? (g.seq.length ? 'Bildiysen şıklardan seç! 👇' : 'Anlatıcı düşünüyor…') : '';
+    if (g.event && g.event.id > App.lastEventId) {
+      App.lastEventId = g.event.id; const a = g.guesses[me];
+      if (iTell) { Sound.correct(); msg.textContent = g.event.n ? `🎉 ${g.event.n} kişi bildi! +${g.tellPts}` : '😅 Kimse bilemedi'; msg.classList.add(g.event.n ? 'ok' : 'no'); }
+      else if (!a) { Sound.timeout(); msg.textContent = '⏰ Süre doldu!'; msg.classList.add('no'); }
+      else if (a.ok) { Sound.correct(); msg.textContent = `🎉 Doğru! +${a.pts}${a.first ? ' ⚡ İlk bilen!' : ''}`; msg.classList.add('ok'); }
+      else { Sound.wrong(); msg.textContent = '😅 Olmadı!'; msg.classList.add('no'); }
+      v.revealMsg = { text: msg.textContent, cls: msg.className };
+    } else if (reveal && v.revealMsg) { msg.textContent = v.revealMsg.text; msg.className = v.revealMsg.cls; }
+  },
+  loop(App) {
+    const g = App.room.game, v = this.v, total = g.status === 'choose' ? this.CHOOSE_MS : this.TELL_MS;
+    let remain = v.lastRemain; if (g.status === 'choose' || g.status === 'tell') remain = Math.max(0, v.localDeadline - performance.now()); else remain = 0; v.lastRemain = remain;
+    App.paintTimer('#emTimer', '#emTimerTxt', remain, total, '⏱ ', 'sn');
+    const sec = Math.ceil(remain / 1000); if (g.status === 'tell' && sec <= 5 && sec > 0 && sec !== v.lastTick) { v.lastTick = sec; Sound.tick(); }
+  }
+};
+
+/* ---------- 5g) CASUS KİM? — herkes aynı yeri bilir, biri hariç! ---------- */
+const SPY_PLACES = [['🏫', 'Okul'], ['🏥', 'Hastane'], ['🏖️', 'Plaj'], ['🦁', 'Hayvanat bahçesi'], ['🚀', 'Uzay istasyonu'], ['🧁', 'Pastane'], ['🎬', 'Sinema'], ['📚', 'Kütüphane'],
+  ['🎡', 'Lunapark'], ['✈️', 'Havalimanı'], ['🛒', 'Market'], ['🐄', 'Çiftlik'], ['⛺', 'Kamp alanı'], ['🏟️', 'Futbol stadı'], ['🐠', 'Akvaryum'], ['🍽️', 'Restoran'], ['⛷️', 'Kayak merkezi'],
+  ['🏴‍☠️', 'Korsan gemisi'], ['🏰', 'Şato'], ['🌲', 'Orman'], ['🦷', 'Diş hekimi'], ['💈', 'Berber'], ['🚆', 'Tren'], ['🏛️', 'Müze'], ['🚒', 'İtfaiye'], ['🎂', 'Doğum günü partisi'],
+  ['🎪', 'Sirk'], ['🌊', 'Denizaltı'], ['🏊', 'Yüzme havuzu'], ['🎢', 'Su parkı'], ['🏔️', 'Dağ evi'], ['🌋', 'Yanardağ'], ['🍕', 'Pizzacı'], ['🚌', 'Okul servisi'], ['🎨', 'Resim atölyesi'], ['🧪', 'Laboratuvar']];
+const Spy = {
+  id: 'spy', name: 'Casus Kim?', icon: '🕵️', desc: 'Herkes aynı yeri bilir… biri hariç! Casusu bul.', active: true, lang: 'tr', screen: 'spy',
+  roundsLabel: 'Kaç tur olsun?', defaultRounds: 3, roundsMin: 1, roundsMax: 8,
+  CARD_MS: 9000, CLUE_MS: 30000, VOTE_MS: 30000, GUESS_MS: 20000, RESULT_MS: 9000, CLUE_ROUNDS: 2, v: {},
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Herkese gizli bir <b>yer</b> gösterilir (örneğin 🏖️ Plaj). Ama içinizden biri <b>🕵️ casustur</b> ve yeri bilmez! Sırayla herkes yerle ilgili <b>kısa bir ipucu</b> yazar. Çok açık verme, casus anlar; çok kapalı verme, seni casus sanırlar! İki tur ipucundan sonra herkes casus olduğunu düşündüğü kişiye oy verir. Casus yakalanırsa yeri tahmin etme şansı vardır. <b>En az 3 kişi</b> gerekir.<br>
+      ⭐ <b>Puan:</b> casus kaçarsa casusa +50 • casus yakalanıp yeri bilemezse herkese +30 (casusu bulan oylara +10) • yakalanan casus yeri bilirse casusa +30`;
+  },
+  hostInit(H) {
+    const ids = aliveIds(H), g = { id: 'spy', total: H.room.rounds, roundNo: 0, order: ids, status: 'card', deadline: 0, clues: [], cpos: 0, votes: {}, result: null, event: null, wins: {}, few: ids.length < 3 };
+    if (g.few) { g.status = 'few'; g.deadline = Date.now() + 7000; return g; }
+    this.newRound(H, g); return g;
+  },
+  newRound(H, g) {
+    const ids = aliveIds(H); g.order = shuffle(ids); g.roundNo++;
+    const used = g.usedPl || (g.usedPl = []), pool = SPY_PLACES.filter(p => !used.includes(p[1])), pl = pick(pool.length ? pool : SPY_PLACES); used.push(pl[1]);
+    Object.assign(g, { place: pl, spy: pick(ids), status: 'card', deadline: Date.now() + this.CARD_MS, clues: [], cpos: 0, clueRound: 1, votes: {}, result: null, guessOpts: null, spyGuess: null });
+    this.sendCards(H, g);
+  },
+  sendCards(H, g, only) {
+    (only ? [only] : g.order).forEach(id => { const m = { t: 'g', k: 'card', round: g.roundNo, spy: id === g.spy, place: id === g.spy ? null : g.place }; if (id === Net.myId) App.onGameMsg(m); else Net.sendGameData(m, id); });
+  },
+  alive(H, id) { const p = H.player(id); return p && p.connected !== false; },
+  clueGiver(H, g) { let guard = 0; while (guard++ < 20 && !this.alive(H, g.order[g.cpos % g.order.length])) g.cpos++; return g.order[g.cpos % g.order.length]; },
+  startClue(H, g) { g.status = 'clue'; g.current = this.clueGiver(H, g); g.deadline = Date.now() + this.CLUE_MS; H.broadcast(); },
+  nextClue(H, g) {
+    g.cpos++;
+    if (g.cpos >= g.order.length) { if (g.clueRound < this.CLUE_ROUNDS) { g.clueRound++; g.cpos = 0; } else return this.startVote(H, g); }
+    this.startClue(H, g);
+  },
+  startVote(H, g) { g.status = 'vote'; g.votes = {}; g.deadline = Date.now() + this.VOTE_MS; H.broadcast(); },
+  clean(t, g) {
+    let x = Chat.clean(String(t || '').slice(0, 30));
+    g.place[1].toLocaleLowerCase('tr').split(/\s+/).forEach(w => { if (w.length >= 3) x = x.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '★★★'); });
+    return x.trim();
+  },
+  hostHandle(H, msg, from) {
+    const g = H.room.game; if (msg.t !== 'g') return;
+    if (msg.k === 'needcard') { if (g.place) this.sendCards(H, g, from); return; }
+    if (msg.k === 'clue' && g.status === 'clue' && from === g.current) {
+      const x = msg.pass ? '' : this.clean(msg.x, g); g.clues.push({ id: from, x: x || '🤐 (pas)', r: g.clueRound }); this.nextClue(H, g); return;
+    }
+    if (msg.k === 'vote' && g.status === 'vote' && g.order.includes(msg.id) && msg.id !== from && !(from in g.votes)) {
+      g.votes[from] = msg.id; if (aliveIds(H).every(id => id in g.votes)) this.tally(H, g); else H.broadcast(); return;
+    }
+    if (msg.k === 'sguess' && g.status === 'guess' && from === g.spy) { const o = g.guessOpts[msg.i | 0]; if (o) { g.spyGuess = o; this.finish(H, g); } }
+  },
+  tally(H, g) {
+    const cnt = {}; Object.values(g.votes).forEach(id => cnt[id] = (cnt[id] || 0) + 1);
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), caught = top.length && top[0][0] === g.spy && (!top[1] || top[1][1] < top[0][1]);
+    g.caught = !!caught; g.cnt = cnt;
+    if (caught) { g.status = 'guess'; g.guessOpts = shuffle([g.place[1]].concat(shuffle(SPY_PLACES.filter(p => p !== g.place).map(p => p[1])).slice(0, 7))); g.deadline = Date.now() + this.GUESS_MS; H.broadcast(); }
+    else this.finish(H, g);
+  },
+  finish(H, g) {
+    const pts = {}, add = (id, n) => { pts[id] = (pts[id] || 0) + n; const p = H.player(id); if (p) p.score += n; };
+    let outcome;
+    if (!g.caught) { outcome = 'escaped'; add(g.spy, 50); g.wins[g.spy] = (g.wins[g.spy] || 0) + 1; }
+    else if (g.spyGuess === g.place[1]) { outcome = 'guessed'; add(g.spy, 30); g.wins[g.spy] = (g.wins[g.spy] || 0) + 1; g.order.forEach(id => { if (id !== g.spy) add(id, 10); }); }
+    else { outcome = 'caught'; g.order.forEach(id => { if (id !== g.spy && this.alive(H, id)) { add(id, 30); if (g.votes[id] === g.spy) add(id, 10); g.wins[id] = (g.wins[id] || 0) + 1; } }); }
+    g.result = { outcome, spy: g.spy, place: g.place, pts, guess: g.spyGuess }; g.status = 'result'; g.deadline = Date.now() + this.RESULT_MS; g.event = { kind: 'result', id: ++H.seq }; H.broadcast();
+  },
+  hostTick(H) {
+    const g = H.room.game, now = Date.now();
+    if (g.status === 'few') { if (now >= g.deadline) H.endGame(); return; }
+    if (now < g.deadline) return;
+    if (g.status === 'card') this.startClue(H, g);
+    else if (g.status === 'clue') { g.clues.push({ id: g.current, x: '⏰ (süre doldu)', r: g.clueRound }); this.nextClue(H, g); }
+    else if (g.status === 'vote') this.tally(H, g);
+    else if (g.status === 'guess') this.finish(H, g);
+    else if (g.status === 'result') { if (g.roundNo >= g.total || aliveIds(H).length < 3) return H.endGame(); this.newRound(H, g); H.broadcast(); }
+  },
+  hostPlayerLeft(H, id) {
+    const g = H.room.game; if (aliveIds(H).length < 2) return H.endGame();
+    if (g.status === 'clue' && id === g.current) this.nextClue(H, g);
+    else if (g.status === 'vote' && aliveIds(H).every(x => x in g.votes)) this.tally(H, g);
+    else if ((g.status === 'guess' || g.status === 'card' || g.status === 'clue') && id === g.spy) { g.caught = true; g.spyGuess = null; this.finish(H, g); }
+  },
+  publicView(g) {
+    const v = Object.assign({}, g); delete v.usedPl; v.timeLeft = Math.max(0, (g.deadline || 0) - Date.now()); delete v.deadline;
+    if (g.status !== 'result') { delete v.spy; delete v.place; delete v.spyGuess; v.votes = {}; Object.keys(g.votes || {}).forEach(id => v.votes[id] = 1); }
+    return v;
+  },
+  endStat(r) { const g = r.game; if (!g || !g.wins) return ''; return g.few ? '🕵️ Bu oyun en az 3 kişiyle oynanır.' : '🕵️ Casus avı bitti!'; },
+  playerExtra(p, g) { return `${(g.wins || {})[p.id] || 0} kazanılan tur`; },
+  /* ---- ekran ---- */
+  enter(App) {
+    this.v = { card: null, cardRound: -1, sent: -1, voted: -1, lastTick: -1, total: 1, needT: null };
+    if (!this._bound) {
+      this._bound = true;
+      const send = () => { const x = ($('#spyIn').value || '').trim(); if (!x) { Toast.show('Bir ipucu yaz ya da pas geç'); return; } App.sendIntent({ t: 'g', k: 'clue', x }); $('#spyIn').value = ''; Sound.click(); };
+      onTap($('#spySend'), send); onTap($('#spyPass'), () => { App.sendIntent({ t: 'g', k: 'clue', pass: 1 }); Sound.click(); });
+      ['keydown', 'keyup', 'keypress'].forEach(ev => $('#spyIn').addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Enter') send(); }));
+      $('#spyVote').addEventListener('pointerdown', e => { const b = e.target.closest('[data-id]'); if (!b) return; e.preventDefault(); const g = App.room.game; if (g.status !== 'vote' || this.v.voted === g.roundNo) return; this.v.voted = g.roundNo; Sound.click(); App.sendIntent({ t: 'g', k: 'vote', id: b.dataset.id }); this.render(App); });
+      $('#spyGuess').addEventListener('pointerdown', e => { const b = e.target.closest('[data-i]'); if (!b) return; e.preventDefault(); Sound.click(); App.sendIntent({ t: 'g', k: 'sguess', i: +b.dataset.i }); });
+    }
+  },
+  onNet(App, m) { const g = App.room && App.room.game; if (!g || g.id !== 'spy') return; if (m.k === 'card' && m.round === g.roundNo) { this.v.card = m; this.render(App); } },
+  render(App) {
+    const r = App.room, g = r.game, v = this.v, me = Net.myId;
+    $('#spyRound').textContent = g.few ? '🕵️' : `🕵️ Tur ${Math.min(g.roundNo, g.total)} / ${g.total}`;
+    v.localDeadline = performance.now() + g.timeLeft; v.total = { card: this.CARD_MS, clue: this.CLUE_MS, vote: this.VOTE_MS, guess: this.GUESS_MS, result: this.RESULT_MS, few: 7000 }[g.status] || 1;
+    $('#spyPlayers').innerHTML = chipsHTML(g.order, r, id => g.status === 'clue' && id === g.current ? { cls: 'turn', badge: '<span class="badge done">✍️</span>' } : g.status === 'vote' && g.votes[id] ? { badge: '<span class="badge done">✓</span>' } : {});
+    if (g.few) { $('#spyCard').innerHTML = `<div class="spy-big">🙈</div><b>Casus Kim? en az 3 kişiyle oynanır.</b><small>Arkadaşlarını davet edip tekrar deneyin!</small>`; return; }
+    if (!v.card || v.card.round !== g.roundNo) { clearTimeout(v.needT); v.needT = setTimeout(() => { const gg = App.room && App.room.game; if (gg && gg.id === 'spy' && (!this.v.card || this.v.card.round !== gg.roundNo)) App.sendIntent({ t: 'g', k: 'needcard' }); }, 900); }
+    const c = v.card && v.card.round === g.roundNo ? v.card : null, amSpy = c && c.spy;
+    // kart
+    $('#spyCard').className = 'spy-card' + (amSpy ? ' spy' : '') + (g.status === 'card' ? ' big' : '');
+    $('#spyCard').innerHTML = !c ? '⏳' : amSpy ? `<div class="spy-big">🕵️</div><b>Sen CASUSSUN!</b><small>Yeri bilmiyorsun. İpuçlarını dinle, belli etme!</small>` : `<div class="spy-big">${c.place[0]}</div><b>${esc(c.place[1])}</b><small>Casus bunu bilmiyor. Belli etmeden ipucu ver!</small>`;
+    // ipuçları
+    $('#spyClues').innerHTML = g.clues.length ? g.clues.map(q => { const p = App.pById(q.id); return `<div class="spy-cl"><span>${p.avatar}</span><b>${esc(p.name)}:</b> ${esc(q.x)}</div>`; }).join('') : `<div class="spy-cl dim">İpuçları burada görünecek 💬</div>`;
+    $('#spyClues').scrollTop = 1e6;
+    // durum çubuğu
+    const cur = g.current && App.pById(g.current), myTurn = g.status === 'clue' && g.current === me;
+    const st = g.status;
+    $('#spyStatus').innerHTML = st === 'card' ? '👀 Kartına bak ve ezberle!' : st === 'clue' && cur ? (myTurn ? `✍️ Sıra sende! ${g.clueRound}. tur ipucunu yaz` : `${cur.avatar} <b>${esc(cur.name)}</b> ipucu yazıyor… (${g.clueRound}. tur)`) : st === 'vote' ? (v.voted === g.roundNo ? '🗳️ Oyun alındı, diğerleri bekleniyor…' : '🗳️ Sence casus kim? Oy ver!') : st === 'guess' ? '🕵️ Casus yakalandı! Yeri tahmin ediyor…' : '';
+    $('#spyInRow').style.display = myTurn ? '' : 'none';
+    if (myTurn && v.sent !== g.clues.length) { v.sent = g.clues.length; Sound.myTurn(); setTimeout(() => { const i = $('#spyIn'); if (i && $('#spyInRow').style.display !== 'none') i.focus(); }, 150); }
+    // oylama
+    const vb = $('#spyVote'); vb.style.display = g.status === 'vote' ? '' : 'none';
+    if (g.status === 'vote') vb.innerHTML = g.order.filter(id => id !== me).map(id => { const p = App.pById(id); return `<button class="spy-vb ${v.voted === g.roundNo ? 'dim' : ''}" data-id="${esc(id)}"><span>${p.avatar}</span>${esc(p.name)}</button>`; }).join('');
+    // casusun tahmini
+    const gb = $('#spyGuess'), showG = g.status === 'guess' && amSpy; gb.style.display = showG ? '' : 'none';
+    if (showG) { $('#spyStatus').innerHTML = '😱 Yakalandın! Son şans: yer neresi?'; gb.innerHTML = g.guessOpts.map((o, i) => { const pl = SPY_PLACES.find(p => p[1] === o); return `<button class="spy-gb" data-i="${i}">${pl ? pl[0] : ''} ${esc(o)}</button>`; }).join(''); }
+    // sonuç
+    const res = $('#spyRes'); res.classList.toggle('show', g.status === 'result');
+    if (g.status === 'result' && g.result) {
+      const R = g.result, sp = App.pById(R.spy);
+      res.innerHTML = `<div class="spy-big">${R.place[0]}</div><b>Yer: ${esc(R.place[1])}</b><div>Casus: ${sp.avatar} <b>${esc(sp.name)}</b></div>
+        <div class="spy-out ${R.outcome}">${R.outcome === 'escaped' ? '🏃 Casus kaçtı! Kimse bulamadı.' : R.outcome === 'guessed' ? `🧠 Casus yakalandı ama yeri bildi: ${esc(R.guess)}!` : '🎉 Casus yakalandı! Yeri de bilemedi.'}</div>
+        <div class="spy-pts">${Object.entries(R.pts).map(([id, n]) => `<span>${App.pById(id).avatar} +${n}</span>`).join('')}</div>`;
+      if (g.event && g.event.id > App.lastEventId) { App.lastEventId = g.event.id; const iWon = (R.outcome === 'caught' && R.spy !== me) || (R.outcome !== 'caught' && R.spy === me); iWon ? Sound.win() : Sound.wrong(); }
+    }
+  },
+  loop(App) {
+    const g = App.room.game, v = this.v; if (!g) return;
+    const remain = Math.max(0, (v.localDeadline || 0) - performance.now());
+    App.paintTimer('#spyTimer', '#spyTimerTxt', remain, v.total || 1, '⏱ ', 'sn');
+    const sec = Math.ceil(remain / 1000); if ((g.status === 'clue' && g.current === Net.myId || g.status === 'vote') && sec <= 5 && sec > 0 && sec !== v.lastTick) { v.lastTick = sec; Sound.tick(); }
+  }
+};
+
+/* ---------- 5h) KIRIK TELEFON ÇİZİMİ — kelime → çizim → tahmin → çizim… sonunda ne çıkacak? ---------- */
+const TELE_WORDS = ['Kedi', 'Köpek', 'Tavşan', 'Dinozor', 'Köpekbalığı', 'Ev', 'Araba', 'Uçak', 'Roket', 'Güneş', 'Ay', 'Yıldız', 'Ağaç', 'Çiçek', 'Elma', 'Muz', 'Pizza', 'Dondurma',
+  'Pasta', 'Balon', 'Şemsiye', 'Gözlük', 'Taç', 'Kale', 'Robot', 'Hayalet', 'Örümcek', 'Kelebek', 'Balık', 'Kaplumbağa', 'Fil', 'Zürafa', 'Penguen', 'Ahtapot', 'Gemi', 'Bisiklet',
+  'Tren', 'Saat', 'Telefon', 'Bilgisayar', 'Kitap', 'Kalem', 'Top', 'Kardan adam', 'Gökkuşağı', 'Bulut', 'Şimşek', 'Dağ', 'Yanardağ', 'Ada', 'Çadır', 'Ayakkabı', 'Şapka', 'Kek',
+  'Hamburger', 'Havuç', 'Mantar', 'Ejderha', 'Uzaylı', 'Korsan', 'Prenses', 'Süper kahraman', 'Deniz kızı', 'Kurbağa', 'Arı', 'Salyangoz', 'Baykuş', 'Tavuk', 'İnek', 'At'];
+const tNorm = s => String(s || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g, '');
+/* basit çizim tahtası (çizim ve izleme için) */
+class TPad {
+  constructor(cv) { this.cv = cv; this.strokes = []; this.cur = null; this.color = '#2d2a4a'; this.size = 1; this.eraser = false; this.edit = false; this.W = 1000; this.H = 700; this.n = 0;
+    cv.addEventListener('pointerdown', e => { if (!this.edit) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} const [x, y] = this.pos(e); this.cur = { c: this.eraser ? '#ffffff' : this.color, w: [6, 14, 30][this.size] * (this.eraser ? 1.8 : 1), p: [x, y] }; this.strokes.push(this.cur); this.draw(this.cur); });
+    const mv = e => { if (!this.cur) return; e.preventDefault(); (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(ev => { const [x, y] = this.pos(ev), p = this.cur.p; if (Math.abs(x - p[p.length - 2]) + Math.abs(y - p[p.length - 1]) < 5 || this.n > 6000) return; p.push(x, y); this.n++; const c = this.ctx(), s = this.k; c.strokeStyle = this.cur.c; c.lineWidth = this.cur.w * s; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(p[p.length - 4] * s, p[p.length - 3] * s); c.lineTo(x * s, y * s); c.stroke(); }); };
+    cv.addEventListener('pointermove', mv); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { this.cur = null; }));
+  }
+  pos(e) { const r = this.cv.getBoundingClientRect(); return [Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * this.W), Math.round(clamp((e.clientY - r.top) / r.height, 0, 1) * this.H)]; }
+  ctx() { return this.cv.getContext('2d'); }
+  fit(wrap) { const W = wrap.clientWidth - 8, H = wrap.clientHeight - 8; if (W < 10 || H < 10) return; let w = W, h = W * 0.7; if (h > H) { h = H; w = H / 0.7; } const d = window.devicePixelRatio || 1; this.cv.style.width = Math.floor(w) + 'px'; this.cv.style.height = Math.floor(h) + 'px'; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.k = this.cv.width / this.W; this.redraw(); }
+  draw(s) { const c = this.ctx(), k = this.k || 1, p = s.p; c.strokeStyle = s.c; c.fillStyle = s.c; c.lineWidth = s.w * k; c.lineCap = c.lineJoin = 'round'; if (p.length === 2) { c.beginPath(); c.arc(p[0] * k, p[1] * k, s.w * k / 2, 0, 7); c.fill(); return; } c.beginPath(); c.moveTo(p[0] * k, p[1] * k); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i] * k, p[i + 1] * k); c.stroke(); }
+  redraw() { const c = this.ctx(); c.fillStyle = '#fff'; c.fillRect(0, 0, this.cv.width, this.cv.height); this.strokes.forEach(s => this.draw(s)); }
+  set(strokes) { this.strokes = (strokes || []).map(s => ({ c: s.c, w: s.w, p: s.p.slice() })); this.n = this.strokes.reduce((a, s) => a + s.p.length / 2, 0); this.redraw(); }
+  undo() { this.strokes.pop(); this.redraw(); }
+  clear() { this.strokes = []; this.n = 0; this.redraw(); }
+  data() { return this.strokes.filter(s => s.p.length >= 2).map(s => ({ c: s.c, w: s.w, p: s.p })); }
+}
+const Tele = {
+  id: 'tele', name: 'Kırık Telefon Çizimi', icon: '📞', desc: 'Çiz, tahmin et, çiz… Sonunda ne çıkacak? 😂', active: true, lang: 'tr', screen: 'tele', noRounds: true,
+  roundsLabel: 'Tur', defaultRounds: 1, roundsMin: 1, roundsMax: 1,
+  DRAW_MS: 60000, GUESS_MS: 30000, SHOW_MS: 3200, PTS: 20, CHAIN: 30,
+  PALETTE: ['#2d2a4a', '#ff3b3b', '#ff8a00', '#f2c200', '#19b34a', '#2f7bff', '#8e44ff', '#ff4fa3', '#8b5a2b'], v: {},
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Herkese gizli bir kelime gelir ve onu <b>çizer</b>. Çizimin yanındaki arkadaşına gider; o da ne olduğunu <b>tahmin edip yazar</b>. Bu tahmin bir sonrakine gider ve o da onu çizer… Kelimeler elden ele dolaşır. Sonunda bütün zincirler tek tek gösterilir, en komik anları birlikte görürsünüz! 😂<br>
+      ⭐ <b>Puan:</b> doğru tahmin eden ve o çizimi yapan +${this.PTS} • zincirin sonunda kelime hâlâ doğruysa zincirdeki herkese +${this.CHAIN}`;
+  },
+  hostInit(H) {
+    const ids = shuffle(aliveIds(H)), n = ids.length, K = Math.min(6, Math.max(4, n % 2 === 0 ? n : n + 1));
+    const words = shuffle(TELE_WORDS).slice(0, n);
+    const g = { id: 'tele', order: ids, n, K, step: 0, status: 'step', deadline: Date.now() + this.DRAW_MS, books: words.map(w => [{ t: 'word', x: w }]), subs: {}, showB: 0, showP: 0, pts: {}, event: null };
+    this.sendTasks(H, g); return g;
+  },
+  holder(g, b, k) { return g.order[(b + k) % g.n]; },
+  bookOf(g, id, k) { const i = g.order.indexOf(id); return ((i - k) % g.n + g.n) % g.n; },
+  typeOf(k) { return k % 2 === 0 ? 'draw' : 'guess'; },
+  sendTasks(H, g, only) {
+    g.order.forEach(id => {
+      if (only && id !== only) return;
+      const b = this.bookOf(g, id, g.step), prev = g.books[b][g.books[b].length - 1];
+      const m = { t: 'g', k: 'task', step: g.step, b, type: this.typeOf(g.step), prev };
+      if (id === Net.myId) App.onGameMsg(m); else Net.sendGameData(m, id);
+    });
+  },
+  hostHandle(H, msg, from) {
+    const g = H.room.game; if (msg.t !== 'g') return;
+    if (msg.k === 'needtask') { if (g.status === 'step') this.sendTasks(H, g, from); else if (g.status === 'show') this.sendBooks(H, g, from); return; }
+    if (msg.k === 'sub' && g.status === 'step' && msg.step === g.step && g.order.includes(from) && !(from in g.subs)) {
+      if (this.typeOf(g.step) === 'draw') { const s = Array.isArray(msg.s) ? msg.s.slice(0, 1500).filter(q => q && Array.isArray(q.p)).map(q => ({ c: String(q.c).slice(0, 9), w: clamp(+q.w || 6, 2, 60), p: q.p.slice(0, 4000).map(n => clamp(Math.round(+n || 0), 0, 1000)) })) : []; g.subs[from] = { t: 'draw', s }; }
+      else g.subs[from] = { t: 'guess', x: Chat.clean(String(msg.x || '').slice(0, 30)) || '???' };
+      if (g.order.filter(id => this.alive(H, id)).every(id => id in g.subs)) this.advance(H, g); else H.broadcast();
+      return;
+    }
+    if (msg.k === 'next' && g.status === 'show' && from === H.room.hostId) this.showNext(H, g);
+  },
+  alive(H, id) { const p = H.player(id); return p && p.connected !== false; },
+  advance(H, g) {
+    g.order.forEach(id => { const b = this.bookOf(g, id, g.step); let s = g.subs[id]; if (!s) s = this.typeOf(g.step) === 'draw' ? { t: 'draw', s: [] } : { t: 'guess', x: '???' }; g.books[b].push(Object.assign({ by: id }, s)); });
+    g.subs = {}; g.step++;
+    if (g.step >= g.K) return this.startShow(H, g);
+    g.deadline = Date.now() + (this.typeOf(g.step) === 'draw' ? this.DRAW_MS : this.GUESS_MS); this.sendTasks(H, g); H.broadcast();
+  },
+  startShow(H, g) {
+    // puanlar
+    const add = (id, n) => { if (!id) return; g.pts[id] = (g.pts[id] || 0) + n; const p = H.player(id); if (p) p.score += n; };
+    g.bookRes = g.books.map(bk => {
+      const w = tNorm(bk[0].x); let okN = 0;
+      bk.forEach((e, i) => { if (e.t === 'guess' && tNorm(e.x) === w) { okN++; add(e.by, this.PTS); add(bk[i - 1] && bk[i - 1].by, this.PTS); } });
+      const last = bk[bk.length - 1], endOk = last.t === 'guess' && tNorm(last.x) === w;
+      if (endOk) bk.forEach(e => { if (e.by) add(e.by, this.CHAIN); });
+      return { okN, endOk };
+    });
+    g.status = 'show'; g.showB = 0; g.showP = 0; g.deadline = Date.now() + this.SHOW_MS; this.sendBooks(H, g); g.event = { kind: 'show', id: ++H.seq }; H.broadcast();
+  },
+  sendBooks(H, g, only) { const m = { t: 'g', k: 'books', books: g.books }; if (!only || only === Net.myId) App.onGameMsg(m); if (only) { if (only !== Net.myId) Net.sendGameData(m, only); } else Net.sendGameData(m); },
+  showNext(H, g) {
+    g.showP++;
+    if (g.showP >= g.books[g.showB].length + 1) { g.showB++; g.showP = 0; if (g.showB >= g.books.length) { g.status = 'done'; g.deadline = Date.now() + 2500; H.broadcast(); return; } }
+    g.deadline = Date.now() + (g.showP >= g.books[g.showB].length ? 4200 : this.SHOW_MS); H.broadcast();
+  },
+  hostTick(H) {
+    const g = H.room.game, now = Date.now(); if (now < g.deadline) return;
+    if (g.status === 'step') this.advance(H, g);
+    else if (g.status === 'show') this.showNext(H, g);
+    else if (g.status === 'done') H.endGame();
+  },
+  hostPlayerLeft(H) { const g = H.room.game; if (!aliveIds(H).length) return H.endGame(); if (g.status === 'step' && g.order.filter(id => this.alive(H, id)).every(id => id in g.subs)) this.advance(H, g); },
+  publicView(g) { const v = Object.assign({}, g); delete v.books; v.subs = {}; Object.keys(g.subs).forEach(id => v.subs[id] = 1); v.timeLeft = Math.max(0, g.deadline - Date.now()); delete v.deadline; v.bookLens = g.books.map(b => b.length); return v; },
+  endStat(r) { const g = r.game; if (!g || !g.bookRes) return ''; const ok = g.bookRes.filter(b => b.endOk).length; return `📞 ${g.books ? '' : ''}${ok} zincir sonuna kadar doğru gitti!`; },
+  playerExtra(p, g) { return `+${(g.pts || {})[p.id] || 0} puan`; },
+  /* ---- ekran ---- */
+  enter(App) {
+    this.v = { task: null, books: null, done: -1, lastTick: -1, needT: null };
+    if (!this._bound) {
+      this._bound = true; this.pad = new TPad($('#teCanvas'));
+      $('#teTools').innerHTML = `<div class="colors">${this.PALETTE.map(c => `<button class="sw" data-c="${c}" style="background:${c}"></button>`).join('')}<button class="sw er" data-er="1" title="Silgi">🧽</button></div>
+        <div class="sizes">${[0, 1, 2].map(i => `<button class="sz" data-s="${i}"><span style="width:${6 + i * 8}px;height:${6 + i * 8}px"></span></button>`).join('')}</div>
+        <div class="te-row"><button class="btn ghost small" id="teUndo">↩️ Geri al</button><button class="btn ghost small" id="teClr">🗑️ Sil</button></div>`;
+      $('#teTools').addEventListener('pointerdown', e => { const b = e.target.closest('.sw,.sz'); if (!b) return; e.preventDefault(); Sound.key(); if (b.dataset.er) this.pad.eraser = true; else if (b.dataset.c) { this.pad.eraser = false; this.pad.color = b.dataset.c; } else this.pad.size = +b.dataset.s; this.paintTools(); });
+      onTap($('#teUndo'), () => { this.pad.undo(); Sound.key(); }); onTap($('#teClr'), () => { this.pad.clear(); Sound.click(); });
+      onTap($('#teDone'), () => this.submit(App));
+      ['keydown', 'keyup', 'keypress'].forEach(ev => $('#teIn').addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Enter') this.submit(App); }));
+    }
+    this.paintTools(); requestAnimationFrame(() => this.resize());
+  },
+  paintTools() { const p = this.pad; $$('#teTools .sw').forEach(b => b.classList.toggle('sel', b.dataset.er ? p.eraser : (!p.eraser && b.dataset.c === p.color))); $$('#teTools .sz').forEach(b => b.classList.toggle('sel', +b.dataset.s === p.size)); },
+  onResize() { this.resize(); },
+  resize() { if (this.pad) this.pad.fit($('#teWrap')); },
+  submit(App, auto) {
+    const g = App.room.game, v = this.v, t = v.task; if (!t || g.status !== 'step' || t.step !== g.step || v.done === g.step) return;
+    if (t.type === 'draw') { if (!auto && !this.pad.strokes.length) { Toast.show('Önce bir şeyler çiz 🎨'); return; } App.sendIntent({ t: 'g', k: 'sub', step: g.step, s: this.pad.data() }); }
+    else { const x = ($('#teIn').value || '').trim(); if (!x && !auto) { Toast.show('Ne olduğunu yaz ✍️'); return; } App.sendIntent({ t: 'g', k: 'sub', step: g.step, x: x || '???' }); $('#teIn').blur(); }
+    v.done = g.step; Sound.correct(); this.render(App);
+  },
+  onNet(App, m) {
+    const g = App.room && App.room.game; if (!g || g.id !== 'tele') return;
+    if (m.k === 'task' && m.step === g.step) { const fresh = !this.v.task || this.v.task.step !== m.step; this.v.task = m; if (fresh) { this.pad.clear(); $('#teIn').value = ''; if (m.type === 'guess') this.pad.set(m.prev.s); Sound.myTurn(); } this.render(App); }
+    else if (m.k === 'books') { this.v.books = m.books; this.render(App); }
+  },
+  render(App) {
+    const r = App.room, g = r.game, v = this.v, me = Net.myId;
+    v.localDeadline = performance.now() + g.timeLeft; v.total = g.status === 'step' ? (this.typeOf(g.step) === 'draw' ? this.DRAW_MS : this.GUESS_MS) : this.SHOW_MS;
+    $('#teRound').textContent = g.status === 'step' ? `📞 Adım ${g.step + 1} / ${g.K}` : '📞 Zincirler';
+    $('#tePlayers').innerHTML = chipsHTML(g.order, r, id => g.status === 'step' && g.subs[id] ? { badge: '<span class="badge done">✓</span>' } : {});
+    const show = g.status === 'show' || g.status === 'done';
+    $('#teShow').classList.toggle('show', show); $('#teWork').style.display = show ? 'none' : '';
+    if (show) return this.renderShow(App, g);
+    const t = v.task && v.task.step === g.step ? v.task : null;
+    if (!t) { clearTimeout(v.needT); v.needT = setTimeout(() => { const gg = App.room && App.room.game; if (gg && gg.id === 'tele' && gg.status === 'step' && (!this.v.task || this.v.task.step !== gg.step)) App.sendIntent({ t: 'g', k: 'needtask' }); }, 900); }
+    const done = v.done === g.step, draw = t && t.type === 'draw';
+    this.pad.edit = !!(t && draw && !done);
+    $('#tePrompt').innerHTML = !t ? '⏳ Hazırlanıyor…' : done ? '✅ Gönderildi! Diğerleri bekleniyor…' : draw ? `🎨 Bunu çiz: <b>${esc(t.prev.x)}</b>` : '🤔 Bu çizim ne? Tahminini yaz!';
+    $('#teTools').style.display = t && draw && !done ? '' : 'none';
+    $('#teInRow').style.display = t && !draw && !done ? '' : 'none';
+    $('#teDone').style.display = t && !done ? '' : 'none'; $('#teDone').textContent = draw ? '✓ Çizimim bitti' : '✓ Gönder';
+    $('#teWrap').classList.toggle('view', !!(t && !draw));
+  },
+  renderShow(App, g) {
+    const v = this.v, box = $('#teShow');
+    if (!v.books) { box.innerHTML = '<div class="te-card">⏳ Zincirler geliyor…</div>'; clearTimeout(v.needT); v.needT = setTimeout(() => { if (!this.v.books) App.sendIntent({ t: 'g', k: 'needtask' }); }, 1200); return; }
+    const key = g.showB + ':' + g.showP + ':' + g.status; if (key === v.showKey) return; v.showKey = key;
+    if (g.status === 'done') { box.innerHTML = `<div class="te-card"><div class="te-big">🎉</div><b>Bütün zincirler gösterildi!</b></div>`; return; }
+    const bk = v.books[g.showB], owner = App.pById(this.holder(g, g.showB, 0)), upto = Math.min(g.showP, bk.length - 1), res = g.bookRes && g.bookRes[g.showB];
+    const items = bk.slice(0, upto + 1).map((e, i) => {
+      if (e.t === 'word') return `<div class="te-it word"><small>Başlangıç kelimesi</small><b>${esc(e.x)}</b></div>`;
+      const p = App.pById(e.by);
+      if (e.t === 'guess') return `<div class="te-it guess ${tNorm(e.x) === tNorm(bk[0].x) ? 'ok' : ''}"><small>${p.avatar} ${esc(p.name)} tahmin etti:</small><b>${esc(e.x)}</b></div>`;
+      return `<div class="te-it draw"><small>${p.avatar} ${esc(p.name)} çizdi:</small><canvas data-i="${i}"></canvas></div>`;
+    }).join('').replace(/class="te-it([^"]*)"(?![\s\S]*class="te-it)/, 'class="te-it$1 new"');
+    const end = g.showP >= bk.length ? `<div class="te-end ${res && res.endOk ? 'ok' : ''}">${res && res.endOk ? '🎉 Kelime zincirin sonuna kadar doğru gitti!' : `😂 “${esc(bk[0].x)}” → “${esc(bk[bk.length - 1].x || '')}”`}</div>` : '';
+    box.innerHTML = `<div class="te-head">📖 ${owner.avatar} ${esc(owner.name)}’in zinciri (${g.showB + 1}/${v.books.length})${Net.isHost ? '<button class="btn small" id="teNext2">İleri ▶</button>' : ''}</div><div class="te-list">${items}</div>${end}`;
+    box.querySelectorAll('canvas').forEach(cv => { const e = bk[+cv.dataset.i], pad = new TPad(cv); cv.style.width = '100%'; const w = cv.parentNode.clientWidth || 300; cv.width = Math.round(w * (window.devicePixelRatio || 1)); cv.height = Math.round(cv.width * 0.7); cv.style.height = Math.round(w * 0.7) + 'px'; pad.k = cv.width / 1000; pad.set(e.s); });
+    const nb = $('#teNext2'); if (nb) onTap(nb, () => { Sound.click(); App.sendIntent({ t: 'g', k: 'next' }); });
+    const L = box.querySelector('.te-list'); if (L) L.scrollTop = 1e6;
+    Sound.pop();
+  },
+  loop(App) {
+    const g = App.room.game, v = this.v; if (!g) return;
+    const remain = Math.max(0, (v.localDeadline || 0) - performance.now());
+    App.paintTimer('#teTimer', '#teTimerTxt', remain, v.total || 1, '⏱ ', 'sn');
+    const sec = Math.ceil(remain / 1000); if (g.status === 'step' && v.done !== g.step && sec <= 5 && sec > 0 && sec !== v.lastTick) { v.lastTick = sec; Sound.tick(); }
+    if (g.status === 'step' && v.done !== g.step && remain < 400 && v.task && v.task.step === g.step && !v.autoSent) { v.autoSent = g.step; this.submit(App, true); }
+    if (v.autoSent !== undefined && v.autoSent !== g.step) v.autoSent = undefined;
+  }
+};
+
 const GAMES = {
   wordchain: WordChainTR, wordchain_en: WordChainEN, math: MathRace, color: ColorTrap,
-  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame,
+  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, spy: Spy, tele: Tele,
   soon: { id: 'soon', name: 'Yeni Oyun', icon: '🔒', active: false, desc: 'Yakında eklenecek' }
 };
-const GAME_ORDER = ['quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
+const GAME_ORDER = ['emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
 
 
 /* =====================================================================
@@ -10056,7 +10631,7 @@ const Friends = {
   }
 };
 
-const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream'];
+const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele'];
 const App = {
   profile: null, room: null, screen: null, code: '', lastEventId: 0, popT: null, waitState: null, activeGame: null,
   init() {
