@@ -931,6 +931,41 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 .rx-bar.me{background:var(--soft)}.rx-bar b{min-width:5.5em;text-align:right}
 .rx-track{flex:1;height:14px;background:#f0edf8;border-radius:8px;overflow:hidden}.rx-track i{display:block;height:100%;background:linear-gradient(90deg,#3ee68b,#ffc94d,#ff6b7d);border-radius:8px}
 @media (max-height:520px){.rc-main{border-radius:20px;padding:6px}.rc-stat{max-height:26vh;padding:4px 8px}.kt{border-width:2px;border-radius:8px}.crow{padding:2px 8px}.c-input{border-radius:18px;padding:6px;gap:5px}.spad{border-radius:18px}}
+/* İngilizce oyunları */
+#scr-entiles,#scr-endetect{flex-direction:column;gap:clamp(8px,1.4vh,12px)}
+.say-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:46px;padding:0 10px;border-radius:23px;background:#fff;box-shadow:0 4px 0 #d9d0f7;font-size:1.4rem;vertical-align:middle;color:var(--ink);font-weight:700}
+.say-btn.big{height:clamp(64px,13vh,110px);padding:0 clamp(18px,3vw,34px);border-radius:60px;font-size:clamp(2.2rem,7vh,3.6rem);background:linear-gradient(150deg,#6aa8ff,#7c5cff);color:#fff;box-shadow:0 7px 0 #4d33c7;margin:clamp(4px,1.5vh,14px) auto}
+.say-btn.big span{font-size:clamp(1rem,3vh,1.4rem)}
+.say-btn:active{transform:translateY(3px)}.say-btn.talk{animation:pulse .6s}
+.en-pic{font-size:clamp(4rem,17vh,8rem);line-height:1.05;margin:4px 0}
+.en-word{font-size:clamp(2rem,8vh,3.6rem);font-weight:800;color:var(--purple);letter-spacing:.5px;margin:6px 0}
+.en-word.tr{color:var(--ink)}.en-word.sm{font-size:clamp(1.4rem,5vh,2.4rem)}
+.en-novoice{font-size:.95rem;color:var(--ink2)}
+.en-o{font-size:clamp(1.1rem,3.6vh,1.6rem)}
+.en-oemo{font-size:clamp(2.4rem,9vh,4.2rem);line-height:1;letter-spacing:2px}.en-oemo.many{font-size:clamp(1.5rem,5.4vh,2.6rem);letter-spacing:0}
+.et-prompt{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.et-task{font-weight:700;color:var(--ink2);font-size:clamp(.9rem,2.8vh,1.15rem)}
+.et-pic{font-size:clamp(3rem,13vh,6.5rem);line-height:1.05}
+.et-tr{font-size:clamp(1.1rem,3.8vh,1.7rem);font-weight:800}
+.et-rows{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:flex-start;min-height:0;padding-top:4px}
+.et-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.et-row.ans{background:#fff3c4;border-radius:14px;padding:4px 8px;box-shadow:inset 0 0 0 3px #ffd36b;animation:popIn .4s}
+.et-t{min-width:34px;padding:4px 9px;border-radius:10px;color:#fff;font-weight:800;font-size:clamp(.95rem,3vh,1.3rem);text-align:center}
+.et-t.g{background:#22c55e}.et-t.b{background:#a7a2b6}.et-dot{font-weight:800;font-size:1.4rem;align-self:flex-end}
+.et-in{justify-content:space-between}
+.et-slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:clamp(44px,9vh,62px);align-items:center}
+.et-slot{min-width:clamp(38px,7.5vh,54px);height:clamp(42px,8.5vh,58px);border-radius:12px;border:3px dashed #d6cdf5;background:#faf8ff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(1.1rem,4vh,1.8rem);padding:0 6px;color:var(--ink)}
+.et-slot.next{border-color:var(--purple);border-style:solid}
+.et-slot.full{border:3px solid #a99be0;background:#efeaff;animation:popIn .15s}
+.et-slots.sent .et-slot{min-width:clamp(46px,9vh,70px);font-size:clamp(.95rem,3.2vh,1.35rem)}
+.et-tiles{display:flex;gap:clamp(6px,1vw,10px);flex-wrap:wrap;justify-content:center}
+.et-tile{min-width:clamp(44px,9vh,64px);height:clamp(44px,9vh,64px);border-radius:14px;background:linear-gradient(150deg,#ffd34d,#ff9a3c);color:#fff;font-weight:800;font-size:clamp(1.3rem,4.6vh,2rem);box-shadow:0 5px 0 #d97a12;padding:0 10px;text-shadow:0 2px 0 #0002}
+.et-tiles.sent .et-tile{background:linear-gradient(150deg,#6aa8ff,#7c5cff);box-shadow:0 5px 0 #4d33c7;font-size:clamp(1rem,3.4vh,1.45rem);height:clamp(40px,8vh,56px)}
+.et-tile:active{transform:translateY(3px)}.et-tile.used{opacity:.2;pointer-events:none}
+#etGo.ready{animation:pulse 1s infinite}
+.ed-hint{text-align:center;font-size:clamp(.9rem,3vh,1.25rem);color:var(--ink2);min-height:1.6em}
+.ed-hint.on{color:var(--ink);background:#fff3c4;border-radius:14px;padding:2px 10px;align-self:center}
+@media (max-height:520px){.say-btn{height:38px;min-width:38px;font-size:1.1rem}.et-pic{font-size:2.6rem}.et-tr{font-size:1rem}.et-task{font-size:.8rem}.c-act .btn.small{padding:6px 10px;font-size:.85rem}}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1771,6 +1806,34 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
   <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="rxRound"></div><div class="g-players" id="rxPlayers"></div></div>
   <div class="rx-wrap"><div class="rx-pad wait" id="rxPad"></div><div class="rx-res" id="rxRes"></div></div>
 </section>
+<!-- 5m) İNGİLİZCE: HARF HARF + CÜMLE KUR -->
+<section class="screen" id="scr-entiles">
+  <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="etRound"></div><div class="g-players" id="etPlayers"></div></div>
+  <div class="rc-body">
+    <div class="rc-main"><div class="et-prompt" id="etPrompt"></div><div class="et-rows" id="etRows"></div><div class="m-msg" id="etMsg"></div></div>
+    <div class="rc-side">
+      <div class="timer"><div class="timer-fill" id="etTimer"></div><div class="timer-txt" id="etTimerTxt"></div></div>
+      <div class="rc-stat" id="etStat"></div>
+      <div class="c-input et-in" id="etIn">
+        <div class="et-slots" id="etSlots"></div>
+        <div class="et-tiles" id="etTiles"></div>
+        <div class="c-act"><span id="etLeft"></span><button class="btn ghost small" id="etClr">🔄 Temizle</button><button class="btn ghost small" id="etDel">⌫ Sil</button><button class="btn green small" id="etGo">✅ Gönder</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 5n) WORD DETECTIVE -->
+<section class="screen" id="scr-endetect">
+  <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="edRound"></div><div class="g-players" id="edPlayers"></div></div>
+  <div class="rc-body">
+    <div class="rc-main"><div class="ed-hint" id="edHint"></div><div class="k-board" id="edBoard"></div><div class="m-msg" id="edMsg"></div></div>
+    <div class="rc-side">
+      <div class="timer"><div class="timer-fill" id="edTimer"></div><div class="timer-txt" id="edTimerTxt"></div></div>
+      <div class="rc-stat" id="edStat"></div>
+      <div class="k-keys" id="edKeys"></div>
+    </div>
+  </div>
+</section>
 <!-- 4n) YILAN ARENASI -->
 <section class="screen" id="scr-snake">
   <div class="g-top">
@@ -1903,7 +1966,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.18.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.19.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -2545,6 +2608,7 @@ function makeQuiz(spec) {
       v.qKey = String(g.qi); v.myChoice = null; v.lastTickSec = -1; v.lastRemain = G.qMs(g.level); v.revealMsg = null;
       const q = $('#mQ'); q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
       if (g.status === 'question' && spec.tick) Sound.myTurn();
+      if (g.status === 'question' && spec.onNew) spec.onNew(g.q);
     }
     if (g.status === 'question') v.localDeadline = performance.now() + g.timeLeft;
     const answered = v.myQ === g.qi, reveal = g.status !== 'question';
@@ -2575,6 +2639,7 @@ function makeQuiz(spec) {
     if (!reveal) msg.textContent = answered ? 'Cevabın alındı! Diğerleri bekleniyor… ⏳' : spec.prompt;
     if (g.event && g.event.id > App.lastEventId) {
       App.lastEventId = g.event.id;
+      if (spec.onReveal) spec.onReveal(g.q);
       const a = g.answers[me], ans = spec.answerText(g.q);
       if (!a) { Sound.timeout(); msg.textContent = '⏰ Süre doldu! Doğru cevap: ' + ans; msg.classList.add('no'); }
       else if (a.ok) { Sound.correct(); msg.textContent = `🎉 Doğru! +${a.pts}${a.first ? ' ⚡ İlk bilen!' : ''}`; msg.classList.add('ok'); }
@@ -11048,12 +11113,439 @@ const Reflex = {
   loop(App) { this.paint(App, false); }
 };
 
+/* ---------- 5m) İNGİLİZCE OYUNLARI — ortak veri ---------- */
+const EN_CATS = {
+  karisik: { name: 'Karışık', i: '🎲', note: 'Hepsinden' },
+  animals: { name: 'Hayvanlar', i: '🐾', note: 'Animals' },
+  food: { name: 'Yiyecekler', i: '🍎', note: 'Food' },
+  colors: { name: 'Renkler', i: '🎨', note: 'Colors' },
+  numbers: { name: 'Sayılar', i: '🔢', note: 'Numbers' },
+  body: { name: 'Vücut', i: '👀', note: 'Body' },
+  clothes: { name: 'Giysiler', i: '👕', note: 'Clothes' },
+  home: { name: 'Ev & Okul', i: '🏠', note: 'Home & School' },
+  nature: { name: 'Doğa', i: '🌳', note: 'Nature & Weather' },
+  travel: { name: 'Taşıtlar', i: '🚗', note: 'Transport' },
+  actions: { name: 'Eylemler', i: '🏃', note: 'Actions' },
+  feelings: { name: 'Duygular', i: '😀', note: 'Feelings' }
+};
+/* [ingilizce, emoji, türkçe, kategori, seviye 1-3] */
+const EN_WORDS = [
+  ['cat', '🐱', 'kedi', 'animals', 1], ['dog', '🐶', 'köpek', 'animals', 1], ['fish', '🐟', 'balık', 'animals', 1], ['bird', '🐦', 'kuş', 'animals', 1], ['cow', '🐮', 'inek', 'animals', 1],
+  ['horse', '🐴', 'at', 'animals', 1], ['pig', '🐷', 'domuz', 'animals', 1], ['duck', '🦆', 'ördek', 'animals', 1], ['frog', '🐸', 'kurbağa', 'animals', 1], ['lion', '🦁', 'aslan', 'animals', 1],
+  ['bear', '🐻', 'ayı', 'animals', 1], ['rabbit', '🐰', 'tavşan', 'animals', 1], ['mouse', '🐭', 'fare', 'animals', 1], ['monkey', '🐵', 'maymun', 'animals', 2], ['tiger', '🐯', 'kaplan', 'animals', 2],
+  ['elephant', '🐘', 'fil', 'animals', 2], ['sheep', '🐑', 'koyun', 'animals', 2], ['chicken', '🐔', 'tavuk', 'animals', 2], ['snake', '🐍', 'yılan', 'animals', 2], ['turtle', '🐢', 'kaplumbağa', 'animals', 2],
+  ['shark', '🦈', 'köpek balığı', 'animals', 2], ['whale', '🐳', 'balina', 'animals', 2], ['bee', '🐝', 'arı', 'animals', 2], ['butterfly', '🦋', 'kelebek', 'animals', 3], ['owl', '🦉', 'baykuş', 'animals', 3],
+  ['giraffe', '🦒', 'zürafa', 'animals', 3], ['zebra', '🦓', 'zebra', 'animals', 2], ['penguin', '🐧', 'penguen', 'animals', 2], ['dolphin', '🐬', 'yunus', 'animals', 3], ['spider', '🕷️', 'örümcek', 'animals', 3],
+  ['fox', '🦊', 'tilki', 'animals', 2], ['wolf', '🐺', 'kurt', 'animals', 3], ['crocodile', '🐊', 'timsah', 'animals', 3], ['octopus', '🐙', 'ahtapot', 'animals', 3], ['camel', '🐫', 'deve', 'animals', 3],
+  ['apple', '🍎', 'elma', 'food', 1], ['banana', '🍌', 'muz', 'food', 1], ['milk', '🥛', 'süt', 'food', 1], ['egg', '🥚', 'yumurta', 'food', 1], ['bread', '🍞', 'ekmek', 'food', 1],
+  ['cake', '🎂', 'pasta', 'food', 1], ['water', '💧', 'su', 'food', 1], ['orange', '🍊', 'portakal', 'food', 1], ['cheese', '🧀', 'peynir', 'food', 2], ['pizza', '🍕', 'pizza', 'food', 1],
+  ['grapes', '🍇', 'üzüm', 'food', 2], ['strawberry', '🍓', 'çilek', 'food', 2], ['carrot', '🥕', 'havuç', 'food', 2], ['tomato', '🍅', 'domates', 'food', 2], ['lemon', '🍋', 'limon', 'food', 2],
+  ['cherry', '🍒', 'kiraz', 'food', 2], ['watermelon', '🍉', 'karpuz', 'food', 3], ['ice cream', '🍦', 'dondurma', 'food', 2], ['cookie', '🍪', 'kurabiye', 'food', 2], ['honey', '🍯', 'bal', 'food', 3],
+  ['chocolate', '🍫', 'çikolata', 'food', 2], ['soup', '🍲', 'çorba', 'food', 3], ['rice', '🍚', 'pilav', 'food', 3], ['corn', '🌽', 'mısır', 'food', 3], ['potato', '🥔', 'patates', 'food', 3],
+  ['red', '🔴', 'kırmızı', 'colors', 1], ['blue', '🔵', 'mavi', 'colors', 1], ['green', '🟢', 'yeşil', 'colors', 1], ['yellow', '🟡', 'sarı', 'colors', 1], ['black', '⚫', 'siyah', 'colors', 1],
+  ['white', '⚪', 'beyaz', 'colors', 1], ['purple', '🟣', 'mor', 'colors', 2], ['brown', '🟤', 'kahverengi', 'colors', 2], ['pink', '🩷', 'pembe', 'colors', 2], ['grey', '🩶', 'gri', 'colors', 3],
+  ['one', '1️⃣', 'bir', 'numbers', 1], ['two', '2️⃣', 'iki', 'numbers', 1], ['three', '3️⃣', 'üç', 'numbers', 1], ['four', '4️⃣', 'dört', 'numbers', 1], ['five', '5️⃣', 'beş', 'numbers', 1],
+  ['six', '6️⃣', 'altı', 'numbers', 2], ['seven', '7️⃣', 'yedi', 'numbers', 2], ['eight', '8️⃣', 'sekiz', 'numbers', 2], ['nine', '9️⃣', 'dokuz', 'numbers', 2], ['ten', '🔟', 'on', 'numbers', 2],
+  ['eye', '👁️', 'göz', 'body', 1], ['ear', '👂', 'kulak', 'body', 1], ['nose', '👃', 'burun', 'body', 1], ['mouth', '👄', 'ağız', 'body', 1], ['hand', '✋', 'el', 'body', 1],
+  ['foot', '🦶', 'ayak', 'body', 2], ['leg', '🦵', 'bacak', 'body', 2], ['arm', '💪', 'kol', 'body', 2], ['tooth', '🦷', 'diş', 'body', 2], ['hair', '💇', 'saç', 'body', 2],
+  ['tongue', '👅', 'dil', 'body', 3], ['heart', '❤️', 'kalp', 'body', 2], ['brain', '🧠', 'beyin', 'body', 3], ['finger', '☝️', 'parmak', 'body', 3],
+  ['hat', '🎩', 'şapka', 'clothes', 1], ['shoe', '👟', 'ayakkabı', 'clothes', 1], ['dress', '👗', 'elbise', 'clothes', 1], ['shirt', '👕', 'tişört', 'clothes', 1], ['sock', '🧦', 'çorap', 'clothes', 2],
+  ['coat', '🧥', 'mont', 'clothes', 2], ['glasses', '👓', 'gözlük', 'clothes', 2], ['scarf', '🧣', 'atkı', 'clothes', 3], ['gloves', '🧤', 'eldiven', 'clothes', 3], ['jeans', '👖', 'kot pantolon', 'clothes', 2],
+  ['crown', '👑', 'taç', 'clothes', 3], ['boots', '👢', 'çizme', 'clothes', 3],
+  ['house', '🏠', 'ev', 'home', 1], ['book', '📖', 'kitap', 'home', 1], ['bed', '🛏️', 'yatak', 'home', 1], ['door', '🚪', 'kapı', 'home', 1], ['ball', '⚽', 'top', 'home', 1],
+  ['chair', '🪑', 'sandalye', 'home', 2], ['pencil', '✏️', 'kurşun kalem', 'home', 2], ['bag', '🎒', 'çanta', 'home', 2], ['key', '🔑', 'anahtar', 'home', 2], ['clock', '⏰', 'saat', 'home', 2],
+  ['phone', '📱', 'telefon', 'home', 1], ['computer', '💻', 'bilgisayar', 'home', 2], ['lamp', '💡', 'lamba', 'home', 2], ['school', '🏫', 'okul', 'home', 1], ['teacher', '🧑‍🏫', 'öğretmen', 'home', 2],
+  ['scissors', '✂️', 'makas', 'home', 3], ['window', '🪟', 'pencere', 'home', 3], ['toothbrush', '🪥', 'diş fırçası', 'home', 3], ['gift', '🎁', 'hediye', 'home', 2], ['balloon', '🎈', 'balon', 'home', 2],
+  ['sun', '☀️', 'güneş', 'nature', 1], ['moon', '🌙', 'ay', 'nature', 1], ['star', '⭐', 'yıldız', 'nature', 1], ['tree', '🌳', 'ağaç', 'nature', 1], ['flower', '🌸', 'çiçek', 'nature', 1],
+  ['rain', '🌧️', 'yağmur', 'nature', 2], ['snow', '❄️', 'kar', 'nature', 2], ['cloud', '☁️', 'bulut', 'nature', 2], ['fire', '🔥', 'ateş', 'nature', 2], ['sea', '🌊', 'deniz', 'nature', 2],
+  ['mountain', '⛰️', 'dağ', 'nature', 3], ['rainbow', '🌈', 'gökkuşağı', 'nature', 2], ['leaf', '🍃', 'yaprak', 'nature', 3], ['wind', '🌬️', 'rüzgar', 'nature', 3], ['earth', '🌍', 'dünya', 'nature', 3],
+  ['car', '🚗', 'araba', 'travel', 1], ['bus', '🚌', 'otobüs', 'travel', 1], ['train', '🚆', 'tren', 'travel', 1], ['plane', '✈️', 'uçak', 'travel', 1], ['boat', '⛵', 'tekne', 'travel', 1],
+  ['bike', '🚲', 'bisiklet', 'travel', 2], ['ship', '🚢', 'gemi', 'travel', 2], ['rocket', '🚀', 'roket', 'travel', 2], ['truck', '🚚', 'kamyon', 'travel', 2], ['taxi', '🚕', 'taksi', 'travel', 2],
+  ['helicopter', '🚁', 'helikopter', 'travel', 3], ['tractor', '🚜', 'traktör', 'travel', 3], ['ambulance', '🚑', 'ambulans', 'travel', 3],
+  ['run', '🏃', 'koşmak', 'actions', 1], ['swim', '🏊', 'yüzmek', 'actions', 1], ['sleep', '😴', 'uyumak', 'actions', 1], ['eat', '🍽️', 'yemek yemek', 'actions', 1], ['read', '📚', 'okumak', 'actions', 2],
+  ['write', '✍️', 'yazmak', 'actions', 2], ['sing', '🎤', 'şarkı söylemek', 'actions', 2], ['dance', '💃', 'dans etmek', 'actions', 2], ['cook', '🍳', 'yemek pişirmek', 'actions', 3], ['climb', '🧗', 'tırmanmak', 'actions', 3],
+  ['paint', '🎨', 'boyamak', 'actions', 3], ['drink', '🥤', 'içmek', 'actions', 2], ['jump', '🦘', 'zıplamak', 'actions', 2], ['fly', '🕊️', 'uçmak', 'actions', 3],
+  ['happy', '😀', 'mutlu', 'feelings', 1], ['sad', '😢', 'üzgün', 'feelings', 1], ['angry', '😠', 'kızgın', 'feelings', 2], ['scared', '😨', 'korkmuş', 'feelings', 2], ['tired', '🥱', 'yorgun', 'feelings', 2],
+  ['surprised', '😲', 'şaşırmış', 'feelings', 3], ['hungry', '🤤', 'aç', 'feelings', 3], ['sick', '🤒', 'hasta', 'feelings', 3], ['cold', '🥶', 'üşümüş', 'feelings', 3], ['hot', '🥵', 'sıcaklamış', 'feelings', 3]
+];
+/* Dinle-Bul: cümleler [ingilizce, doğru emoji, türkçe, seviye] — yanlış şıklar aynı türden seçilir */
+const EN_ACTS = [
+  ['The boy is running.', '🏃‍♂️', 'Çocuk koşuyor.'], ['The girl is swimming.', '🏊‍♀️', 'Kız yüzüyor.'], ['He is riding a bike.', '🚴‍♂️', 'Bisiklete biniyor.'],
+  ['She is reading a book.', '📖', 'Kitap okuyor.'], ['The baby is sleeping.', '😴', 'Bebek uyuyor.'], ['They are dancing.', '💃', 'Dans ediyorlar.'],
+  ['She is singing a song.', '🎤', 'Şarkı söylüyor.'], ['He is cooking dinner.', '🍳', 'Akşam yemeği pişiriyor.'], ['The man is climbing.', '🧗‍♂️', 'Adam tırmanıyor.'],
+  ['She is painting a picture.', '🎨', 'Resim boyuyor.'], ['He is playing football.', '⚽', 'Futbol oynuyor.'], ['The bird is flying.', '🕊️', 'Kuş uçuyor.'],
+  ['He is writing a letter.', '✍️', 'Mektup yazıyor.'], ['She is drinking water.', '🥛', 'Su içiyor.'], ['The kids are playing games.', '🎮', 'Çocuklar oyun oynuyor.'],
+  ['It is raining.', '🌧️', 'Yağmur yağıyor.'], ['It is snowing.', '❄️', 'Kar yağıyor.'], ['It is sunny today.', '☀️', 'Bugün hava güneşli.'],
+  ['He is brushing his teeth.', '🪥', 'Dişlerini fırçalıyor.'], ['She is taking a photo.', '📸', 'Fotoğraf çekiyor.']
+];
+/* Cümle Kur: [ingilizce, emoji, türkçe, seviye] */
+const EN_SENTS = [
+  ['I am happy', '😀', 'Ben mutluyum.', 1], ['I like cats', '🐱', 'Kedileri severim.', 1], ['This is my dog', '🐶', 'Bu benim köpeğim.', 1], ['The sun is hot', '☀️', 'Güneş sıcak.', 1],
+  ['I have a ball', '⚽', 'Bir topum var.', 1], ['It is a red apple', '🍎', 'Bu kırmızı bir elma.', 1], ['She is my sister', '👧', 'O benim kız kardeşim.', 1], ['He is my friend', '🧒', 'O benim arkadaşım.', 1],
+  ['I can swim', '🏊', 'Yüzebilirim.', 1], ['The cat is black', '🐈‍⬛', 'Kedi siyah.', 1], ['We love pizza', '🍕', 'Pizzayı çok severiz.', 1], ['I am seven years old', '7️⃣', 'Ben yedi yaşındayım.', 2],
+  ['My bag is blue', '🎒', 'Çantam mavi.', 1], ['The fish can swim', '🐟', 'Balık yüzebilir.', 1], ['I drink milk', '🥛', 'Süt içerim.', 1], ['Look at the moon', '🌙', 'Aya bak.', 1],
+  ['The dog is under the table', '🐶', 'Köpek masanın altında.', 2], ['The cat is on the bed', '🐱', 'Kedi yatağın üstünde.', 2], ['I go to school by bus', '🚌', 'Okula otobüsle giderim.', 2],
+  ['She has long hair', '👩', 'Onun uzun saçları var.', 2], ['My brother likes football', '⚽', 'Erkek kardeşim futbolu sever.', 2], ['We play in the garden', '🌳', 'Bahçede oynarız.', 2],
+  ['The bird is in the tree', '🐦', 'Kuş ağaçta.', 2], ['I can ride a bike', '🚲', 'Bisiklet sürebilirim.', 2], ['It is cold today', '🥶', 'Bugün hava soğuk.', 2],
+  ['There are three apples', '🍎', 'Üç elma var.', 2], ['Elephants are very big', '🐘', 'Filler çok büyüktür.', 2], ['I brush my teeth every day', '🪥', 'Her gün dişlerimi fırçalarım.', 3],
+  ['My mother is a teacher', '🧑‍🏫', 'Annem bir öğretmen.', 2], ['The baby is sleeping now', '😴', 'Bebek şimdi uyuyor.', 2], ['Can you help me please', '🙏', 'Bana yardım eder misin lütfen?', 3],
+  ['I want to eat ice cream', '🍦', 'Dondurma yemek istiyorum.', 3], ['We are going to the park', '🛝', 'Parka gidiyoruz.', 3], ['The rabbit is eating a carrot', '🐰', 'Tavşan havuç yiyor.', 3],
+  ['My favourite colour is green', '🟢', 'En sevdiğim renk yeşil.', 3], ['It is raining so take an umbrella', '☔', 'Yağmur yağıyor, şemsiye al.', 3], ['I wake up at seven every day', '⏰', 'Her gün yedide uyanırım.', 3],
+  ['Monkeys like to eat bananas', '🐵', 'Maymunlar muz yemeyi sever.', 3], ['The stars are in the sky', '⭐', 'Yıldızlar gökyüzünde.', 3], ['My grandfather has a big garden', '👴', 'Dedemin büyük bir bahçesi var.', 3],
+  ['Please close the door', '🚪', 'Lütfen kapıyı kapat.', 2], ['How old are you', '🎂', 'Kaç yaşındasın?', 2], ['What is your name', '🙋', 'Senin adın ne?', 2], ['Where is my pencil', '✏️', 'Kalemim nerede?', 2]
+];
+/* İngilizce kelime arka planı (kelime avı için) */
+const EN_DETECT = { '4': [], '5': [] };
+EN_WORDS.forEach(w => { if (/^[a-z]+$/.test(w[0]) && (w[0].length === 4 || w[0].length === 5)) EN_DETECT[w[0].length].push(w); });
+[['book', '📖', 'kitap'], ['frog', '🐸', 'kurbağa'], ['milk', '🥛', 'süt'], ['star', '⭐', 'yıldız'], ['tree', '🌳', 'ağaç'], ['rain', '🌧️', 'yağmur'], ['snow', '❄️', 'kar'], ['fire', '🔥', 'ateş'], ['ship', '🚢', 'gemi'], ['bike', '🚲', 'bisiklet'],
+ ['door', '🚪', 'kapı'], ['lamp', '💡', 'lamba'], ['king', '🤴', 'kral'], ['moon', '🌙', 'ay'], ['wolf', '🐺', 'kurt'], ['cake', '🎂', 'pasta'], ['game', '🎮', 'oyun'], ['song', '🎵', 'şarkı'], ['ring', '💍', 'yüzük'], ['kite', '🪁', 'uçurtma'],
+ ['house', '🏠', 'ev'], ['smile', '😊', 'gülümseme'], ['plant', '🪴', 'bitki'], ['beach', '🏖️', 'plaj'], ['water', '💧', 'su'], ['music', '🎶', 'müzik'], ['light', '💡', 'ışık'], ['robot', '🤖', 'robot'], ['queen', '👸', 'kraliçe'], ['ghost', '👻', 'hayalet'],
+ ['candy', '🍬', 'şeker'], ['party', '🥳', 'parti'], ['sport', '🏅', 'spor'], ['world', '🌍', 'dünya'], ['night', '🌃', 'gece'], ['money', '💰', 'para'], ['train', '🚆', 'tren'], ['clock', '⏰', 'saat'], ['sheep', '🐑', 'koyun'], ['bread', '🍞', 'ekmek']
+].forEach(w => { const L = String(w[0].length); if (EN_DETECT[L] && !EN_DETECT[L].some(x => x[0] === w[0])) EN_DETECT[L].push(w); });
+/* ---------- İngilizce seslendirme (cihazın kendi sesi) ---------- */
+const Say = {
+  ok: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
+  voice: null,
+  pickVoice() {
+    if (!this.ok) return null;
+    const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang) || v.lang === 'en');
+    const pref = ['en-US', 'en-GB', 'en-AU', 'en-CA', 'en-IN'];
+    this.voice = vs.sort((a, b) => (pref.indexOf(a.lang.replace('_', '-')) + 99) % 99 - (pref.indexOf(b.lang.replace('_', '-')) + 99) % 99 || (b.localService ? 1 : 0) - (a.localService ? 1 : 0))[0] || null;
+    return this.voice;
+  },
+  hasVoice() { if (!this.ok) return false; if (!this.voice) this.pickVoice(); return !!this.voice || speechSynthesis.getVoices().length === 0; },
+  say(text, rate = 0.85) {
+    if (!this.ok || !text) return false;
+    try {
+      if (!this.voice) this.pickVoice();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text)); u.lang = (this.voice && this.voice.lang) || 'en-US'; if (this.voice) u.voice = this.voice;
+      u.rate = rate; u.pitch = 1.05; u.volume = 1; speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  },
+  auto(text, rate) { if (!Sound.muted) this.say(text, rate); }
+};
+if (Say.ok) { try { speechSynthesis.onvoiceschanged = () => Say.pickVoice(); Say.pickVoice(); } catch (e) { } }
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('[data-say]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  b.classList.remove('talk'); void b.offsetWidth; b.classList.add('talk');
+  if (b.dataset.say !== 'q') { Say.say(b.dataset.say); return; }
+  const g = App.room && App.room.game, G = g && GAMES[g.id]; if (G && G.sayQ) G.sayQ(g, true);
+}, true);
+const enRnd = n => Math.floor(Math.random() * n);
+const enPool = (lvl, cat, filter) => {
+  let p = EN_WORDS.filter(w => w[4] <= lvl && (cat === 'karisik' || !cat || w[3] === cat) && (!filter || filter(w)));
+  if (p.length < 6) p = EN_WORDS.filter(w => w[4] <= Math.max(lvl, 2) && (!filter || filter(w)));
+  return p;
+};
+const enDistract = (w, n, key, pool) => {   // aynı kategoriden, farklı cevaplı yanlış şıklar
+  const same = shuffle(pool.filter(x => x[3] === w[3] && key(x) !== key(w)));
+  const rest = shuffle(EN_WORDS.filter(x => x[3] !== w[3] && key(x) !== key(w)));
+  const out = [];
+  for (const x of same.concat(rest)) { if (out.length >= n) break; if (!out.includes(key(x))) out.push(key(x)); }
+  return out;
+};
+const EN_LV = {
+  kolay: { name: 'Kolay', note: 'İlk kelimeler', ms: 15000, max: 1 },
+  orta: { name: 'Orta', note: 'Daha çok kelime', ms: 13000, max: 2 },
+  zor: { name: 'Zor', note: 'Bütün kelimeler', ms: 12000, max: 3 }
+};
+const EN_MODES = { karisik: { name: 'Karışık', note: 'Hepsinden biraz' }, resim: { name: 'Resim → İngilizce', note: 'Resme bak, kelimeyi bul' }, anlam: { name: 'İngilizce → Türkçe', note: 'Anlamını bul' }, ters: { name: 'Türkçe → İngilizce', note: 'İngilizcesini bul' } };
+const saySpan = `<button class="say-btn" data-say="q" title="Tekrar dinle">🔊</button>`;
+
+/* ---------- 1) RESİMLİ KELİMELER ---------- */
+const EnWords = makeQuiz({
+  id: 'enwords', name: 'Picture Words', icon: '🖼️', desc: 'Resimli İngilizce kelimeler — gör, dinle, öğren!', optKey: 'enLevel', defaultRounds: 10,
+  levels: EN_LV, base: 50, speed: 50, first: 20, wrong: 0, revealMs: 3800, tick: true, prompt: 'Doğru cevaba dokun! 👆',
+  rules: () => `📜 <b>Nasıl oynanır:</b> Ekranda bir resim, İngilizce ya da Türkçe bir kelime çıkar. 4 şıktan doğrusunu seç! Her cevaptan sonra kelimenin <b>İngilizce okunuşunu</b> duyarsın 🔊. Konuyu ve soru türünü odada seçebilirsin. Tek başına da oynayabilirsin.<br>
+    ⭐ <b>Puan:</b> doğru +50 • hızlı olana +50'ye kadar • ilk bilen +20 • yanlışta puan kaybı yok`,
+  gen(level, g) {
+    const ro = (g && g.ro) || {}, cat = EN_CATS[ro.enCat] ? ro.enCat : 'karisik', mode0 = EN_MODES[ro.enMode] ? ro.enMode : 'karisik';
+    const pool = enPool(this.levels[level].max, cat), w = qzTake(g || {}, pool, x => x[0]);
+    const mode = mode0 === 'karisik' ? pick(['resim', 'resim', 'anlam', 'ters']) : mode0;
+    const key = mode === 'anlam' ? (x => x[2]) : (x => x[0]);
+    const opts = shuffle([key(w)].concat(enDistract(w, 3, key, pool)));
+    return { mode, en: w[0], e: w[1], tr: w[2], c: w[3], opts, ci: opts.indexOf(key(w)) };
+  },
+  qHTML: (q, reveal) => {
+    const c = EN_CATS[q.c] || EN_CATS.karisik;
+    if (q.mode === 'resim') return `<div class="qz-cat">${c.i} What is this? <small>Bu ne?</small></div><div class="en-pic">${q.e}</div>${reveal ? `<div class="qz-fact">${q.e} <b>${esc(q.en)}</b> = ${esc(q.tr)} ${saySpan}</div>` : ''}`;
+    if (q.mode === 'anlam') return `<div class="qz-cat">${c.i} Bu kelimenin anlamı ne?</div><div class="en-word">${esc(q.en)} ${saySpan}</div>${reveal ? `<div class="qz-fact">${q.e} <b>${esc(q.en)}</b> = ${esc(q.tr)}</div>` : ''}`;
+    return `<div class="qz-cat">${c.i} İngilizcesi hangisi?</div><div class="en-word tr">${esc(q.tr)}</div>${reveal ? `<div class="qz-fact">${q.e} ${esc(q.tr)} = <b>${esc(q.en)}</b> ${saySpan}</div>` : ''}`;
+  },
+  optHTML: o => `<span class="qz-o en-o">${esc(o)}</span>`,
+  answerText: q => q.opts[q.ci],
+  onNew: q => { if (q.mode === 'anlam') setTimeout(() => Say.auto(q.en), 350); },
+  onReveal: q => setTimeout(() => Say.auto(q.en), 450)
+});
+EnWords.sayQ = g => Say.say(g.q.en);
+EnWords.opts.enCat = Object.keys(EN_CATS); EnWords.opts.enMode = Object.keys(EN_MODES);
+EnWords.settingsHTML = (r, isHost) => lvlChips(r, isHost, 'enLevel', EN_LV, 'Zorluk') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'enCat', EN_CATS, 'Konu') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'enMode', EN_MODES, 'Soru türü');
+EnWords.endStat = r => { const g = r.game; if (!g) return ''; const c = (g.ro && EN_CATS[g.ro.enCat]) || EN_CATS.karisik; return `${c.i} Konu: <b>${c.name}</b>` + (g.best ? ` • ⚡ En hızlı: <b>${App.pById(g.best.id).avatar} ${esc(App.pById(g.best.id).name)}</b>` : ''); };
+
+/* ---------- 2) DİNLE VE BUL ---------- */
+const EN_COUNT = ['one', 'two', 'three', 'four', 'five'];
+const LISTEN_LV = {
+  kolay: { name: 'Kolay', note: 'Tek kelime dinle', ms: 15000 },
+  orta: { name: 'Orta', note: '"three cats" gibi', ms: 15000 },
+  zor: { name: 'Zor', note: 'Kısa cümleler', ms: 17000 }
+};
+const EnListen = makeQuiz({
+  id: 'enlisten', name: 'Listen & Find', icon: '👂', desc: 'İngilizce dinle, doğru resmi bul!', optKey: 'lsLevel', defaultRounds: 10,
+  levels: LISTEN_LV, base: 50, speed: 50, first: 20, wrong: 0, revealMs: 4200, tick: true, prompt: 'Dinle ve doğru resme dokun! 👂',
+  rules: () => `📜 <b>Nasıl oynanır:</b> Tablet İngilizce bir kelime ya da cümle söyler 🔊. Dikkatle dinle ve <b>doğru resme</b> dokun! İstediğin kadar <b>🔊 Tekrar dinle</b> diyebilirsin. Cevaptan sonra yazılışını ve Türkçesini görürsün. Sesi açmayı unutma!<br>
+    ⭐ <b>Puan:</b> doğru +50 • hızlı olana +50'ye kadar • ilk bilen +20`,
+  gen(level, g) {
+    if (level === 'kolay') {
+      const pool = EN_WORDS.filter(w => w[4] <= 2 && w[3] !== 'numbers' && w[3] !== 'feelings' && w[3] !== 'actions'), w = qzTake(g || {}, pool, x => x[0]);
+      const opts = shuffle([w[1]].concat(enDistract(w, 3, x => x[1], pool)));
+      return { say: w[0], txt: w[0], tr: w[2], opts, ci: opts.indexOf(w[1]) };
+    }
+    if (level === 'orta') {
+      const an = shuffle(EN_WORDS.filter(w => w[3] === 'animals' && w[4] <= 2 && !/^(sheep|fish|mouse)$/.test(w[0])));
+      const a = an[0], b = an[1], n = 2 + enRnd(3), alt = n === 4 ? 3 : n + 1;
+      const rep = (e, k) => e.repeat(k);
+      const plural = w => w[0] + (/(s|x|sh|ch)$/.test(w[0]) ? 'es' : 's');
+      const right = rep(a[1], n), opts = shuffle([right, rep(a[1], alt), rep(b[1], n), rep(b[1], n === 2 ? 3 : 2)]);
+      const trN = ['', 'bir', 'iki', 'üç', 'dört'][n];
+      return { say: `${EN_COUNT[n - 1]} ${plural(a)}`, txt: `${EN_COUNT[n - 1]} ${plural(a)}`, tr: `${trN} ${a[2]}`, opts, ci: opts.indexOf(right), small: true };
+    }
+    const s = qzTake(g || {}, EN_ACTS, x => x[0]);
+    const others = shuffle(EN_ACTS.filter(x => x[1] !== s[1])).slice(0, 3).map(x => x[1]);
+    const opts = shuffle([s[1]].concat(others));
+    return { say: s[0], txt: s[0], tr: s[2], opts, ci: opts.indexOf(s[1]) };
+  },
+  qHTML: (q, reveal) => {
+    const noVoice = !Say.hasVoice();
+    return `<div class="qz-cat">👂 Listen! <small>Dinle ve resmi bul</small></div>
+      <button class="say-btn big" data-say="q">🔊<span>Tekrar dinle</span></button>
+      ${noVoice && !reveal ? `<div class="en-word sm">${esc(q.txt)}</div><div class="en-novoice">Bu cihazda İngilizce ses yok — yazıyı oku 📖</div>` : ''}
+      ${reveal ? `<div class="qz-fact">"<b>${esc(q.txt)}</b>" = ${esc(q.tr)}</div>` : ''}`;
+  },
+  optHTML: (o, reveal) => `<span class="en-oemo ${[...o].length > 4 ? 'many' : ''}">${o}</span>`,
+  answerText: q => q.opts[q.ci],
+  onNew: q => setTimeout(() => Say.say(q.say, 0.8), 450),
+  onReveal: q => setTimeout(() => Say.auto(q.say, 0.85), 500)
+});
+EnListen.sayQ = g => Say.say(g.q.say, 0.75);
+
+/* ---------- 3-4) HARF HARF (Spelling Bee) & CÜMLE KUR — kartları dizme yarışı ---------- */
+function makeTiles(G) {
+  makeRace(G);
+  Object.assign(G, {
+    roundsMin: 1, roundsMax: 15, screen: 'entiles', tries: () => 3,
+    norm(x, g) {
+      const toks = G.sentence ? String(x || '').trim().split(/\s+/).filter(Boolean) : [...String(x || '').toLowerCase().replace(/[^a-z]/g, '')];
+      const n = g && g.n; if (toks.length !== n) return `!${n} ${G.sentence ? 'kelime' : 'harf'} kullanmalısın ✍️`;
+      const bag = {}; (g.tiles || []).forEach(t => bag[t] = (bag[t] || 0) + 1);
+      for (const t of toks) { if (!bag[t]) return '!Bu kartlarla olmaz 🤔'; bag[t]--; }
+      return toks.join(G.sentence ? ' ' : '');
+    },
+    check(sec, x) { const a = G.sentence ? sec.split(' ') : [...sec], b = G.sentence ? x.split(' ') : [...x]; return b.map((t, i) => t === a[i] ? 'g' : 'b').join(''); },
+    isWin: fb => !/b/.test(fb),
+    pub: fb => fb,
+    miniHTML: pr => pr.slice(-3).map(fb => `<i class="kmini">${[...fb].map(c => `<u class="${c}"></u>`).join('')}</i>`).join(''),
+    hint: (g, v) => v.rows.length ? 'Yeşiller doğru yerde! Tekrar dene 💪' : (G.sentence ? 'Kelimelere sırayla dokun, cümleyi kur 👇' : 'Harflere sırayla dokun, kelimeyi yaz 👇'),
+    sayQ(g, user) { const t = g.say || (g.status === 'reveal' && g.secret); if (t) user ? Say.say(t, 0.8) : Say.auto(t, 0.85); },
+    enter(App) {
+      this.rEnter(App); this.v.sel = [];
+      if (!ET.bound) {
+        ET.bound = true;
+        $('#etTiles').addEventListener('pointerdown', e => { const b = e.target.closest('.et-tile'); if (!b) return; e.preventDefault(); Sound.unlock(); ET.game().pickTile(App, +b.dataset.i); });
+        $('#etSlots').addEventListener('pointerdown', e => { const b = e.target.closest('.et-slot'); if (!b) return; e.preventDefault(); ET.game().unpick(App, +b.dataset.k); });
+        onTap($('#etDel'), () => { const G2 = ET.game(); G2.v.sel.pop(); Sound.key(); G2.paintIn(App); });
+        onTap($('#etClr'), () => { const G2 = ET.game(); G2.v.sel = []; Sound.key(); G2.paintIn(App); });
+        onTap($('#etGo'), () => { const G2 = ET.game(); G2.submitSel(App); });
+      }
+    },
+    active(App) { const g = App.room && App.room.game; return g && g.id === G.id && g.status === 'play' && !g.done[Net.myId] && !this.v.sent; },
+    pickTile(App, i) {
+      if (!this.active(App)) return; const g = App.room.game, v = this.v;
+      if (v.sel.includes(i) || v.sel.length >= g.n) return;
+      v.sel.push(i); Sound.pop(); this.paintIn(App);
+      if (v.sel.length === g.n && !G.sentence) setTimeout(() => { if (this.v.sel.length === g.n) this.submitSel(App); }, 350);
+    },
+    unpick(App, k) { if (!this.active(App)) return; this.v.sel.splice(k, 1); Sound.key(); this.paintIn(App); },
+    submitSel(App) { const g = App.room.game, v = this.v; if (!this.active(App)) return; if (v.sel.length < g.n) { Toast.show(`${g.n - v.sel.length} ${G.sentence ? 'kelime' : 'harf'} daha seç 🙂`); Sound.wrong(); return; } this.rSubmit(App, v.sel.map(i => g.tiles[i]).join(G.sentence ? ' ' : '')); },
+    onNet(App, m) { if (m.k === 'rrows' || m.k === 'rerr') this.v.sel = []; this.rNet(App, m); },
+    fmt(t) { return G.sentence ? esc(t) : esc(t.toUpperCase()); },
+    paintIn(App) {
+      const g = App.room.game, v = this.v, act = this.active(App);
+      $('#etSlots').className = 'et-slots' + (G.sentence ? ' sent' : '') + (v.shake && performance.now() - v.shake < 500 ? ' shake' : '');
+      $('#etSlots').innerHTML = Array.from({ length: g.n }, (_, k) => v.sel[k] !== undefined ? `<button class="et-slot full" data-k="${k}">${this.fmt(g.tiles[v.sel[k]])}</button>` : `<span class="et-slot ${k === v.sel.length ? 'next' : ''}"></span>`).join('');
+      $('#etTiles').className = 'et-tiles' + (G.sentence ? ' sent' : '');
+      $('#etTiles').innerHTML = (g.tiles || []).map((t, i) => `<button class="et-tile ${v.sel.includes(i) ? 'used' : ''}" data-i="${i}">${this.fmt(t)}</button>`).join('');
+      $('#etIn').classList.toggle('off', !act);
+      $('#etGo').classList.toggle('ready', v.sel.length === g.n && act);
+      $('#etGo').style.display = G.sentence ? '' : 'none';
+      $('#etLeft').textContent = `${Math.max(0, 3 - v.rows.length)} hak`;
+    },
+    render(App) {
+      const g = App.room.game, v = this.v, newRound = v.round !== g.roundNo;
+      this.rSync(App); if (newRound) { v.sel = []; if (g.status === 'play') setTimeout(() => this.sayQ(App.room.game), 500); }
+      $('#etRound').textContent = `${G.icon} ${Math.min(g.roundNo + 1, g.total)} / ${g.total}`;
+      $('#etPlayers').innerHTML = this.rChips(App);
+      $('#etStat').innerHTML = this.rStatus(App);
+      const reveal = g.status === 'reveal';
+      $('#etPrompt').innerHTML = `<div class="et-task">${G.sentence ? '🧩 Bu cümleyi İngilizce kur:' : '🐝 Bu kelimeyi İngilizce yaz:'}</div><div class="et-pic">${g.pic || ''}</div><div class="et-tr">${esc(g.tr || '')}</div>${g.say || reveal ? saySpan : ''}`;
+      let h = v.rows.map(rw => { const toks = G.sentence ? rw.x.split(' ') : [...rw.x]; return `<div class="et-row">${toks.map((t, i) => `<span class="et-t ${rw.fb[i]}">${this.fmt(t)}</span>`).join('')}</div>`; }).join('');
+      if (reveal && g.secret) { const toks = G.sentence ? g.secret.split(' ') : [...g.secret]; h += `<div class="et-row ans">${toks.map(t => `<span class="et-t g">${this.fmt(t)}</span>`).join('')}${G.sentence ? '<span class="et-dot">.</span>' : ''}</div>`; if (g.event && g.event.id !== v.saidEv) { v.saidEv = g.event.id; setTimeout(() => Say.auto(G.sentence ? g.secret.replace(/^./, c => c.toUpperCase()) : g.secret, 0.85), 600); } }
+      $('#etRows').innerHTML = h;
+      this.rMsg(App, $('#etMsg')); this.paintIn(App);
+    },
+    loop(App) { this.rLoop(App, '#etTimer', '#etTimerTxt'); }
+  });
+  return G;
+}
+const ET = { bound: false, game() { const g = App.room && App.room.game; return (g && GAMES[g.id] && GAMES[g.id].pickTile) ? GAMES[g.id] : EnSpell; } };
+const SPELL_LV = { kolay: { name: 'Kolay', note: '3-4 harfli kelimeler', ms: 45000 }, orta: { name: 'Orta', note: '4-6 harf', ms: 50000 }, zor: { name: 'Zor', note: 'Uzun kelimeler + fazla harf', ms: 60000 } };
+const EnSpell = makeTiles({
+  id: 'enspell', name: 'Spelling Bee', icon: '🐝', desc: 'Dinle, resme bak, harfleri dizip kelimeyi yaz!',
+  roundsLabel: 'Kaç kelime olsun?', defaultRounds: 6,
+  opts: { spLevel: Object.keys(SPELL_LV) },
+  settingsHTML: (r, isHost) => lvlChips(r, isHost, 'spLevel', SPELL_LV, 'Zorluk'),
+  bindSettings: bindLvlChips,
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Bir resim ve Türkçesi çıkar, tablet kelimeyi İngilizce söyler 🔊. Karışık harflere <b>sırayla dokunarak</b> İngilizce kelimeyi yaz! 3 hakkın var; yanlışta <b>yeşil</b> harfler doğru yerdedir. Herkes aynı kelimeyi aynı anda yazar.<br>
+      ⭐ <b>Puan:</b> doğru +40 • kalan her hak +8 • hızlı olana +30'a kadar • ilk bulan +20`;
+  },
+  levelOf: g => (SPELL_LV[g.ro.spLevel] ? g.ro.spLevel : 'kolay'),
+  roundMs: g => SPELL_LV[g.level].ms,
+  newSecret(g) {
+    const fit = { kolay: w => w[0].length <= 4 && w[4] <= 2, orta: w => w[0].length >= 4 && w[0].length <= 6, zor: w => w[0].length >= 5 }[g.level];
+    const pool = EN_WORDS.filter(w => /^[a-z]+$/.test(w[0]) && w[3] !== 'numbers' && fit(w));
+    const w = qzTake(g, pool, x => x[0]);
+    let tiles = [...w[0]];
+    if (g.level === 'zor') { const abc = 'aeioubcdfghklmnprstwy'; for (let i = 0; i < 2; i++) tiles.push(abc[enRnd(abc.length)]); }
+    do { tiles = shuffle(tiles); } while (tiles.join('') === w[0] && w[0].length > 2);
+    g.tiles = tiles; g.n = w[0].length; g.pic = w[1]; g.tr = w[2]; g.say = w[0];
+    return w[0];
+  },
+  answerHTML: g => `Doğrusu: <b>${esc((g.secret || '').toUpperCase())}</b>`
+});
+const SENT_LV = { kolay: { name: 'Kolay', note: '3-4 kelimelik cümleler', ms: 60000, max: 1 }, orta: { name: 'Orta', note: 'Daha uzun cümleler', ms: 75000, max: 2 }, zor: { name: 'Zor', note: 'Uzun cümle + fazla kelime', ms: 90000, max: 3 } };
+const EnSentence = makeTiles({
+  id: 'ensent', name: 'Sentence Builder', icon: '🧩', desc: 'Karışık kelimelerden İngilizce cümle kur!', sentence: true,
+  roundsLabel: 'Kaç cümle olsun?', defaultRounds: 5,
+  opts: { snLevel: Object.keys(SENT_LV) },
+  settingsHTML: (r, isHost) => lvlChips(r, isHost, 'snLevel', SENT_LV, 'Zorluk'),
+  bindSettings: bindLvlChips,
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Türkçe bir cümle ve resmi çıkar. Karışık İngilizce kelimelere <b>doğru sırayla</b> dokunup cümleyi kur, sonra <b>✅ Gönder</b>! 3 hakkın var; yanlışta <b>yeşil</b> kelimeler doğru yerdedir. Bitince cümleyi İngilizce dinlersin 🔊.<br>
+      ⭐ <b>Puan:</b> doğru +40 • kalan her hak +8 • hızlı olana +30'a kadar • ilk kuran +20`;
+  },
+  levelOf: g => (SENT_LV[g.ro.snLevel] ? g.ro.snLevel : 'kolay'),
+  roundMs: g => SENT_LV[g.level].ms,
+  newSecret(g) {
+    const max = SENT_LV[g.level].max, fit = EN_SENTS.filter(s => g.level === 'kolay' ? s[3] === 1 : g.level === 'orta' ? s[3] <= 2 && s[0].split(' ').length >= 4 : s[3] >= 2 && s[0].split(' ').length >= 5);
+    const s = qzTake(g, fit.length >= 3 ? fit : EN_SENTS.filter(x => x[3] <= max), x => x[0]);
+    const toks = s[0].split(' ').map((t, i) => i === 0 && t !== 'I' ? t.toLowerCase() : t);
+    let tiles = toks.slice();
+    if (g.level === 'zor') {
+      const extra = shuffle([...new Set(EN_SENTS.flatMap(x => x[0].toLowerCase().split(' ')))].filter(t => !toks.includes(t) && t !== 'i')).slice(0, 2);
+      tiles = tiles.concat(extra);
+    }
+    do { tiles = shuffle(tiles); } while (tiles.join(' ') === toks.join(' '));
+    g.tiles = tiles; g.n = toks.length; g.pic = s[1]; g.tr = s[2]; g.say = null;
+    return toks.join(' ');
+  },
+  answerHTML: g => `Doğrusu: <b>${esc((g.secret || '').replace(/^./, c => c.toUpperCase()))}.</b>`
+});
+const ED_ROWS = [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['⏎','z','x','c','v','b','n','m','⌫']];
+const EnDetect = makeRace({
+  id: 'endetect', name: 'Word Detective', icon: '🕵️', desc: 'Gizli İngilizce kelimeyi 6 denemede bul!', screen: 'endetect',
+  roundsLabel: 'Kaç kelime olsun?', defaultRounds: 3,
+  opts: { edLen: ['4', '5'] }, LENS: { '4': { name: '4 harf', note: 'Kolay' }, '5': { name: '5 harf', note: 'Klasik' } },
+  settingsHTML: (r, isHost) => lvlChips(r, isHost, 'edLen', EnDetect.LENS, 'Kelime uzunluğu'),
+  bindSettings: bindLvlChips,
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Herkes <b>aynı gizli İngilizce kelimeyi</b> aynı anda bulmaya çalışır. Bir kelime yaz ve gönder. Kutular renklenir:<br>
+      🟩 harf doğru yerde • 🟨 harf kelimede var ama başka yerde • ⬜ bu harf yok. 6 hakkın var! 3 denemeden sonra 💡 <b>resimli ipucu</b> çıkar.<br>
+      ⭐ <b>Puan:</b> bulana +40 • kalan her hak +8 • hızlı olana +30'a kadar • ilk bulan +20`;
+  },
+  levelOf: g => (g.ro.edLen === '5' ? '5' : '4'),
+  roundMs: g => (g.level === '4' ? 150000 : 180000),
+  tries: () => 6,
+  newSecret(g) { const L = EN_DETECT[g.level], pool = L.filter(w => !g.used.includes(w[0])), w = pick(pool.length ? pool : L); g.used.push(w[0]); g.hint = { e: w[1], tr: w[2] }; return w[0]; },
+  norm(x, g) {
+    x = String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+    const L = +((g && g.level) || 5);
+    if (x.length !== L) return `!${L} harfli İngilizce bir kelime yaz ✍️`;
+    if (DICTS.en.status === 'full' && !DICTS.en.has(x) && !EN_DETECT[L].some(w => w[0] === x)) return '!Bu İngilizce bir kelime değil 🤔';
+    return x;
+  },
+  check: (sec, x) => kelCheck(sec, x),
+  isWin: fb => !/[yb]/.test(fb),
+  pub: fb => fb,
+  miniHTML: pr => pr.slice(-6).map(fb => `<i class="kmini">${[...fb].map(c => `<u class="${c}"></u>`).join('')}</i>`).join(''),
+  answerHTML: g => `Kelime: <b>${esc((g.secret || '').toUpperCase())}</b> ${g.hint ? g.hint.e + ' = ' + esc(g.hint.tr) : ''}`,
+  hint: (g, v) => v.rows.length ? 'Renklere bak ve tekrar dene! 🟩🟨' : 'Bir kelime yaz ve ⏎ ile gönder 👇',
+  enter(App) {
+    this.rEnter(App);
+    if (!this._bound) {
+      this._bound = true;
+      $('#edKeys').addEventListener('pointerdown', e => { const b = e.target.closest('.kk'); if (!b) return; e.preventDefault(); Sound.unlock(); this.key(App, b.dataset.k); });
+      window.addEventListener('keydown', e => {
+        const s = document.getElementById('scr-endetect'); if (!s || !s.classList.contains('active') || !App.room || !App.room.game || App.room.game.id !== 'endetect') return;
+        if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+        let k = e.key; if (k === 'Enter') k = '⏎'; else if (k === 'Backspace') k = '⌫'; else k = String(k).toLowerCase();
+        if (k === '⏎' || k === '⌫' || /^[a-z]$/.test(k)) { e.preventDefault(); this.key(App, k); }
+      });
+    }
+    $('#edKeys').innerHTML = ED_ROWS.map(row => `<div class="kk-row">${row.map(k => `<button class="kk ${k === '⏎' || k === '⌫' ? 'wide' : ''}" data-k="${k}">${k === '⏎' ? '⏎ Gönder' : k === '⌫' ? '⌫' : k.toUpperCase()}</button>`).join('')}</div>`).join('');
+  },
+  key(App, k) {
+    const g = App.room && App.room.game, v = this.v; if (!g || g.status !== 'play' || g.done[Net.myId] || v.sent) return;
+    const L = +g.level;
+    if (k === '⌫') { v.cur.pop(); Sound.key(); }
+    else if (k === '⏎') { if (v.cur.length < L) { Toast.show(`${L} harf yazmalısın ✍️`); v.shake = performance.now(); Sound.wrong(); } else this.rSubmit(App, v.cur.join('')); }
+    else if (v.cur.length < L) { v.cur.push(k); Sound.key(); }
+    this.paintBoard(App);
+  },
+  onNet(App, m) { this.rNet(App, m); },
+  paintBoard(App) {
+    const g = App.room.game, v = this.v, L = +g.level, T = 6, reveal = g.status === 'reveal';
+    let h = '';
+    for (let r = 0; r < T; r++) {
+      const row = v.rows[r], cur = !row && r === v.rows.length && !g.done[Net.myId] && g.status === 'play';
+      const shake = cur && v.shake && performance.now() - v.shake < 500 ? ' shake' : '';
+      h += `<div class="krow${shake}">`;
+      for (let i = 0; i < L; i++) {
+        if (row) h += `<div class="kt ${row.fb[i]} ${v.flip === r ? 'flip' : ''}" style="animation-delay:${i * 0.12}s">${row.x[i].toUpperCase()}</div>`;
+        else if (cur) h += `<div class="kt ${v.cur[i] ? 'typed' : ''} ${i === v.cur.length ? 'kcar' : ''}">${v.cur[i] ? v.cur[i].toUpperCase() : ''}</div>`;
+        else h += '<div class="kt"></div>';
+      }
+      h += '</div>';
+    }
+    if (reveal && g.secret && !(g.done[Net.myId] && g.done[Net.myId].ok)) h += `<div class="krow ans">${[...g.secret].map((c, i) => `<div class="kt g flip" style="animation-delay:${i * 0.12}s">${c.toUpperCase()}</div>`).join('')}</div>`;
+    const b = $('#edBoard'); b.innerHTML = h; b.style.setProperty('--L', L); v.flip = -1;
+    // klavye renkleri
+    const best = {}; const rank = { g: 3, y: 2, b: 1 };
+    v.rows.forEach(rw => [...rw.x].forEach((c, i) => { const s = rw.fb[i]; if (!best[c] || rank[s] > rank[best[c]]) best[c] = s; }));
+    $$('#edKeys .kk').forEach(el => { const k = el.dataset.k; el.className = `kk ${k === '⏎' || k === '⌫' ? 'wide' : ''} ${best[k] || ''}`; });
+  },
+  render(App) {
+    const g = App.room.game; this.rSync(App);
+    $('#edRound').textContent = `🕵️ ${Math.min(g.roundNo + 1, g.total)} / ${g.total}`;
+    $('#edPlayers').innerHTML = this.rChips(App);
+    $('#edStat').innerHTML = this.rStatus(App);
+    this.paintBoard(App); this.rMsg(App, $('#edMsg'));
+    const hn = $('#edHint'), showH = g.hint && (this.v.rows.length >= 3 || g.status === 'reveal' || g.timeLeft < g.roundMs * 0.4);
+    hn.innerHTML = showH ? `💡 ${g.hint.e} <b>${esc(g.hint.tr)}</b>${g.status === 'reveal' ? ' <button class="say-btn" data-say="q">🔊</button>' : ''}` : `💡 İpucu ${Math.max(0, 3 - this.v.rows.length)} deneme sonra`; hn.classList.toggle('on', !!showH);
+    $('#edKeys').classList.toggle('off', g.status !== 'play' || !!g.done[Net.myId]);
+  },
+  loop(App) { this.rLoop(App, '#edTimer', '#edTimerTxt'); }
+});
+
+EnDetect.sayQ = g => g.status === 'reveal' && g.secret && Say.say(g.secret);
+
 const GAMES = {
   wordchain: WordChainTR, wordchain_en: WordChainEN, math: MathRace, color: ColorTrap,
-  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, kelimle: Kelimle, code: CodeBreak, simon: Simon, reflex: Reflex, spy: Spy, tele: Tele,
+  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, enwords: EnWords, enlisten: EnListen, enspell: EnSpell, ensent: EnSentence, endetect: EnDetect, kelimle: Kelimle, code: CodeBreak, simon: Simon, reflex: Reflex, spy: Spy, tele: Tele,
   soon: { id: 'soon', name: 'Yeni Oyun', icon: '🔒', active: false, desc: 'Yakında eklenecek' }
 };
-const GAME_ORDER = ['kelimle', 'reflex', 'simon', 'code', 'emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
+const GAME_ORDER = ['enwords', 'enlisten', 'enspell', 'ensent', 'endetect', 'kelimle', 'reflex', 'simon', 'code', 'emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
 
 
 /* =====================================================================
@@ -11064,7 +11556,7 @@ const Host = {
   room: null, timer: null, seq: 0,
   init(code, profile) {
     this.room = { code, hostId: Net.myId, version: APP_VERSION, phase: 'room', selectedGame: 'wordchain', rounds: CONFIG.ROUNDS_DEFAULT,
-      opts: { mathLevel: 'kolay', colorLevel: 'kolay', memSize: 'kucuk', raceLen: 'kisa', raceTrack: 'orman', fashTime: 'normal', mazeSize: 'kolay', balloonLevel: 'kolay', cookLevel: 'kolay', cookTime: 'normal', towerLevel: 'kolay', footTime: 'kisa', snakeSpeed: 'normal', snakeTime: 'kisa', puzzleLevel: 'kolay', rhythmSong: 'nese', quizLevel: 'kolay', quizCat: 'karisik', tfLevel: 'kolay', flagLevel: 'kolay', flagMode: 'karisik', kelLen: '5', codeLevel: 'kolay', simonLevel: 'kolay', rxMode: 'karisik' }, players: [mkPlayer(Net.myId, profile)], game: null };
+      opts: { mathLevel: 'kolay', colorLevel: 'kolay', memSize: 'kucuk', raceLen: 'kisa', raceTrack: 'orman', fashTime: 'normal', mazeSize: 'kolay', balloonLevel: 'kolay', cookLevel: 'kolay', cookTime: 'normal', towerLevel: 'kolay', footTime: 'kisa', snakeSpeed: 'normal', snakeTime: 'kisa', puzzleLevel: 'kolay', rhythmSong: 'nese', quizLevel: 'kolay', quizCat: 'karisik', tfLevel: 'kolay', flagLevel: 'kolay', flagMode: 'karisik', kelLen: '5', codeLevel: 'kolay', simonLevel: 'kolay', rxMode: 'karisik', enLevel: 'kolay', enCat: 'karisik', enMode: 'karisik', lsLevel: 'kolay', spLevel: 'kolay', snLevel: 'kolay', edLen: '4' }, players: [mkPlayer(Net.myId, profile)], game: null };
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 200);
     this.broadcast();
   },
@@ -11293,7 +11785,7 @@ const Friends = {
   }
 };
 
-const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele', 'kelimle', 'code', 'simon', 'reflex'];
+const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele', 'kelimle', 'code', 'simon', 'reflex', 'entiles', 'endetect'];
 const App = {
   profile: null, room: null, screen: null, code: '', lastEventId: 0, popT: null, waitState: null, activeGame: null,
   init() {
