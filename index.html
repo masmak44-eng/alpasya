@@ -966,6 +966,35 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 .ed-hint{text-align:center;font-size:clamp(.9rem,3vh,1.25rem);color:var(--ink2);min-height:1.6em}
 .ed-hint.on{color:var(--ink);background:#fff3c4;border-radius:14px;padding:2px 10px;align-self:center}
 @media (max-height:520px){.say-btn{height:38px;min-width:38px;font-size:1.1rem}.et-pic{font-size:2.6rem}.et-tr{font-size:1rem}.et-task{font-size:.8rem}.c-act .btn.small{padding:6px 10px;font-size:.85rem}}
+/* Resimli Bilmece */
+#scr-rebus{flex-direction:column;gap:clamp(8px,1.4vh,12px)}
+.rb-body{grid-template-columns:1.35fr 1fr}
+.rb-main{align-items:center;justify-content:space-between;text-align:center;background:linear-gradient(160deg,#fff 0%,#fff 60%,#f4efff 100%)}
+.rb-cat{font-weight:800;font-size:clamp(1rem,3.4vh,1.4rem);background:var(--soft);color:var(--purple);padding:4px 16px;border-radius:20px}
+.rb-cat i{font-style:normal;font-size:.8em;color:#e0283f;margin-left:4px}
+.rb-clue{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(4px,1vw,12px);min-height:0;padding:4px}
+.rb-clue.pop{animation:popIn .45s}
+.rb-part{font-size:clamp(2.8rem,13vh,6.4rem);line-height:1.1;background:#fff;border-radius:24px;padding:clamp(4px,1vh,10px) clamp(8px,1.4vw,16px);box-shadow:0 6px 0 rgba(124,92,255,.15),0 0 0 3px #efeaff}
+.rb-clue.one .rb-part{font-size:clamp(4rem,20vh,9rem)}
+.rb-clue.seq .rb-part{font-size:clamp(2.2rem,10vh,5rem);box-shadow:none;background:transparent;padding:0 2px}
+.rb-part.txt{font-size:clamp(1.6rem,7vh,3.2rem);font-weight:900;color:#7a4b00;background:linear-gradient(150deg,#ffe27a,#ffc23d);box-shadow:0 6px 0 #d99a12;letter-spacing:2px}
+.rb-plus{font-size:clamp(1.6rem,6vh,3rem);font-weight:900;color:#c4b8f5}
+.rb-mask{min-height:clamp(40px,8vh,64px);display:flex;flex-wrap:wrap;gap:4px clamp(12px,2.4vw,24px);justify-content:center;align-items:center;max-width:100%}
+.rb-w{display:inline-flex;gap:3px;white-space:nowrap}.rb-w em{font-style:normal;font-weight:900;color:var(--purple);align-self:flex-end}
+.rb-mask u{width:clamp(14px,3vh,26px);height:clamp(26px,5vh,38px);border-bottom:4px solid #a99be0;text-decoration:none;font-weight:900;font-size:clamp(1rem,3.6vh,1.6rem);display:inline-flex;align-items:flex-end;justify-content:center;color:var(--purple)}
+.rb-mask u.on{border-color:var(--purple)}
+.rb-mask small{color:var(--ink2);font-size:clamp(.85rem,2.6vh,1.05rem)}
+.rb-mask.ans{flex-direction:column;gap:0;background:#fff3c4;border-radius:18px;padding:6px 18px;box-shadow:inset 0 0 0 3px #ffd36b;animation:popIn .4s}
+.rb-mask.ans b{font-size:clamp(1.3rem,5vh,2.3rem);color:var(--ink)}.rb-mask.ans small{color:#8a6a00}
+.rb-inrow{display:flex;gap:8px;background:#fff;border-radius:22px;padding:8px;box-shadow:0 6px 0 rgba(124,92,255,.12)}
+.rb-inrow input{flex:1;min-width:0;font-size:clamp(1rem,3.4vh,1.35rem);padding:10px 14px;border-radius:16px;border:3px solid #e6defc;outline:none;font-weight:700;color:var(--ink)}
+.rb-inrow input:focus{border-color:var(--purple)}
+.rb-inrow.off{opacity:.5;pointer-events:none}
+.rb-feed{flex:1;background:#fff;border-radius:22px;padding:8px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;min-height:0;box-shadow:0 6px 0 rgba(124,92,255,.1)}
+.rb-f{font-size:clamp(.85rem,2.7vh,1.05rem);padding:3px 8px;border-radius:12px;animation:popIn .25s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-f span{margin-right:4px}.rb-f s{color:#9a93b0;text-decoration-color:#ff6b7d}
+.rb-f.ok{background:#e3f9ec;color:#16803f}.rb-f.close{background:#fff1dd;color:#c26a00}.rb-f.empty{color:var(--ink2);text-align:center;margin:auto;white-space:normal}
+@media (max-height:520px){.rb-body{grid-template-columns:1.25fr 1fr}.rb-part{border-radius:16px}.rb-inrow{padding:5px;border-radius:16px}.rb-inrow input{padding:6px 10px}}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1834,6 +1863,23 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
     </div>
   </div>
 </section>
+<!-- 5o) RESİMLİ BİLMECE -->
+<section class="screen" id="scr-rebus">
+  <div class="g-top"><button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button><div class="pill" id="rbRound"></div><div class="g-players" id="rbPlayers"></div></div>
+  <div class="rc-body rb-body">
+    <div class="rc-main rb-main">
+      <div class="rb-cat" id="rbCat"></div>
+      <div class="rb-clue" id="rbClue"></div>
+      <div class="rb-mask" id="rbMask"></div>
+      <div class="m-msg" id="rbMsg"></div>
+    </div>
+    <div class="rc-side">
+      <div class="timer"><div class="timer-fill" id="rbTimer"></div><div class="timer-txt" id="rbTimerTxt"></div></div>
+      <div class="rb-inrow" id="rbInRow"><input id="rbIn" maxlength="60" placeholder="Tahminini yaz…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="btn green small" id="rbGo">Tahmin Et ➤</button></div>
+      <div class="rb-feed" id="rbFeed"></div>
+    </div>
+  </div>
+</section>
 <!-- 4n) YILAN ARENASI -->
 <section class="screen" id="scr-snake">
   <div class="g-top">
@@ -1966,7 +2012,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.19.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.20.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -11540,12 +11586,236 @@ const EnDetect = makeRace({
 
 EnDetect.sayQ = g => g.status === 'reveal' && g.secret && Say.say(g.secret);
 
+/* ---------- 5o) RESİMLİ BİLMECE (rebus: resimleri birleştir, kelimeyi bul) ---------- */
+const RB_CATS = {
+  karisik: { name: 'Karışık', i: '🎲', note: 'Hepsinden' },
+  sehir: { name: 'Şehirler', i: '🏙️', note: 'Türkiye illeri' },
+  ulke: { name: 'Ülkeler', i: '🌍', note: 'Dünya ülkeleri' },
+  sarki: { name: 'Şarkılar', i: '🎵', note: 'Şarkı ve türküler' },
+  yemek: { name: 'Yemekler', i: '🍲', note: 'Yemek ve tatlılar' },
+  deyim: { name: 'Deyim & Atasözü', i: '💬', note: 'Söz ustası ol' },
+  bilesik: { name: 'Bileşik Kelimeler', i: '🧩', note: 'İki kelime bir anlam' }
+};
+/* [cevap, ipucu parçaları ('#' = yazı kartı), açıklama, zorluk 1-3, seq (artı işareti yok)] */
+const RB_BANK = {
+  sehir: [
+    ['Tekirdağ', ['🐈', '⛰️'], 'tekir (kedi) + dağ', 1], ['Van', ['🚐'], 'van (minibüs)', 1], ['Aksaray', ['⚪', '🏰'], 'ak (beyaz) + saray', 1],
+    ['Çanakkale', ['🥣', '🏯'], 'çanak + kale', 1], ['Bingöl', ['1️⃣0️⃣0️⃣0️⃣', '🏞️'], 'bin + göl', 1], ['Tokat', ['👋💥'], 'tokat atmak', 1],
+    ['Denizli', ['🌊', '#Lİ'], 'deniz + li', 1], ['Eskişehir', ['🏚️', '🏙️'], 'eski + şehir', 1], ['Ordu', ['🪖⚔️🪖'], 'ordu (asker topluluğu)', 2],
+    ['Batman', ['🦇', '👨'], 'bat (yarasa) + man (adam) — İngilizce!', 2], ['Balıkesir', ['🐟', '⛓️'], 'balık + esir', 2], ['Gümüşhane', ['🥈', '🏠'], 'gümüş + hane (ev)', 2],
+    ['Kırşehir', ['🌾', '🏙️'], 'kır + şehir', 2], ['Ağrı', ['🤕'], 'ağrı', 2], ['Karaman', ['⚫', '👨'], 'kara + man (adam, İngilizce)', 2],
+    ['Adana', ['🏝️', '#NA'], 'ada + na', 2], ['Kırklareli', ['4️⃣0️⃣', '#LAR', '✋'], 'kırk + lar + eli', 3], ['Kocaeli', ['🧔', '✋'], 'koca + eli', 3]
+  ],
+  ulke: [
+    ['Mısır', ['🌽'], 'mısır', 1], ['Kanada', ['🩸', '🏝️'], 'kan + ada', 1], ['Karadağ', ['⚫', '⛰️'], 'kara + dağ', 1],
+    ['Türkiye', ['🦃'], 'İngilizcede hindi = turkey, Türkiye = Türkiye 😄', 2], ['Şili', ['🌶️'], 'chili (şili) biberi', 2], ['Fildişi Sahili', ['🐘', '🦷', '🏖️'], 'fil + dişi + sahili', 2],
+    ['Hindistan', ['🦃', '#STAN'], 'hindi + stan', 2], ['Sudan', ['💧', '#DAN'], 'su + dan', 2], ['Güney Afrika', ['🧭⬇️', '🌍'], 'güney + Afrika', 2],
+    ['Yeşil Burun Adaları', ['🟢', '👃', '🏝️🏝️'], 'yeşil + burun + adaları', 3], ['Romanya', ['📖', '#YA'], 'roman (kitap) + ya', 3], ['Tayvan', ['🐴', '🚐'], 'tay (yavru at) + van', 3],
+    ['Almanya', ['🔴', '👨', '#YA'], 'al (kırmızı) + man + ya', 3], ['Katar', ['🚃🚃🚃'], 'katar (arka arkaya vagonlar)', 3]
+  ],
+  sarki: [
+    ['Kırmızı Balık', ['🔴', '🐟'], 'kırmızı + balık (gölde…)', 1], ['Mini Mini Bir Kuş', ['🤏🤏', '1️⃣', '🐦'], 'mini mini + bir + kuş', 1], ['Mavi Boncuk', ['🔵', '🧿'], 'mavi + boncuk', 1],
+    ['Domates Biber Patlıcan', ['🍅', '🫑', '🍆'], 'domates + biber + patlıcan', 1], ['Ali Babanın Çiftliği', ['#ALİ', '👨', '🐄🚜'], 'Ali + baba + çiftlik', 1],
+    ['Bak Postacı Geliyor', ['👀', '📮', '🚶'], 'bak + postacı + geliyor', 2], ['Sarı Gelin', ['🟡', '👰'], 'sarı + gelin', 2], ['Kara Tren', ['⚫', '🚂'], 'kara + tren', 2],
+    ['Arkadaşım Eşek', ['🤝', '🫏'], 'arkadaşım + eşek', 2], ['Gülpembe', ['🌹', '🩷'], 'gül + pembe', 2], ['Nane Limon Kabuğu', ['🌿', '🍋', '🐚'], 'nane + limon + kabuğu', 2],
+    ['Çanakkale Türküsü', ['🥣', '🏯', '🎶'], 'çanak + kale + türküsü', 2], ['Kara Toprak', ['⚫', '🟫'], 'kara + toprak (Âşık Veysel)', 3],
+    ['Dağ Başını Duman Almış', ['⛰️', '👤', '🌫️'], 'dağ + başını (baş = kafa) + duman almış', 3], ['Sarı Çizmeli Mehmet Ağa', ['🟡', '👢', '👳'], 'sarı + çizmeli + Mehmet Ağa', 3]
+  ],
+  yemek: [
+    ['Su Böreği', ['💧', '🥐'], 'su + böreği', 1], ['Yaprak Sarma', ['🍃', '🌯'], 'yaprak + sarma', 1], ['Balık Ekmek', ['🐟', '🍞'], 'balık + ekmek', 1],
+    ['Kestane Şekeri', ['🌰', '🍬'], 'kestane + şekeri', 1], ['Kuru Fasulye', ['🏜️', '🫘'], 'kuru + fasulye', 1], ['İmam Bayıldı', ['👳', '😵'], 'imam + bayıldı', 2],
+    ['Hünkar Beğendi', ['👑', '👍'], 'hünkar (padişah) + beğendi', 2], ['Tavuk Göğsü', ['🐔', '🫁'], 'tavuk + göğsü (tatlı!)', 2], ['Gözleme', ['👁️', '#LEME'], 'göz + leme', 2],
+    ['Kuzu Tandır', ['🐑', '🔥'], 'kuzu + tandır (ateş)', 2], ['Dilber Dudağı', ['💃', '👄'], 'dilber (güzel) + dudağı', 3], ['Vezir Parmağı', ['🤴', '☝️'], 'vezir + parmağı', 3],
+    ['Kadınbudu Köfte', ['👩', '🍗', '🧆'], 'kadın + budu + köfte', 3]
+  ],
+  deyim: [
+    ['Burnu havada', ['👃', '⬆️', '🌬️'], 'burnu + havada', 1, 1], ['Dört gözle beklemek', ['4️⃣', '👀', '⏳'], 'dört + gözle + beklemek', 1, 1],
+    ['Damlaya damlaya göl olur', ['💧', '💧', '💧', '➡️', '🏞️'], 'damla damla birikir, göl olur', 2, 1], ['Kulak asmamak', ['👂', '🪝', '❌'], 'kulak + asmamak', 2, 1],
+    ['Göz boyamak', ['👁️', '🖌️'], 'göz + boyamak', 2, 1], ['Ağzı kulaklarında', ['👄', '👂👂'], 'çok mutlu olmak', 2, 1], ['Eli kulağında', ['✋', '👂'], 'olmak üzere', 2, 1],
+    ['Kafayı yemek', ['🧠', '🍽️'], 'kafa + yemek', 2, 1], ['Taş kesilmek', ['🪨', '✂️'], 'taş + kesilmek', 2, 1], ['Ateş pahası', ['🔥', '💰'], 'çok pahalı', 2, 1],
+    ['Havadan sudan konuşmak', ['🌬️', '💧', '🗣️'], 'hava + su + konuşmak', 2, 1], ['Kırk yılda bir', ['4️⃣0️⃣', '📅', '1️⃣'], 'çok seyrek', 2, 1],
+    ['Etekleri zil çalmak', ['👗', '🔔'], 'çok sevinmek', 3, 1], ['Pabucu dama atılmak', ['👞', '🏠', '⬆️'], 'eskisi kadar değer görmemek', 3, 1],
+    ['Dut yemiş bülbül gibi', ['🫐', '🍽️', '🐦'], 'hiç sesi çıkmamak', 3, 1], ['Gülü seven dikenine katlanır', ['🌹', '❤️', '🌵'], 'sevdiğinin zorluğuna da katlanırsın', 3, 1],
+    ['Üzüm üzüme baka baka kararır', ['🍇', '👀', '🍇', '⚫'], 'arkadaşlar birbirinden etkilenir', 3, 1], ['Ayağını yorganına göre uzat', ['🦶', '🛏️', '📏'], 'harcamanı imkânına göre yap', 3, 1],
+    ['Sütten ağzı yanan yoğurdu üfleyerek yer', ['🥛', '👄', '🔥', '🥣', '💨'], 'bir kez zarar gören çok dikkatli olur', 3, 1]
+  ],
+  bilesik: [
+    ['Ateşböceği', ['🔥', '🐞'], 'ateş + böceği', 1], ['Denizyıldızı', ['🌊', '⭐'], 'deniz + yıldızı', 1], ['Denizkızı', ['🌊', '👧'], 'deniz + kızı', 1],
+    ['Ayçiçeği', ['🌙', '🌸'], 'ay + çiçeği', 1], ['Buzdolabı', ['🧊', '🗄️'], 'buz + dolabı', 1], ['Kılıçbalığı', ['⚔️', '🐟'], 'kılıç + balığı', 1],
+    ['Uğurböceği', ['🍀', '🐞'], 'uğur + böceği', 1], ['Karadeniz', ['⚫', '🌊'], 'kara + deniz', 1], ['Akdeniz', ['⚪', '🌊'], 'ak + deniz', 1],
+    ['Güneş gözlüğü', ['☀️', '👓'], 'güneş + gözlüğü', 1], ['Diş fırçası', ['🦷', '🖌️'], 'diş + fırçası', 1], ['Hanımeli', ['👩', '✋'], 'hanım + eli (bir çiçek)', 2],
+    ['Aslanağzı', ['🦁', '👄'], 'aslan + ağzı (bir çiçek)', 2], ['Kuşburnu', ['🐦', '👃'], 'kuş + burnu', 2], ['Yerfıstığı', ['🌍', '🥜'], 'yer + fıstığı', 2],
+    ['Bilgisayar', ['🧠', '🔢'], 'bilgi + sayar', 2], ['Mürekkepbalığı', ['🖋️', '🐟'], 'mürekkep + balığı', 2], ['Ayakkabı', ['🦶', '📦'], 'ayak + kabı', 2],
+    ['Tavşankanı', ['🐰', '🩸'], 'tavşan + kanı (koyu demli çay)', 3]
+  ]
+};
+const rbFold = s => String(s || '').toLocaleLowerCase('tr').normalize('NFC').replace(/[çğıöşüâîû]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]).replace(/[^a-z0-9]/g, '');
+const rbDist = (a, b) => {
+  if (Math.abs(a.length - b.length) > 4) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
+};
+const RB_LV = {
+  kolay: { name: 'Kolay', note: '60 sn • bol ipucu', ms: 60000, max: 2, hints: [0.25, 0.5, 0.75] },
+  orta: { name: 'Orta', note: '50 sn • 12 yaş üstü', ms: 50000, max: 3, hints: [0.35, 0.65, 0.85] },
+  zor: { name: 'Zor', note: '40 sn • az ipucu', ms: 40000, max: 3, hints: [0.5, 0.8] }
+};
+const Rebus = {
+  id: 'rebus', name: 'Resimli Bilmece', icon: '🧐', desc: 'Resimleri birleştir: 🐈 + ⛰️ = Tekirdağ! Şehir, ülke, şarkı, deyim…', active: true, lang: 'tr', screen: 'rebus',
+  roundsLabel: 'Kaç bilmece olsun?', defaultRounds: 10, roundsMin: 3, roundsMax: 25,
+  opts: { rbLevel: Object.keys(RB_LV), rbCat: Object.keys(RB_CATS) },
+  REVEAL_MS: 6500, FEED: 9, v: {},
+  settingsHTML: (r, isHost) => lvlChips(r, isHost, 'rbLevel', RB_LV, 'Zorluk') + '<div style="height:10px"></div>' + lvlChips(r, isHost, 'rbCat', RB_CATS, 'Konu'),
+  bindSettings: bindLvlChips,
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Ekrana birkaç resim gelir. Resimlerin adlarını <b>birleştir</b> ve gizli kelimeyi yaz! Örnek: 🐈 tekir + ⛰️ dağ = <b>Tekirdağ</b>. Konu her zaman üstte yazar: şehir, ülke, şarkı, yemek, deyim…<br>
+      Bazen resimlerin <b>İngilizcesi</b> de işe yarar (🦇 bat + 👨 man = Batman 😉). Sarı kartlardaki harfler aynen eklenir. Süre ilerledikçe <b>harf ipuçları</b> açılır. Yanlış tahminler herkese görünür, doğru cevap gizli kalır. "Çok yaklaştın!" yazarsa küçük bir yazım hatası var demektir.<br>
+      ⭐ <b>Puan:</b> bulana +40 • hızlı olana +50'ye kadar • ilk bulan +20 • her açılan ipucu −8`;
+  },
+  hostInit(H) {
+    const r = H.room, level = RB_LV[r.opts.rbLevel] ? r.opts.rbLevel : 'orta', cat = RB_CATS[r.opts.rbCat] ? r.opts.rbCat : 'karisik';
+    const g = { id: 'rebus', level, cat, total: r.rounds, roundNo: 0, order: aliveIds(H), status: 'play', q: null, ans: '', fold: '', mask: '', stage: 0, got: {}, feed: [], firstId: null, deadline: 0, startAt: 0, used: [], solved: {}, fastest: null, last: {}, event: null };
+    this.next(H, g); return g;
+  },
+  next(H, g) {
+    const max = RB_LV[g.level].max, cats = g.cat === 'karisik' ? Object.keys(RB_BANK) : [g.cat];
+    let pool = []; cats.forEach(c => RB_BANK[c].forEach(p => pool.push([c, p])));
+    let fit = pool.filter(([, p]) => p[3] <= max);
+    if (g.level === 'zor') { const hard = fit.filter(([, p]) => p[3] >= 2); if (hard.length >= 4) fit = hard; }
+    if (g.level === 'kolay') { const easy = fit.filter(([, p]) => p[3] === 1); if (easy.length >= 4 && Math.random() < 0.6) fit = easy; }
+    if (g.cat === 'karisik') {   // karışıkta konular sırayla dönsün
+      const lastC = g.q && g.q.c, other = fit.filter(([c]) => c !== lastC); if (other.length) fit = other;
+    }
+    const [c, p] = qzTake(g, fit, ([cc, pp]) => cc + pp[0]);
+    g.q = { c, parts: p[1], seq: !!p[4], x: p[2], d: p[3] };
+    g.ans = p[0]; g.fold = rbFold(p[0]); g.stage = 0; g.mask = ''; g.got = {}; g.feed = []; g.firstId = null; g.status = 'play';
+    g.startAt = Date.now(); g.deadline = g.startAt + RB_LV[g.level].ms;
+  },
+  maskFor(ans, stage) {
+    const L = [...ans]; if (!stage) return '';
+    const letter = ch => /[\p{L}\p{N}]/u.test(ch);
+    const show = new Set();
+    if (stage >= 2) { let start = true; L.forEach((ch, i) => { if (letter(ch) && start) show.add(i); start = !letter(ch); }); }
+    if (stage >= 3) { const idx = L.map((ch, i) => i).filter(i => letter(L[i]) && !show.has(i)); const n = Math.ceil(idx.length / 3); for (let k = 0; k < n; k++) show.add(idx[Math.floor((k + 0.5) * idx.length / n)]); }
+    return L.map((ch, i) => !letter(ch) ? (ch === ' ' ? ' ' : ch) : show.has(i) ? ch.toLocaleUpperCase('tr') : '_').join('');
+  },
+  reply(id, m) { if (id === Net.myId) App.onGameMsg(m); else Net.sendGameData(m, id); },
+  hostHandle(H, msg, from) {
+    const g = H.room.game; if (msg.t !== 'g' || msg.k !== 'rbg' || g.status !== 'play' || msg.round !== g.roundNo || g.got[from] || !g.order.includes(from)) return;
+    const now = Date.now(); if (g.last[from] && now - g.last[from] < 900) return; g.last[from] = now;
+    const raw = String(msg.x || '').slice(0, 60), f = rbFold(raw); if (!f) return;
+    const d = rbDist(f, g.fold), L = g.fold.length;
+    const ok = f === g.fold || (L >= 7 && d <= 1) || (L >= 16 && d <= 2) || (L >= 26 && d <= 3);
+    const p = H.player(from), name = p ? p.name : '?';
+    if (ok) {
+      const ms = RB_LV[g.level].ms, remain = Math.max(0, g.deadline - now);
+      let pts = Math.max(10, 40 - g.stage * 8) + Math.round(50 * remain / ms); let first = false;
+      if (!g.firstId) { g.firstId = from; first = true; pts += 20; }
+      if (p) p.score += pts; g.got[from] = { pts, first, ms: now - g.startAt };
+      g.solved[from] = (g.solved[from] || 0) + 1; if (!g.fastest || now - g.startAt < g.fastest.ms) g.fastest = { id: from, ms: now - g.startAt };
+      g.feed.push({ id: from, kind: 'ok' }); this.reply(from, { t: 'g', k: 'rbres', res: 'ok', pts, first, round: g.roundNo });
+    } else if (d <= Math.max(2, Math.floor(L / 4)) && L >= 4) {
+      g.feed.push({ id: from, kind: 'close' }); this.reply(from, { t: 'g', k: 'rbres', res: 'close', round: g.roundNo });
+    } else {
+      const shown = Chat.clean(raw).slice(0, 28);
+      g.feed.push({ id: from, kind: 'no', x: shown }); this.reply(from, { t: 'g', k: 'rbres', res: 'no', round: g.roundNo });
+    }
+    if (g.feed.length > this.FEED) g.feed = g.feed.slice(-this.FEED);
+    if (g.order.filter(id => this.alive(H, id)).every(id => g.got[id])) this.reveal(H, g); else H.broadcast();
+  },
+  alive(H, id) { const p = H.player(id); return p && p.connected !== false; },
+  reveal(H, g) { g.status = 'reveal'; g.deadline = Date.now() + this.REVEAL_MS; g.event = { kind: 'reveal', id: ++H.seq }; H.broadcast(); },
+  hostTick(H) {
+    const g = H.room.game, now = Date.now();
+    if (g.status === 'play') {
+      if (now >= g.deadline) return this.reveal(H, g);
+      const lv = RB_LV[g.level], frac = (now - g.startAt) / lv.ms;
+      const st = lv.hints.filter(h => frac >= h).length;
+      if (st !== g.stage) { g.stage = st; g.mask = this.maskFor(g.ans, st); g.event = { kind: 'hint', id: ++H.seq }; H.broadcast(); }
+    } else if (g.status === 'reveal' && now >= g.deadline) {
+      g.roundNo++; if (g.roundNo >= g.total) return H.endGame();
+      this.next(H, g); H.broadcast();
+    }
+  },
+  hostPlayerLeft(H) { const g = H.room.game; if (!aliveIds(H).length) return H.endGame(); if (g.status === 'play' && g.order.filter(id => this.alive(H, id)).every(id => g.got[id])) this.reveal(H, g); },
+  publicView(g) {
+    const v = Object.assign({}, g); delete v.fold; delete v.used; delete v.last;
+    if (g.status !== 'reveal') delete v.ans;
+    v.timeLeft = Math.max(0, g.deadline - Date.now()); delete v.deadline; delete v.startAt; return v;
+  },
+  endStat(r) {
+    const g = r.game; if (!g || !g.solved) return '';
+    const c = RB_CATS[g.cat] || RB_CATS.karisik; let s = `${c.i} Konu: <b>${c.name}</b>`;
+    if (g.fastest) { const p = App.pById(g.fastest.id); s += ` • ⚡ En hızlı: <b>${p.avatar} ${esc(p.name)}</b> (${(g.fastest.ms / 1000).toFixed(1)} sn)`; }
+    return s;
+  },
+  playerExtra(p, g) { return `${(g.solved || {})[p.id] || 0}/${g.total} bilmece`; },
+  /* ---- ekran ---- */
+  enter(App) {
+    this.v = { round: -1, localDeadline: 0, lastTick: -1, my: null, sentAt: 0, hintEv: 0 };
+    if (!this._bound) {
+      this._bound = true;
+      const send = () => this.send(App);
+      onTap($('#rbGo'), send);
+      $('#rbIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    }
+    $('#rbIn').value = '';
+  },
+  send(App) {
+    const g = App.room && App.room.game, v = this.v, inp = $('#rbIn'); if (!g || g.id !== 'rebus' || g.status !== 'play' || g.got[Net.myId]) return;
+    const x = inp.value.trim(); if (!x) { Toast.show('Önce bir tahmin yaz ✍️'); return; }
+    if (performance.now() - v.sentAt < 900) return; v.sentAt = performance.now();
+    App.sendIntent({ t: 'g', k: 'rbg', round: g.roundNo, x }); Sound.click(); inp.value = ''; inp.focus();
+  },
+  onNet(App, m) {
+    const g = App.room && App.room.game; if (!g || g.id !== 'rebus' || m.k !== 'rbres' || m.round !== g.roundNo) return;
+    const v = this.v;
+    if (m.res === 'ok') { v.my = { ok: true, pts: m.pts, first: m.first }; Sound.correct(); $('#rbIn').blur(); }
+    else if (m.res === 'close') { Toast.show('🔥 Çok yaklaştın! Yazımı kontrol et'); Sound.star(); const b = $('#rbInRow'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+    else { Sound.wrong(); const b = $('#rbInRow'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+    this.render(App);
+  },
+  partHTML(p) { return p[0] === '#' ? `<span class="rb-part txt">${esc(p.slice(1))}</span>` : `<span class="rb-part">${p}</span>`; },
+  render(App) {
+    const r = App.room, g = r.game, v = this.v, me = Net.myId;
+    if (v.round !== g.roundNo) { v.round = g.roundNo; v.my = null; v.lastTick = -1; if (g.status === 'play') { Sound.myTurn(); $('#rbIn').value = ''; } const c = $('#rbClue'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+    v.localDeadline = performance.now() + g.timeLeft;
+    const reveal = g.status === 'reveal', cat = RB_CATS[g.q.c] || RB_CATS.karisik, got = g.got[me];
+    $('#rbRound').textContent = `🧐 ${Math.min(g.roundNo + 1, g.total)} / ${g.total}`;
+    $('#rbPlayers').innerHTML = chipsHTML(g.order, r, id => { const a = g.got[id]; if (!a) return {}; return { badge: reveal || id === me ? `<span class="badge ok">+${a.pts}</span>` : '<span class="badge done">✓</span>' }; });
+    $('#rbCat').innerHTML = `${cat.i} ${cat.name}${g.q.d === 3 ? ' <i>🌶️ zor</i>' : ''}`;
+    $('#rbClue').className = 'rb-clue' + (g.q.seq ? ' seq' : '') + ([...g.q.parts].length === 1 ? ' one' : '');
+    $('#rbClue').innerHTML = g.q.parts.map(p => this.partHTML(p)).join(g.q.seq ? '' : '<span class="rb-plus">+</span>');
+    const mk = $('#rbMask');
+    if (reveal) { mk.innerHTML = `<b>${esc(g.ans)}</b><small>${esc(g.q.x)}</small>`; mk.className = 'rb-mask ans'; }
+    else if (g.mask) { mk.innerHTML = g.mask.split(' ').map(w => `<span class="rb-w">${[...w].map(ch => ch === '_' ? '<u></u>' : /[\p{L}\p{N}]/u.test(ch) ? `<u class="on">${esc(ch)}</u>` : `<em>${esc(ch)}</em>`).join('')}</span>`).join(''); mk.className = 'rb-mask'; }
+    else { mk.innerHTML = '<small>💡 Harf ipucu birazdan açılacak…</small>'; mk.className = 'rb-mask'; }
+    if (g.event && g.event.id > App.lastEventId) {
+      App.lastEventId = g.event.id;
+      if (g.event.kind === 'hint' && !got) Sound.pop();
+      if (g.event.kind === 'reveal' && !got) Sound.timeout();
+    }
+    $('#rbFeed').innerHTML = g.feed.length ? g.feed.slice().reverse().map(f => { const p = App.pById(f.id); return `<div class="rb-f ${f.kind}"><span>${p.avatar}</span><b>${esc(p.name)}</b>${f.kind === 'ok' ? ' buldu! ✅' : f.kind === 'close' ? ' çok yaklaştı! 🔥' : ': <s>' + esc(f.x) + '</s>'}</div>`; }).join('') : '<div class="rb-f empty">Tahminler burada görünecek 👀</div>';
+    const msg = $('#rbMsg'); msg.className = 'm-msg';
+    if (got) { msg.textContent = reveal ? `🎉 Buldun! +${got.pts}${got.first ? ' ⚡ İlk bulan!' : ''}` : `🎉 Buldun! +${got.pts}${got.first ? ' ⚡ İlk sen buldun!' : ''} — diğerlerini bekle`; msg.classList.add('ok'); }
+    else if (reveal) { msg.textContent = '⏰ Süre doldu — cevap yukarıda!'; msg.classList.add('no'); }
+    else msg.textContent = g.q.seq ? 'Resimlerin anlattığı sözü yaz ✍️' : 'Resimleri birleştir, cevabı yaz ✍️';
+    const lock = reveal || !!got; $('#rbInRow').classList.toggle('off', lock); $('#rbIn').disabled = lock;
+  },
+  loop(App) {
+    const g = App.room.game, v = this.v, remain = g.status === 'play' ? Math.max(0, v.localDeadline - performance.now()) : 0;
+    App.paintTimer('#rbTimer', '#rbTimerTxt', remain, RB_LV[g.level].ms, '⏱ ', 'sn', remain < 10000);
+    const sec = Math.ceil(remain / 1000); if (g.status === 'play' && !g.got[Net.myId] && sec <= 5 && sec > 0 && sec !== v.lastTick) { v.lastTick = sec; Sound.tick(); }
+  }
+};
+
 const GAMES = {
   wordchain: WordChainTR, wordchain_en: WordChainEN, math: MathRace, color: ColorTrap,
-  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, enwords: EnWords, enlisten: EnListen, enspell: EnSpell, ensent: EnSentence, endetect: EnDetect, kelimle: Kelimle, code: CodeBreak, simon: Simon, reflex: Reflex, spy: Spy, tele: Tele,
+  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, rebus: Rebus, enwords: EnWords, enlisten: EnListen, enspell: EnSpell, ensent: EnSentence, endetect: EnDetect, kelimle: Kelimle, code: CodeBreak, simon: Simon, reflex: Reflex, spy: Spy, tele: Tele,
   soon: { id: 'soon', name: 'Yeni Oyun', icon: '🔒', active: false, desc: 'Yakında eklenecek' }
 };
-const GAME_ORDER = ['enwords', 'enlisten', 'enspell', 'ensent', 'endetect', 'kelimle', 'reflex', 'simon', 'code', 'emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
+const GAME_ORDER = ['rebus', 'enwords', 'enlisten', 'enspell', 'ensent', 'endetect', 'kelimle', 'reflex', 'simon', 'code', 'emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
 
 
 /* =====================================================================
@@ -11556,7 +11826,7 @@ const Host = {
   room: null, timer: null, seq: 0,
   init(code, profile) {
     this.room = { code, hostId: Net.myId, version: APP_VERSION, phase: 'room', selectedGame: 'wordchain', rounds: CONFIG.ROUNDS_DEFAULT,
-      opts: { mathLevel: 'kolay', colorLevel: 'kolay', memSize: 'kucuk', raceLen: 'kisa', raceTrack: 'orman', fashTime: 'normal', mazeSize: 'kolay', balloonLevel: 'kolay', cookLevel: 'kolay', cookTime: 'normal', towerLevel: 'kolay', footTime: 'kisa', snakeSpeed: 'normal', snakeTime: 'kisa', puzzleLevel: 'kolay', rhythmSong: 'nese', quizLevel: 'kolay', quizCat: 'karisik', tfLevel: 'kolay', flagLevel: 'kolay', flagMode: 'karisik', kelLen: '5', codeLevel: 'kolay', simonLevel: 'kolay', rxMode: 'karisik', enLevel: 'kolay', enCat: 'karisik', enMode: 'karisik', lsLevel: 'kolay', spLevel: 'kolay', snLevel: 'kolay', edLen: '4' }, players: [mkPlayer(Net.myId, profile)], game: null };
+      opts: { mathLevel: 'kolay', colorLevel: 'kolay', memSize: 'kucuk', raceLen: 'kisa', raceTrack: 'orman', fashTime: 'normal', mazeSize: 'kolay', balloonLevel: 'kolay', cookLevel: 'kolay', cookTime: 'normal', towerLevel: 'kolay', footTime: 'kisa', snakeSpeed: 'normal', snakeTime: 'kisa', puzzleLevel: 'kolay', rhythmSong: 'nese', quizLevel: 'kolay', quizCat: 'karisik', tfLevel: 'kolay', flagLevel: 'kolay', flagMode: 'karisik', kelLen: '5', codeLevel: 'kolay', simonLevel: 'kolay', rxMode: 'karisik', enLevel: 'kolay', enCat: 'karisik', enMode: 'karisik', lsLevel: 'kolay', spLevel: 'kolay', snLevel: 'kolay', edLen: '4', rbLevel: 'orta', rbCat: 'karisik' }, players: [mkPlayer(Net.myId, profile)], game: null };
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 200);
     this.broadcast();
   },
@@ -11785,7 +12055,7 @@ const Friends = {
   }
 };
 
-const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele', 'kelimle', 'code', 'simon', 'reflex', 'entiles', 'endetect'];
+const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele', 'kelimle', 'code', 'simon', 'reflex', 'entiles', 'endetect', 'rebus'];
 const App = {
   profile: null, room: null, screen: null, code: '', lastEventId: 0, popT: null, waitState: null, activeGame: null,
   init() {
