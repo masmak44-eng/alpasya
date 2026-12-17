@@ -2022,7 +2022,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.21.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.22.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -11822,13 +11822,13 @@ const Rebus = {
 
 /* ---------- 5p) DİNO ADASI (açık dünya, gerçekçi 3D dinozorlar) — oyun dosyaları dino/ klasöründen ilk girişte yüklenir ---------- */
 const DinoIsland = {
-  id: 'dino', name: 'Dino Adası', icon: '🦖', desc: 'Gerçekçi 3D dinozorlar, açık dünya ve volkan macerası!', active: true, lang: 'tr', screen: 'dino',
+  id: 'dino', name: 'Dino Adası', icon: '🦖', desc: 'Dinozor ol ve avlan! Ya da korucu olarak adayı keşfet.', active: true, lang: 'tr', screen: 'dino',
   roundsLabel: 'Macera', defaultRounds: 1, roundsMin: 1, roundsMax: 1, noRounds: true, v: {},
   rules() {
-    return `📜 <b>Nasıl oynanır:</b> Cipine bin ve Sisli Ada'yı keşfet! 9 farklı dinozorun fotoğrafını çek, kayıp yumurtaları bul ve volkanın sırrını çöz. Sol çubukla sür, 📷 ile fotoğraf çek, 📯 korna otçulları kaçırır. T-rex ve raptorlardan uzak dur!<br>
+    return `🦖 <b>AVCI MODU:</b> T-rex, Raptor ya da Spinosaurus seç. ISIR ile saldır, 🍖 YE ile leşleri ye, KOŞ ile hızlan, KÜKRE ile korkut. Otçullar karşılık verir; raptor sürüleri, rakip T-rex ve Nehrin Kralı seni bekliyor. Gece, fırtına ve volkan var. Seviye atla, büyü!<br>🚙 <b>Macera modu:</b> Cipine bin ve Sisli Ada'yı keşfet! 9 farklı dinozorun fotoğrafını çek, kayıp yumurtaları bul ve volkanın sırrını çöz. Sol çubukla sür, 📷 ile fotoğraf çek, 📯 korna otçulları kaçırır. T-rex ve raptorlardan uzak dur!<br>
       ⭐ Her dinozor türü için 3 yıldıza kadar fotoğraf puanı. İlerlemen bu cihaza kaydedilir.`;
   },
-  settingsHTML() { return `<div class="adv-note">🦖 Herkes kendi adasını kendi tabletinde keşfeder. İlk girişte dinozor dosyaları (yaklaşık 8 MB) indirilir, sonra internetsiz de açılır.</div>`; },
+  settingsHTML() { return `<div class="adv-note">🦖 Herkes kendi adasını kendi tabletinde keşfeder. İlk girişte dinozor dosyaları (yaklaşık 13 MB) indirilir, sonra internetsiz de açılır.</div>`; },
   bindSettings() {},
   hostInit() { return { id: 'dino', status: 'play' }; },
   hostHandle() {}, hostTick() {},

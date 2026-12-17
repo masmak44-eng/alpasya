@@ -8,7 +8,8 @@
 const T = window.THREE;
 const BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : 'dino/';
 const SAVE_KEY = 'alpasya_dino_v1';
-const MODEL_V = 1;
+const MODEL_V = 2;
+const SND_V = 1;
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -225,12 +226,14 @@ const SPECIES = {
     f: ['Vücudu kemik zırh plakalarıyla kaplıydı — yaşayan bir tank!', 'Kuyruğunun ucundaki topuz çok güçlü bir silahtı.', 'Ot yiyen ama kimsenin bulaşamadığı bir dinozordu.'] },
   galli: { n: 'Gallimimus', tr: 'Gallimimus', e: '🐦', scale: 1, r: 1.0, walk: 2.6, run: 13, type: 'flock', snd: 0.35,
     f: ['Devekuşuna benzeyen, çok hızlı koşan bir dinozor.', 'Saatte 50 km hızla koşabildiği düşünülüyor.', 'Dişsiz bir gagası vardı.'] },
+  spino: { n: 'Spinosaurus', tr: 'Spinosaurus', e: '🐊', scale: 1, r: 2.8, walk: 2.2, run: 8.0, type: 'pack', snd: 1.1,
+    f: ['Bilinen en uzun etçil dinozor: 15 metreyi geçebilirdi!', 'Sırtındaki dev yelkenle tanınır.', 'Timsah gibi uzun çenesiyle balık avlardı; suda yüzebiliyordu.'] },
   ptera: { n: 'Pteranodon', tr: 'Pteranodon', e: '🪽', scale: 1, r: 1.5, walk: 11, run: 15, type: 'flyer', snd: 0.4,
     f: ['Aslında dinozor değil, uçan bir sürüngendir (pterosaur).', 'Kanat açıklığı 6 metreyi geçerdi.', 'Denizden balık yakalayarak beslenirdi.'] },
 };
 const SPAWNS = [
   ['trex', 1, 300, -250, 70], ['raptor', 4, -400, -40, 90], ['triceratops', 4, 60, 120, 110], ['brachio', 3, 210, -110, 90], ['stego', 3, -200, 400, 90],
-  ['parasaur', 5, 120, 30, 120], ['ankylo', 2, 120, 380, 70], ['galli', 7, 260, 180, 130], ['ptera', 4, -560, 120, 160], ['ptera', 2, 230, -20, 120],
+  ['parasaur', 5, 120, 30, 120], ['ankylo', 2, 120, 380, 70], ['galli', 7, 260, 180, 130], ['ptera', 4, -560, 120, 160], ['ptera', 2, 230, -20, 120], ['spino', 1, 120, -60, 40],
 ];
 
 /* ---------------- görevler ---------------- */
@@ -273,7 +276,7 @@ const G = window.DinoWorld = {
     Terrain.build(); this.prog(0.15, 'Arazi oluşturuluyor…'); await tick();
     buildSky(this); buildTerrainMesh(this); buildWater(this); this.prog(0.25, 'Ormanlar büyüyor…'); await tick();
     buildVegetation(this); this.prog(0.4, 'Yapılar kuruluyor…'); await tick();
-    buildSites(this); buildJeep(this); buildEggs(this); buildEffects(this);
+    buildSites(this); buildJeep(this); buildEggs(this); buildEffects(this); buildBlood(this); buildRain(this);
     this.prog(0.45, 'Dinozorlar uyanıyor…');
     await loadModels(this, p => this.prog(0.45 + p * 0.5, 'Dinozorlar uyanıyor… ' + Math.round(p * 100) + '%'));
     spawnDinos(this);
@@ -295,7 +298,7 @@ const G = window.DinoWorld = {
   stop() {
     this.running = false; cancelAnimationFrame(this.raf); window.removeEventListener('resize', this.onResize);
     if (this.unbind) this.unbind(); writeSave(this);
-    Audio_.close();
+    SFX.stopAll(); SFX.ready = false; SFX.loading = false; SFX.bufs = {}; Audio_.close();
     try { this.renderer.dispose(); this.renderer.forceContextLoss && this.renderer.forceContextLoss(); } catch (e) { }
     this.scene && this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     this.root.innerHTML = ''; this.renderer = null; this.scene = null; this.dinos = [];
@@ -310,7 +313,8 @@ const G = window.DinoWorld = {
     this.titleT = 0;
   },
   begin(fresh) {
-    Audio_.init(); Audio_.resume();
+    Audio_.init(); Audio_.resume(); SFX.load();
+    this.play = 'ranger'; this.jeep.obj.visible = true;
     if (fresh) { const al = this.save.album; this.save = newSave(); this.save.album = al; }
     this.save.started = true;
     this.ui.title.classList.remove('show');
@@ -327,19 +331,27 @@ const G = window.DinoWorld = {
     this.t += dt;
     this.fpsT += dt; this.fpsN++;
     if (this.fpsT > 4) { const fps = this.fpsN / this.fpsT; this.fpsT = 0; this.fpsN = 0; this.autoQuality(fps); }
+    if (this.hitStop > 0) { this.hitStop -= dt; dt *= 0.08; }
+    if (this.slowmo > 0) { this.slowmo -= dt; dt *= 0.45; }
+    const hunt = this.play === 'hunter' && (this.mode === 'hunt' || this.mode === 'cut');
     const playing = this.mode === 'drive' || this.mode === 'photo';
     if (this.mode === 'title') { this.titleT += dt; const a = this.titleT * 0.05; this.cam.position.set(Math.cos(a) * 420, 170, Math.sin(a) * 420 + 50); this.cam.lookAt(0, 40, -120); }
     if (playing) { updateJeep(this, dt); }
+    if (hunt) { if (this.mode === 'hunt') updatePlayer(this, dt); updateWorldH(this, dt); }
+    updateBlood(this, dt);
     updateDinos(this, dt);
     updateEggs(this, dt);
     updateEffects(this, dt);
     if (playing) { updateMission(this, dt); }
     if (this.cut) updateCut(this, dt);
     else if (this.mode === 'drive') updateChaseCam(this, dt);
+    else if (hunt) updateDinoCam(this, dt);
     else if (this.mode === 'photo') updatePhotoCam(this, dt);
     updateGrass(this);
     updateSun(this);
     if (playing) updateHUD(this, dt);
+    if (hunt && this.mode === 'hunt') { updateHHUD(this); if (this.save.hunt && (this.t % 1) < dt) H.checkQuest(this); }
+    SFX.listener(this.cam);
     this.renderer.render(this.scene, this.cam);
     if (this.pendingShot) { const f = this.pendingShot; this.pendingShot = null; f(); }
   },
@@ -398,7 +410,7 @@ function buildSky(g) {
   }
 }
 function updateSun(g) {
-  const p = g.mode === 'title' ? g.cam.position : g.jeep.obj.position;
+  const p = g.mode === 'title' ? g.cam.position : g.play === 'hunter' && g.P ? g.P.d.obj.position : g.jeep.obj.position;
   g.sun.position.set(p.x + g.sunDir.x * 200, p.y + g.sunDir.y * 200, p.z + g.sunDir.z * 200); g.sun.target.position.copy(p); g.sun.target.updateMatrixWorld();
   g.sky.position.copy(g.cam.position);
 }
@@ -699,7 +711,7 @@ async function loadModels(g, onp) {
     loader.load(BASE + k + '.glb?v=' + MODEL_V, gl => {
       gl.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.8; if (k === 'ptera') o.material.side = T.DoubleSide; } } });
       g.models[k] = { scene: gl.scene, clips: gl.animations }; done++; onp(done / kinds.length); res();
-    }, undefined, e => rej(new Error('Model indirilemedi: ' + k)));
+    }, undefined, e => { done++; onp(done / kinds.length); console.warn('model yok', k); res(); });
   })));
 }
 function makeDino(g, kind, x, z, opts = {}) {
@@ -725,12 +737,14 @@ function play(d, name, fade = 0.35, once = false) {
 function spawnDinos(g) {
   g.dinos = [];
   SPAWNS.forEach(([k, n, x, z, r]) => {
+    if (!g.models[k]) return;
     for (let i = 0; i < n; i++) {
       let px = x + rand(-r, r) * 0.5, pz = z + rand(-r, r) * 0.5; let tries = 0;
       while ((Terrain.height(px, pz) < 3 || Math.hypot(px - LAKE.x, (pz - LAKE.z) * 1.25) < LAKE.r) && tries++ < 20) { px = x + rand(-r, r); pz = z + rand(-r, r); }
       const d = makeDino(g, k, px, pz, { hx: x, hz: z, hr: r });
       if (k === 'ptera') { d.alt = rand(35, 70); d.state = 'fly'; d.circle = { x, z, r: rand(60, r), w: rand(0.08, 0.16) * (Math.random() < 0.5 ? 1 : -1) }; play(d, Math.random() < 0.5 ? 'fly' : 'glide'); }
       if (k === 'trex') g.rex = d;
+      if (k === 'spino') g.spino = d;
     }
   });
   if (g.save.baby) spawnBaby(g);
@@ -746,15 +760,15 @@ function updateDinos(g, dt) {
   g.frameN = (g.frameN || 0) + 1;
   for (const d of g.dinos) {
     const dist = Math.hypot(d.x - P.x, d.z - P.z), far = dist > 330;
-    d.obj.visible = !far || d.sp.type === 'flyer' || d.sp.type === 'giant';
+    d.obj.visible = !far || d.sp.type === 'flyer' || d.sp.type === 'giant' || d.isPlayer;
     const jd = Math.hypot(d.x - J.x, d.z - J.z);
-    think(g, d, dt, jd, playing);
-    move(g, d, dt);
+    if (g.play === 'hunter') { if (!d.isPlayer) { thinkH(g, d, dt); moveH(g, d, dt); } }
+    else { think(g, d, dt, jd, playing); move(g, d, dt); }
     // animasyon: uzaktakileri daha seyrek güncelle
     d.mixT += dt;
-    const every = dist < 90 ? 1 : dist < 200 ? 2 : 4;
+    const every = d.isPlayer || dist < 90 ? 1 : dist < 200 ? 2 : 4;
     if (d.obj.visible && (g.frameN + d.id) % every === 0) { d.mixer.update(d.mixT); d.mixT = 0; }
-    if (d.onceEnd) { d.onceT += dt; if (d.onceT >= d.onceEnd - 0.05) { d.onceEnd = 0; d.cur = null; } }
+    if (d.onceEnd) { d.onceT += dt; if (d.onceT >= d.onceEnd - 0.05) { d.onceEnd = 0; if (!d.dead && !(d.isPlayer && g.P && g.P.dead)) d.cur = null; } }
   }
 }
 function setTarget(d, x, z) { d.tx = x; d.tz = z; }
@@ -815,7 +829,7 @@ function think(g, d, dt, jd, playing) {
 function roar(g, d, next) {
   d.state = 'roar'; d.next = next; d.timer = (d.acts.roar ? d.acts.roar.getClip().duration : 2) * 0.95; play(d, 'roar', 0.2, true);
   const jd = Math.hypot(d.x - g.jeep.x, d.z - g.jeep.z), vol = clamp(1 - jd / (220 * d.sp.snd), 0, 1);
-  if (d.kind === 'ptera') Audio_.screech(vol); else Audio_.roar(vol, d.sp.snd * d.size);
+  if (SFX.ready) voice(g, d); else if (d.kind === 'ptera') Audio_.screech(vol); else Audio_.roar(vol, d.sp.snd * d.size);
   if (d.sp.type === 'apex' && jd < 80) g.shake = Math.max(g.shake || 0, 0.25 * (1 - jd / 80));
 }
 function inSafe(x, z) { for (const k of ['station', 'hatch', 'heli']) { const s = SITES[k]; if (Math.hypot(x - s.x, z - s.z) < s.r + 6) return true; } return false; }
@@ -856,7 +870,7 @@ function move(g, d, dt) {
   if (d.cur === 'run' && d.acts.run) d.acts.run.timeScale = clamp(d.speed / sp.run, 0.6, 1.4);
   // T-rex adım sarsıntısı
   if (d.kind === 'trex' && !d.isBaby && d.speed > 1) {
-    d.stepT = (d.stepT || 0) + dt * d.speed / 3.2; if (d.stepT > 1) { d.stepT = 0; const jd = Math.hypot(d.x - g.jeep.x, d.z - g.jeep.z); if (jd < 90 && g.mode !== 'title') { Audio_.thud(clamp(1 - jd / 90, 0, 1) * 0.8); g.shake = Math.max(g.shake || 0, 0.12 * (1 - jd / 90)); } }
+    d.stepT = (d.stepT || 0) + dt * d.speed / 3.2; if (d.stepT > 1) { d.stepT = 0; const jd = Math.hypot(d.x - g.jeep.x, d.z - g.jeep.z); if (jd < 90 && g.mode !== 'title') { if (SFX.ready) SFX.play('step_heavy', { pos: d.obj.position, vol: 0.9 }); else Audio_.thud(clamp(1 - jd / 90, 0, 1) * 0.8); g.shake = Math.max(g.shake || 0, 0.12 * (1 - jd / 90)); } }
   }
 }
 function hitPlayer(g, d) {
@@ -1049,13 +1063,13 @@ function updateEffects(g, dt) {
   g.smoke.forEach(s => { s.userData.t = (s.userData.t + dt * (g.erupt ? 0.05 : 0.02)) % 1; const k = s.userData.t; s.position.set(VOLC.x + Math.sin(k * 7 + s.id) * 30 * k, top + k * (g.erupt ? 420 : 200), VOLC.z + k * 120); s.scale.setScalar(40 + k * (g.erupt ? 260 : 140)); s.material.opacity = (g.erupt ? 0.55 : 0.18) * Math.sin(k * Math.PI); });
   if (g.heli && g.mode !== 'cut') { g.heli.userData.rotor.rotation.y += dt * (g.erupt ? 22 : 0.0); }
   if (!g.erupt) return;
-  const J = g.jeep;
+  const J = g.play === 'hunter' && g.P ? { x: g.P.d.x, y: g.P.d.y, z: g.P.d.z, yaw: g.P.d.yaw, hitCd: g.P.inv } : g.jeep;
   g.ash.position.set(J.x, J.y, J.z); const p = g.ash.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * 3; if (y < 0) y += 40; p.setY(i, y); } p.needsUpdate = true;
-  if (Math.random() < dt * 0.25) { Audio_.boom(0.5); g.shake = Math.max(g.shake, 0.3); }
+  if (Math.random() < dt * 0.25) { if (SFX.ready) SFX.play('thunder', { vol: 0.7, rate: 0.6 }); else Audio_.boom(0.5); g.shake = Math.max(g.shake, 0.3); }
   g.craterLight.intensity = 7000 + Math.sin(g.t * 7) * 2500;
   for (const b of g.bombs) {
     if (!b.on) {
-      if (g.mode === 'drive' && Math.random() < dt * 0.35) {
+      if ((g.mode === 'drive' || g.mode === 'hunt') && Math.random() < dt * 0.35) {
         b.on = true; b.t = 0; b.dur = rand(3, 4.2);
         const near = Math.random() < 0.55; const a = rand(0, TAU), r = near ? rand(8, 45) : rand(40, 200);
         b.tx = J.x + Math.sin(J.yaw) * (near ? 25 : 0) + Math.cos(a) * r; b.tz = J.z + Math.cos(J.yaw) * (near ? 25 : 0) + Math.sin(a) * r; b.ty = Terrain.height(b.tx, b.tz);
@@ -1069,7 +1083,8 @@ function updateEffects(g, dt) {
     if (k >= 1) {
       b.on = false; b.m.visible = false; b.ring.visible = false;
       const d = Math.hypot(J.x - b.tx, J.z - b.tz); Audio_.boom(clamp(1 - d / 150, 0.15, 1)); g.shake = Math.max(g.shake, clamp(1 - d / 60, 0, 1) * 0.8);
-      if (d < 4.6 && J.hitCd <= 0 && g.mode === 'drive') { hitPlayer(g, { kind: 'bomb' }); toast(g, '🔥 Ateş taşı çarptı!'); }
+      if (g.mode === 'hunt' && d < 6) { damage(g, g.P.d, g.P.maxHp * 0.22, { kind: null, x: b.tx, z: b.tz }, false); toast(g, '🔥 Ateş taşı çarptı!'); }
+      else if (d < 4.6 && J.hitCd <= 0 && g.mode === 'drive') { hitPlayer(g, { kind: 'bomb' }); toast(g, '🔥 Ateş taşı çarptı!'); }
     }
   }
 }
@@ -1188,6 +1203,26 @@ function injectCSS() {
 .dw-mk small{display:block;font-size:.55rem;background:#0008;border-radius:8px;padding:1px 6px;margin-top:2px}
 .dw-timer{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#c0281a;color:#fff;border-radius:14px;padding:4px 14px;font-weight:900;font-size:clamp(1rem,3.4vh,1.4rem);display:none}
 .dw-timer.show{display:block;animation:pulse 1s infinite}
+.dw-btn.big{font-size:clamp(1.2rem,4vh,1.6rem);padding:14px 28px}
+.dw-hh .hbars{position:absolute;top:12px;left:72px;display:flex;flex-direction:column;gap:5px;width:clamp(160px,30vw,280px)}
+.hb{position:relative;height:14px;border-radius:8px;background:#0008;overflow:hidden;box-shadow:0 2px 6px #0006}.hb i{position:absolute;inset:0 auto 0 0;transition:width .15s}
+.hb span{position:absolute;left:6px;top:-1px;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+.hb.hp{height:18px}.hb.hp i{background:linear-gradient(#ff5a5a,#b01c1c)}.hb.st i{background:linear-gradient(#ffe36a,#d9a400)}.hb.fd i{background:linear-gradient(#8fe36a,#3f9a1c)}
+.hb.boss{height:16px;width:min(60vw,520px);margin:4px auto 0}.hb.boss i{background:linear-gradient(#ff7a3a,#a81010)}
+.dw-hh .hboss{position:absolute;top:78px;left:50%;transform:translateX(-50%);text-align:center;color:#fff;font-weight:900;text-shadow:0 2px 4px #000}
+.dw-hh .hlvl{position:absolute;top:84px;left:72px;color:#fff;font-weight:800;text-shadow:0 2px 4px #000;font-size:.9rem}
+.dw-hh .hlvl .xp{width:120px;height:6px;background:#0007;border-radius:4px;overflow:hidden;margin-top:3px}.dw-hh .hlvl .xp i{display:block;height:100%;background:#7ad7ff}
+.dw-hh .hq{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0009;color:#fff;border-radius:16px;padding:6px 16px;font-weight:700;font-size:clamp(.8rem,2.4vh,1rem);max-width:44vw;text-align:center}
+.dw-hh .hq small{display:block;color:#ffd34d;font-size:.78em}
+.hbtn{position:absolute;right:3vw;bottom:4vh;display:grid;grid-template-columns:auto auto;gap:12px;align-items:end}
+.dw-rb.big{width:clamp(84px,19vh,120px);height:clamp(84px,19vh,120px);font-size:clamp(2.2rem,7vh,3.2rem);background:linear-gradient(150deg,#ff6a5a,#b0201a);color:#fff;grid-row:span 2}
+.dw-rb.eat.glow{background:linear-gradient(150deg,#9ef07a,#3f9a1c);animation:pulse 1s infinite}
+.dw-rb.on{background:#ffd34d}
+.hvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(150,0,0,.85) 100%);opacity:0;transition:opacity .3s}
+.dw-root:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.35) 100%);z-index:5}
+.dw-pickg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}.dw-pk{background:#f3eedf;border-radius:18px;padding:12px;cursor:pointer;border:3px solid transparent}
+.dw-pk:hover{border-color:#ff8a3d}.dw-pk .e{font-size:3rem}.dw-pk b{display:block;font-size:1.15rem}.dw-pk small{color:#776}
+@media (max-width:700px){.dw-pickg{grid-template-columns:1fr}}
 .dw-speed{position:absolute;left:calc(3vw + clamp(120px,28vh,190px) + 14px);bottom:6vh;color:#fff;font-weight:900;font-size:1.3rem;text-shadow:0 2px 4px #000a}
 .dw-speed small{font-size:.6em}
 @media (max-height:520px){.dw-map{top:54px;width:96px;height:96px}.dw-radio{padding:8px 12px 8px 60px;width:min(56vw,560px);bottom:auto;top:52px}.dw-radio .av{font-size:2rem}.dw-radio p{font-size:.82rem}.dw-quest{max-width:46vw}}
@@ -1198,7 +1233,13 @@ function buildUI(g) {
   const ui = g.ui = {}, root = el('div', 'dw-ui', null, g.root);
   ui.root = root;
   ui.load = el('div', 'dw-layer dw-load', '<div class="egg">🥚</div><div class="t"></div><div class="bar"><i></i></div>', root); ui.loadTxt = ui.load.querySelector('.t'); ui.loadBar = ui.load.querySelector('i');
-  ui.title = el('div', 'dw-layer dw-title', `<h1>DİNO ADASI<small>VOLKANIN SIRRI</small></h1><div class="row"><button class="dw-btn go" data-a="cont">▶ Devam Et</button><button class="dw-btn" data-a="new">▶ Maceraya Başla</button><button class="dw-btn" data-a="album">📖 Dino Rehberi</button></div>`, root);
+  ui.title = el('div', 'dw-layer dw-title', `<h1>DİNO ADASI<small>AV VE HAYATTA KALMA</small></h1><div class="row"><button class="dw-btn go big" data-a="hpick">🦖 AVCI MODU</button><button class="dw-btn" data-a="cont">🚙 Korucu: Devam</button><button class="dw-btn" data-a="new">🚙 Korucu Macerası</button><button class="dw-btn" data-a="album">📖 Rehber</button></div>`, root);
+  ui.pick = el('div', 'dw-layer dw-shade', '', root);
+  ui.hhud = el('div', 'dw-hud dw-hh', `<div class="hlvl"></div><div class="hbars"></div><div class="hq"></div><div class="hboss" style="display:none"></div>
+    <div class="dw-joy p"><i></i></div><div class="hbtn p"><button class="dw-rb big bite" data-h="bite">🦷<small>ISIR</small></button><button class="dw-rb" data-h="roar">🗣️<small>KÜKRE</small></button><button class="dw-rb eat" data-h="eat">🍖<small>YE</small></button><button class="dw-rb" data-h="sprint">🏃<small>KOŞ</small></button></div>
+    <div class="dw-map p"><canvas width="200" height="200"></canvas></div><div class="hvig"></div>`, root);
+  ui.hbars = ui.hhud.querySelector('.hbars'); ui.hlvl = ui.hhud.querySelector('.hlvl'); ui.hq = ui.hhud.querySelector('.hq'); ui.hboss = ui.hhud.querySelector('.hboss'); ui.hvig = ui.hhud.querySelector('.hvig');
+  ui.eatBtn = ui.hhud.querySelector('.eat'); ui.hjoy = ui.hhud.querySelector('.dw-joy'); ui.hknob = ui.hjoy.querySelector('i'); ui.hmapC = ui.hhud.querySelector('canvas');
   ui.titleCont = ui.title.querySelector('[data-a=cont]'); ui.titleNew = ui.title.querySelector('[data-a=new]');
   ui.hud = el('div', 'dw-hud', '', root);
   ui.quest = el('div', 'dw-quest', '', ui.hud); ui.hearts = el('div', 'dw-hearts', '', ui.hud); ui.carry = el('div', 'dw-carry', '', ui.hud);
@@ -1232,6 +1273,19 @@ function act(g, a, b) {
   if (a === 'bigmap') showBigMap(g);
   if (a === 'mapclose') u.bigmap.classList.remove('show');
   if (a === 'free') freeRoam(g);
+  if (a === 'hpick') {
+    Audio_.init(); Audio_.resume(); SFX.load();
+    const Hs = g.save.hunt;
+    u.pick.innerHTML = `<div class="dw-card" style="max-width:min(94vw,760px)"><h2>🦖 Dinozorunu Seç</h2><p class="dw-small">Avlan, leş ye, büyü. Raptor sürülerini, rakip T-rex'i ve Nehrin Kralı'nı yen!</p>
+      <div class="dw-pickg">${Object.entries(PLAYABLE).filter(([k]) => g.models[k]).map(([k, p]) => `<div class="dw-pk" data-a="hgo" data-k="${k}"><div class="e">${SPECIES[k].e}</div><b>${p.n}</b><small>${p.d}</small>${Hs && Hs.kind === k ? `<div style="margin-top:6px;font-weight:800;color:#c05a00">▶ Devam: Seviye ${Hs.lvl}, Görev ${Math.min(Hs.qi + 1, HQ.length)}</div>` : ''}</div>`).join('')}</div>
+      <button class="dw-btn" data-a="hpickclose">Geri</button></div>`;
+    u.pick.classList.add('show');
+  }
+  if (a === 'hpickclose') u.pick.classList.remove('show');
+  if (a === 'hgo') { const k = b.dataset.k; g.camH = { yaw: Math.PI }; H.start(g, k, false); g.camH.yaw = g.P.d.yaw; }
+  if (a === 'hrespawn') respawnPlayer(g);
+  if (a === 'hfree') { u.end.classList.remove('show'); g.mode = 'hunt'; g.erupt = false; setEruption(g, false); Audio_.rumble(false); }
+  if (a === 'htitle') { writeSave(g); const root = g.root, o = g.opts; g.stop(); g.start(root, o); }
 }
 function showAlbum(g) {
   const S = g.save; const stars = Object.values(S.album).reduce((a, b) => a + (b.stars || 0), 0);
@@ -1259,7 +1313,7 @@ function drawMapBase() {
 }
 function drawMap(g, cv, full) {
   if (!mapBase) mapBase = drawMapBase();
-  const x = cv.getContext('2d'), W = cv.width, J = g.jeep;
+  const x = cv.getContext('2d'), W = cv.width, J = g.play === 'hunter' && g.P ? g.P.d : g.jeep;
   x.save(); x.clearRect(0, 0, W, W);
   const scale = full ? W / WORLD : W / 420; const cx = full ? 0 : J.x, cz = full ? 0 : J.z;
   const toS = (wx, wz) => [W / 2 + (wx - cx) * scale, W / 2 + (wz - cz) * scale];
@@ -1267,8 +1321,8 @@ function drawMap(g, cv, full) {
   x.font = `${full ? 22 : 18}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
   for (const s of Object.values(SITES)) { const [sx, sz] = toS(s.x, s.z); x.fillText(s.i, sx, sz); if (full) { x.fillStyle = '#fff'; x.font = 'bold 13px sans-serif'; x.fillText(s.name, sx, sz + 18); x.font = '22px sans-serif'; } }
   const [vx, vz] = toS(VOLC.x, VOLC.z); x.fillText('🌋', vx, vz);
-  for (const m of markers(g)) { if (m.i !== '🥚') continue; const [mx, mz] = toS(m.x, m.z); x.fillText('🥚', mx, mz); }
-  if (full) for (const d of g.dinos) { if (!g.save.album[d.kind] || d.sp.type === 'flyer') continue; const [dx, dz] = toS(d.x, d.z); x.fillStyle = d.sp.type === 'apex' || d.sp.type === 'pack' ? '#ff4d4d' : '#ffe066'; x.beginPath(); x.arc(dx, dz, 3, 0, TAU); x.fill(); }
+  for (const m of (g.play === 'hunter' ? [] : markers(g))) { if (m.i !== '🥚') continue; const [mx, mz] = toS(m.x, m.z); x.fillText('🥚', mx, mz); }
+  if (full) for (const d of g.dinos) { if ((!g.save.album[d.kind] && g.play !== 'hunter') || d.sp.type === 'flyer' || d.isPlayer || d.dead) continue; const [dx, dz] = toS(d.x, d.z); x.fillStyle = d.sp.type === 'apex' || d.sp.type === 'pack' ? '#ff4d4d' : '#ffe066'; x.beginPath(); x.arc(dx, dz, 3, 0, TAU); x.fill(); }
   // oyuncu oku
   const [px, pz] = toS(J.x, J.z); x.translate(px, pz); x.rotate(-J.yaw + Math.PI); x.fillStyle = '#ff3b30'; x.strokeStyle = '#fff'; x.lineWidth = 2;
   x.beginPath(); x.moveTo(0, -9); x.lineTo(7, 8); x.lineTo(0, 4); x.lineTo(-7, 8); x.closePath(); x.fill(); x.stroke();
@@ -1309,29 +1363,540 @@ function letterbox(g, on) { g.ui.lbT.classList.toggle('on', on); g.ui.lbB.classL
 /* ---------------- giriş ---------------- */
 function bindInput(g) {
   const inp = g.input = { thr: 0, steer: 0, camYaw: 0, camPitch: 0, lookYaw: 0, lookPitch: 0, zoom: 0.2, dragging: false, keys: {} };
-  const joy = g.ui.joy, knob = g.ui.knob; let jid = null, jc = null;
-  const joyMove = (x, y) => { const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = (x - (r.left + R)) / R, dy = (y - (r.top + R)) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } knob.style.transform = `translate(${dx * R * 0.6}px,${dy * R * 0.6}px)`; inp.steer = dx; inp.thr = clamp(-dy * 1.25, -1, 1); if (Math.abs(inp.thr) < 0.12) inp.thr = 0; };
-  const joyEnd = () => { jid = null; knob.style.transform = ''; inp.steer = 0; inp.thr = 0; };
-  joy.addEventListener('pointerdown', e => { Audio_.resume(); jid = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e.clientX, e.clientY); e.preventDefault(); });
-  joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e.clientX, e.clientY); });
-  joy.addEventListener('pointerup', e => { if (e.pointerId === jid) joyEnd(); }); joy.addEventListener('pointercancel', joyEnd);
+  inp.mx = 0; inp.my = 0; inp.sprint = false; inp.eat = false;
+  let jid = null;
+  [[g.ui.joy, g.ui.knob], [g.ui.hjoy, g.ui.hknob]].forEach(([joy, knob]) => {
+    const joyMove = (x, y) => { const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = (x - (r.left + R)) / R, dy = (y - (r.top + R)) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } knob.style.transform = `translate(${dx * R * 0.6}px,${dy * R * 0.6}px)`; inp.steer = dx; inp.thr = clamp(-dy * 1.25, -1, 1); if (Math.abs(inp.thr) < 0.12) inp.thr = 0; inp.mx = dx; inp.my = dy; };
+    const joyEnd = () => { jid = null; knob.style.transform = ''; inp.steer = 0; inp.thr = 0; inp.mx = 0; inp.my = 0; };
+    joy.addEventListener('pointerdown', e => { Audio_.resume(); jid = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e.clientX, e.clientY); e.preventDefault(); });
+    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e.clientX, e.clientY); });
+    joy.addEventListener('pointerup', e => { if (e.pointerId === jid) joyEnd(); }); joy.addEventListener('pointercancel', joyEnd);
+  });
+  g.ui.hhud.querySelectorAll('[data-h]').forEach(b => {
+    const a = b.dataset.h;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); Audio_.resume(); try { b.setPointerCapture(e.pointerId); } catch (er) { } if (a === 'sprint') { inp.sprint = true; b.classList.add('on'); } else if (a === 'eat') inp.eat = true; else hAction(g, a); });
+    const up = () => { if (a === 'sprint') { inp.sprint = false; b.classList.remove('on'); } if (a === 'eat') inp.eat = false; };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  });
   // kamera sürükleme (boş alanda)
   const cv = g.renderer.domElement; let did = null, lx = 0, ly = 0;
   const pd = e => { if (did != null) return; did = e.pointerId; lx = e.clientX; ly = e.clientY; inp.dragging = true; Audio_.resume(); };
   const pm = e => { if (e.pointerId !== did) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
     if (g.mode === 'photo') { const k = (1 - inp.zoom * 0.8) * 0.005; inp.lookYaw -= dx * k; inp.lookPitch = clamp(inp.lookPitch - dy * k, -0.6, 0.8); }
+    else if (g.play === 'hunter' && g.camH) { g.camH.yaw -= dx * 0.006; inp.camPitch = clamp(inp.camPitch + dy * 0.004, -0.4, 1.4); }
     else { inp.camYaw -= dx * 0.006; inp.camPitch = clamp(inp.camPitch + dy * 0.004, -0.35, 1.2); } };
   const pu = e => { if (e.pointerId === did) { did = null; inp.dragging = false; } };
   cv.addEventListener('pointerdown', pd); window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu); window.addEventListener('pointercancel', pu);
   g.ui.zoom.addEventListener('input', () => inp.zoom = +g.ui.zoom.value);
-  const kd = e => { const k = e.key.toLowerCase(); inp.keys[k] = true; keyApply(); if (k === ' ' && g.mode === 'photo') takePhoto(g); if (k === 'c' && (g.mode === 'drive' || g.mode === 'photo')) act(g, g.mode === 'drive' ? 'photo' : 'photoexit'); if (k === 'h') act(g, 'horn'); };
-  const ku = e => { inp.keys[e.key.toLowerCase()] = false; keyApply(); };
-  const keyApply = () => { if (jid != null) return; const K = inp.keys; inp.thr = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0); inp.steer = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0); };
+  const kd = e => { const k = e.key.toLowerCase(); inp.keys[k] = true; keyApply();
+    if (g.play === 'hunter') { if (k === ' ' || k === 'f') hAction(g, 'bite'); if (k === 'r') hAction(g, 'roar'); if (k === 'shift') inp.sprint = true; if (k === 'e') inp.eat = true; } if (k === ' ' && g.mode === 'photo') takePhoto(g); if (k === 'c' && (g.mode === 'drive' || g.mode === 'photo')) act(g, g.mode === 'drive' ? 'photo' : 'photoexit'); if (k === 'h') act(g, 'horn'); };
+  const ku = e => { const k = e.key.toLowerCase(); inp.keys[k] = false; keyApply(); if (k === 'shift') inp.sprint = false; if (k === 'e') inp.eat = false; };
+  const keyApply = () => { if (jid != null) return; const K = inp.keys; inp.thr = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0); inp.steer = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0); inp.mx = inp.steer; inp.my = -inp.thr; };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   const vis = () => { if (document.hidden) { Audio_.stopEngine(); writeSave(g); } };
   document.addEventListener('visibilitychange', vis);
   const autosave = setInterval(() => writeSave(g), 15000);
   g.unbind = () => { window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); window.removeEventListener('pointercancel', pu); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); clearInterval(autosave); };
 }
-G._dbg = { Terrain, SITES, SPECIES, CH, takePhoto, nextChapter, endScene };
+/* ================================================================
+   ÖRNEK TABANLI 3B SES (dino/snd/*.mp3)
+   ================================================================ */
+const SND_LIST = ['trex_roar', 'trex_roar2', 'trex_growl', 'trex_breath', 'spino_roar', 'raptor_screech', 'raptor_call', 'raptor_hiss', 'tri_bellow', 'brachio_call',
+  'para_honk', 'galli_squawk', 'herb_grunt', 'ptera_screech', 'hurt_big', 'hurt_small', 'death_big', 'bite_snap', 'bite_flesh', 'bone_crunch', 'tear', 'impact',
+  'step_heavy', 'step_mid', 'step_light', 'body_fall', 'whoosh', 'splash', 'amb_day', 'amb_night', 'amb_rain', 'thunder', 'drums'];
+const VOICE = { trex: ['trex_roar', 'trex_roar2'], spino: ['spino_roar'], raptor: ['raptor_screech', 'raptor_call'], triceratops: ['tri_bellow'], brachio: ['brachio_call'],
+  parasaur: ['para_honk'], galli: ['galli_squawk'], stego: ['herb_grunt', 'tri_bellow'], ankylo: ['herb_grunt'], ptera: ['ptera_screech'] };
+const SFX = {
+  bufs: {}, loops: {},
+  async load() {
+    const c = Audio_.ctx; if (!c || this.loading) return; this.loading = true;
+    await Promise.all(SND_LIST.map(async n => {
+      try { const r = await fetch(BASE + 'snd/' + n + '.mp3?v=' + SND_V); const ab = await r.arrayBuffer(); this.bufs[n] = await new Promise((res, rej) => c.decodeAudioData(ab, res, rej)); } catch (e) { }
+    }));
+    this.ready = true;
+  },
+  has(n) { return !!this.bufs[n]; },
+  listener(cam) {
+    const c = Audio_.ctx; if (!c) return; const L = c.listener, p = cam.position, f = new T.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), u = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+    if (L.positionX) { const t = c.currentTime; L.positionX.setValueAtTime(p.x, t); L.positionY.setValueAtTime(p.y, t); L.positionZ.setValueAtTime(p.z, t); L.forwardX.setValueAtTime(f.x, t); L.forwardY.setValueAtTime(f.y, t); L.forwardZ.setValueAtTime(f.z, t); L.upX.setValueAtTime(u.x, t); L.upY.setValueAtTime(u.y, t); L.upZ.setValueAtTime(u.z, t); }
+    else { L.setPosition(p.x, p.y, p.z); L.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); }
+  },
+  play(n, o = {}) {
+    const c = Audio_.ctx, b = this.bufs[n]; if (!c || !b) return null;
+    const src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = (o.rate || 1) * (o.var === false ? 1 : rand(0.94, 1.06));
+    const g = c.createGain(); g.gain.value = o.vol ?? 1; src.connect(g);
+    if (o.pos) {
+      const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 12; p.maxDistance = 2000; p.rolloffFactor = o.roll || 1.1;
+      if (p.positionX) { p.positionX.value = o.pos.x; p.positionY.value = o.pos.y; p.positionZ.value = o.pos.z; } else p.setPosition(o.pos.x, o.pos.y, o.pos.z);
+      g.connect(p); p.connect(Audio_.master);
+    } else g.connect(Audio_.master);
+    src.start(c.currentTime + (o.delay || 0)); return src;
+  },
+  loop(n, vol, fadeT = 2) {
+    const c = Audio_.ctx, b = this.bufs[n]; if (!c || !b) return;
+    let L = this.loops[n];
+    if (!L) { const src = c.createBufferSource(); src.buffer = b; src.loop = true; const g = c.createGain(); g.gain.value = 0.0001; src.connect(g); g.connect(Audio_.master); src.start(); L = this.loops[n] = { src, g, v: 0 }; }
+    if (Math.abs(L.v - vol) > 0.01) { L.v = vol; L.g.gain.setTargetAtTime(Math.max(0.0001, vol), c.currentTime, fadeT / 3); }
+  },
+  stopAll() { Object.values(this.loops).forEach(L => { try { L.src.stop(); } catch (e) { } }); this.loops = {}; },
+};
+function voice(g, d, kind = 'roar') {
+  const names = VOICE[d.kind] || ['herb_grunt'];
+  const n = names[Math.floor(Math.random() * names.length)], small = d.size < 0.5;
+  const big = { trex: 1, spino: 1, brachio: 1.3, triceratops: 0.8, stego: 0.7, ankylo: 0.7, parasaur: 0.7 }[d.kind] || 0.4;
+  if (SFX.has(n)) SFX.play(n, { pos: d.obj.position, vol: 1.0, rate: small ? 1.7 : (1 / Math.max(0.75, d.size)) ** 0.25, ref: 18 * big + 6 });
+  else if (d.kind === 'ptera' || d.kind === 'raptor' || d.kind === 'galli') Audio_.screech(0.6); else Audio_.roar(0.7, big);
+}
+
+/* ================================================================
+   AVCI MODU
+   ================================================================ */
+const COMBAT = {
+  trex: { hp: 1100, dmg: 135, reach: 5.2, arc: 0.95, cd: 1.15, armor: 0.15, role: 'boss', food: 380 },
+  spino: { hp: 1000, dmg: 115, reach: 6.0, arc: 0.8, cd: 1.0, armor: 0.1, role: 'boss', food: 340 },
+  raptor: { hp: 220, dmg: 36, reach: 1.9, arc: 1.1, cd: 0.55, armor: 0, role: 'pack', food: 70 },
+  triceratops: { hp: 700, dmg: 95, reach: 4.5, arc: 0.7, cd: 1.6, armor: 0.25, role: 'charge', food: 300 },
+  ankylo: { hp: 820, dmg: 110, reach: 5.2, arc: 1.4, cd: 1.8, armor: 0.55, role: 'whip', food: 260 },
+  stego: { hp: 520, dmg: 80, reach: 5.6, arc: 1.4, cd: 1.6, armor: 0.2, role: 'whip', food: 230 },
+  parasaur: { hp: 340, dmg: 0, reach: 0, arc: 0, cd: 9, armor: 0, role: 'prey', food: 200 },
+  galli: { hp: 95, dmg: 0, reach: 0, arc: 0, cd: 9, armor: 0, role: 'prey', food: 70 },
+  brachio: { hp: 2800, dmg: 170, reach: 7, arc: 1.2, cd: 2.4, armor: 0.3, role: 'stomp', food: 900 },
+  ptera: { hp: 60, dmg: 0, reach: 0, arc: 0, cd: 9, armor: 0, role: 'prey', food: 30 },
+};
+const PLAYABLE = {
+  trex: { n: 'T-rex', d: 'Güçlü ısırık, yavaş ama ezici. Adanın kralı olmaya aday!', walk: 2.8, run: 8.8, cam: 15, ch: 'Kral ısırığı' },
+  raptor: { n: 'Raptor', d: 'Çok hızlı ve çevik. Sıçrayarak saldırır ama kırılgan.', walk: 3.2, run: 12.5, cam: 6.5, ch: 'Sıçrayış' },
+  spino: { n: 'Spinosaurus', d: 'Dev ve uzun çeneli. Suda da rakipsiz!', walk: 2.6, run: 8.2, cam: 17, ch: 'Nehir çenesi' },
+};
+const HQ = [
+  { id: 'h1', t: 'İlk Av', d: 'Bir otçulu avla', need: 1, key: 'killsHerb' },
+  { id: 'h2', t: 'Ziyafet', d: '150 birim et ye', need: 150, key: 'eaten' },
+  { id: 'h3', t: 'Raptor Avcısı', d: '3 raptor yen', need: 3, key: 'killsRaptor' },
+  { id: 'h4', t: 'Büyüme Çağı', d: 'Seviye 4\'e ulaş', need: 4, key: 'lvl' },
+  { id: 'h5', t: 'Zırhlı Dev', d: 'Bir triceratops ya da ankylosaurus yen', need: 1, key: 'killsTank' },
+  { id: 'h6', t: 'Rakip T-rex', d: 'Kuzeydoğunun hükümdarını yen', need: 1, key: 'killsRex', boss: 'trex' },
+  { id: 'h7', t: 'Nehrin Kralı', d: 'Göldeki dev Spinosaurus\'u yen', need: 1, key: 'killsSpino', boss: 'spino' },
+  { id: 'h8', t: 'Ateş ve Kül', d: 'Volkan patlarken 3 dakika hayatta kal', need: 180, key: 'surv' },
+];
+const LVL_XP = [0, 120, 300, 560, 900, 1350, 1900];
+function newHunt(kind) { return { kind, lvl: 1, xp: 0, stats: { killsHerb: 0, eaten: 0, killsRaptor: 0, killsTank: 0, killsRex: 0, killsSpino: 0, surv: 0, kills: 0 }, qi: 0, best: 0 }; }
+
+const H = {
+  start(g, kind, fresh) {
+    const S = g.save; if (fresh || !S.hunt || S.hunt.kind !== kind) S.hunt = newHunt(kind);
+    g.play = 'hunter'; g.mode = 'hunt'; g.ui.title.classList.remove('show'); g.ui.pick.classList.remove('show');
+    g.jeep.obj.visible = false; g.eggs.forEach(E => E.gr.visible = false); g.heli.visible = true;
+    // oyuncu dinozoru
+    const spawn = { trex: [60, 240], raptor: [-150, 240], spino: [150, 120] }[kind];
+    const d = makeDino(g, kind, spawn[0], spawn[1], { size: 1 }); d.isPlayer = true; d.yaw = Math.PI; g.player = d;
+    const P = g.P = { d, kind, hp: 1, maxHp: 1, st: 100, food: 80, atkT: 0, pend: null, eatT: 0, roarCd: 0, dead: false, inv: 0, pounce: 0, hurtT: 0, comboT: 0, lastHitBy: null };
+    this.applyLevel(g, true);
+    g.dinos.forEach(o => { if (o !== d) initCombat(o); });
+    if (g.rex) { g.rex.boss = 'trex'; g.rex.hp = g.rex.maxHp = COMBAT.trex.hp * 1.15; g.rex.size = 1.08; g.rex.obj.scale.setScalar(1.08); }
+    if (g.spino) { g.spino.boss = 'spino'; g.spino.hp = g.spino.maxHp = COMBAT.spino.hp * 1.25; }
+    g.ui.hhud.classList.add('show'); g.ui.hud.classList.remove('show');
+    g.clock = S.hunt.clock ?? 0.3; g.storm = 0; g.stormT = rand(120, 240);
+    g.erupt = false; setEruption(g, false); Audio_.rumble(false);
+    hRadio(g, `Sen bir ${PLAYABLE[kind].n}'sın! Avlan, ye, büyü ve adanın en güçlüsü ol. 🦷 ile ısır, 🍖 ile leş ye, 🏃 ile koş. Açlık çubuğunu dolu tut!`);
+    this.questUI(g); writeSave(g);
+  },
+  applyLevel(g, full) {
+    const P = g.P, Hs = g.save.hunt, base = COMBAT[P.kind];
+    const size = 0.58 + (Hs.lvl - 1) * 0.08; P.size = Math.min(1.06, size);
+    P.d.size = P.size; P.d.obj.scale.setScalar(P.size);
+    const old = P.maxHp; P.maxHp = base.hp * (0.55 + Hs.lvl * 0.12) * (P.kind === 'raptor' ? 1.3 : 1); P.dmg = base.dmg * (0.6 + Hs.lvl * 0.1);
+    P.hp = full ? P.maxHp : Math.min(P.maxHp, P.hp + (P.maxHp - old));
+  },
+  addXP(g, n) {
+    const Hs = g.save.hunt; Hs.xp += n;
+    while (Hs.lvl < LVL_XP.length && Hs.xp >= LVL_XP[Hs.lvl]) { Hs.lvl++; this.applyLevel(g, false); g.P.hp = g.P.maxHp; flash(g, 'rgba(255,220,80,0.45)'); toast(g, `⬆️ BÜYÜDÜN! Seviye ${Hs.lvl} — daha güçlü ve iri!`); voice(g, g.P.d); Audio_.ding(1.2); }
+  },
+  questUI(g) {
+    const Hs = g.save.hunt, q = HQ[Hs.qi];
+    if (!q) { g.ui.hq.innerHTML = '<small>Tüm görevler tamam</small>👑 Adanın Kralı sensin!'; return; }
+    const v = q.key === 'lvl' ? Hs.lvl : Hs.stats[q.key] || 0;
+    const h = `<small>Görev ${Hs.qi + 1}/${HQ.length}: ${q.t}</small>${q.d} <b>${Math.min(Math.floor(v), q.need)}/${q.need}</b>`;
+    if (g.ui._hq !== h) { g.ui.hq.innerHTML = h; g.ui._hq = h; }
+  },
+  checkQuest(g) {
+    const Hs = g.save.hunt, q = HQ[Hs.qi]; if (!q) return;
+    const v = q.key === 'lvl' ? Hs.lvl : Hs.stats[q.key] || 0;
+    if (q.id === 'h8' && !g.erupt) { startEruptionH(g); }
+    if (v >= q.need) {
+      Hs.qi++; Audio_.ding(1.3); flash(g, 'rgba(255,230,120,0.4)'); this.addXP(g, 150);
+      const n = HQ[Hs.qi];
+      if (q.id === 'h8') { winH(g); return; }
+      toast(g, `⭐ Görev tamam: ${q.t}!`);
+      if (n) setTimeout(() => G.running && hRadio(g, ({ h2: 'Karnını doyurmak güç verir. Leşlerin yanına git ve 🍖 düğmesine basılı tut.', h3: 'Ormanda raptor sürüsü var. Hızlılar ve beraber saldırırlar, dikkat!', h4: 'Yedikçe büyüyorsun. Büyüdükçe daha çok can ve daha güçlü ısırık!', h5: 'Zırhlı otçullar kolay lokma değil: triceratops boynuzuyla hücum eder, ankylosaurus kuyruk topuzuyla vurur!', h6: 'Kuzeydoğuda dev bir T-rex hüküm sürüyor. Onu yenersen bölge senin! Önce iyice büyü.', h7: 'Göldeki Spinosaurus sudan çıkıp saldırır. Gölün kralını alt et!', h8: 'Yer sarsılıyor… VOLKAN PATLIYOR! Ateş taşlarından kaç ve 3 dakika hayatta kal!' })[n.id] || n.d), 1500);
+      writeSave(g);
+    }
+    this.questUI(g);
+  },
+};
+function initCombat(d) {
+  const C = COMBAT[d.kind]; if (!C) return; d.hp = d.maxHp = C.hp * d.size; d.dead = false; d.meat = C.food * d.size; d.aggro = null; d.aggroT = 0; d.fightCd = rand(0, 1); d.hurtT = 0;
+}
+function startEruptionH(g) { g.erupt = true; g.eruptT = 180; setEruption(g, true); Audio_.rumble(true); Audio_.boom(1); g.shake = 1.2; g.dinos.forEach(d => { if (!d.dead && !d.isPlayer && COMBAT[d.kind].role !== 'boss') { d.state = 'flee'; d.flee = 999; setTarget(d, d.x + rand(-80, 80), Math.min(HALF - 120, d.z + 320)); } }); }
+function winH(g) {
+  const Hs = g.save.hunt; g.mode = 'cut'; Audio_.rumble(false);
+  g.ui.end.innerHTML = `<div class="dw-card"><div class="dw-big">👑</div><h2>Adanın Kralı!</h2><p>Volkanın gazabından bile sağ çıktın. Sisli Ada artık senin bölgen.</p>
+    <div class="dw-stats"><span>🦴 <b>${Hs.stats.kills}</b> av</span><span>🍖 <b>${Math.round(Hs.stats.eaten)}</b> et</span><span>⬆️ Seviye <b>${Hs.lvl}</b></span></div>
+    <button class="dw-btn go" data-a="hfree">🌋 Serbest Av</button><button class="dw-btn" data-a="htitle">🏠 Ana Menü</button></div>`;
+  g.ui.end.classList.add('show'); Audio_.ding(1.5); writeSave(g);
+}
+let hRadioT = 0;
+function hRadio(g, msg) { const r = g.ui.radio; r.querySelector('b').textContent = '🦖 Doğanın Sesi'; r.querySelector('p').textContent = msg; r.classList.add('show'); clearTimeout(hRadioT); hRadioT = setTimeout(() => r.classList.remove('show'), 8000 + msg.length * 40); }
+
+/* ---- oyuncu kontrolü ---- */
+function updatePlayer(g, dt) {
+  const P = g.P, d = P.d, inp = g.input, sp = PLAYABLE[P.kind], C = COMBAT[P.kind], Hs = g.save.hunt;
+  if (P.dead) { P.deadT += dt; return; }
+  P.atkT -= dt; P.roarCd -= dt; P.inv -= dt; P.hurtT -= dt;
+  // açlık / dayanıklılık
+  const sprint = inp.sprint && P.st > 2 && (Math.abs(inp.mx) + Math.abs(inp.my) > 0.2);
+  P.st = clamp(P.st + (sprint ? -20 : 13) * dt, 0, 100);
+  P.food = Math.max(0, P.food - dt * (0.45 + (sprint ? 0.5 : 0)));
+  if (P.food <= 0) { P.hp -= dt * P.maxHp * 0.012; if (!g._starve || g.t - g._starve > 8) { g._starve = g.t; toast(g, '🍖 Çok açsın! Bir şeyler avla ve ye!'); } }
+  else if (P.food > 50) P.hp = Math.min(P.maxHp, P.hp + dt * P.maxHp * 0.006);
+  if (P.hp <= 0) return killPlayer(g);
+  // hareket (kameraya göre)
+  let mx = inp.mx, my = inp.my; const m = Math.hypot(mx, my);
+  const busy = d.onceEnd && (d.cur === 'bite' || d.cur === 'roar' || d.cur === 'hit');
+  let want = 0;
+  if (m > 0.12 && !P.eating) {
+    const camYaw = g.camH.yaw; const ang = Math.atan2(mx, -my) + camYaw;
+    d.yaw += clamp(angDiff(d.yaw, ang), -dt * (P.kind === 'raptor' ? 6 : 2.6), dt * (P.kind === 'raptor' ? 6 : 2.6));
+    want = (sprint ? sp.run : sp.walk * 1.25) * Math.min(1, m) * (0.75 + P.size * 0.3);
+    if (busy) want *= 0.35;
+  }
+  if (P.pounce > 0) { P.pounce -= dt; want = sp.run * 1.6; }
+  d.speed = lerp(d.speed, want, 1 - Math.exp(-dt * (want > d.speed ? 3 : 5)));
+  let nx = d.x + Math.sin(d.yaw) * d.speed * dt, nz = d.z + Math.cos(d.yaw) * d.speed * dt;
+  if (Terrain.height(nx, nz) < 0.2 || Math.abs(nx) > HALF - 30 || Math.abs(nz) > HALF - 30) { nx = d.x; nz = d.z; }
+  if (Terrain.normal(nx, nz).y < 0.55 && Terrain.height(nx, nz) > Terrain.height(d.x, d.z)) { nx = d.x; nz = d.z; }
+  // ağaçlar
+  const rr0 = C.reach * 0.35 * P.size + 0.6;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+    const list = g.colliders.get((Math.floor(nx / 24) + a) + ',' + (Math.floor(nz / 24) + b)); if (!list) continue;
+    for (const c of list) { const dx = nx - c.x, dz = nz - c.z, dd = Math.hypot(dx, dz), rr = c.r * 0.6 + rr0; if (dd < rr && dd > 0.001) { nx = c.x + dx / dd * rr; nz = c.z + dz / dd * rr; } }
+  }
+  d.x = nx; d.z = nz;
+  // yemek
+  if (inp.eat && !busy) {
+    const c = nearestCarcass(g, d);
+    if (c) { P.eating = c; d.yaw += clamp(angDiff(d.yaw, Math.atan2(c.x - d.x, c.z - d.z)), -dt * 3, dt * 3); eatTick(g, c, dt); }
+    else { P.eating = null; if (!g._noMeat || g.t - g._noMeat > 3) { g._noMeat = g.t; toast(g, '🍖 Yakında yenecek leş yok. Önce avlan!'); } }
+  } else P.eating = null;
+  // poz
+  d.y = lerp(d.y, Terrain.height(d.x, d.z), 1 - Math.exp(-dt * 12));
+  d.obj.position.set(d.x, d.y, d.z); d.obj.rotation.y = d.yaw;
+  if (!d.onceEnd) {
+    if (P.eating) play(d, 'tear', 0.3);
+    else if (d.speed > sp.walk * 1.5) play(d, 'run', 0.25);
+    else if (d.speed > 0.3) play(d, 'walk', 0.3);
+    else play(d, 'idle', 0.4);
+    if (d.cur === 'walk') d.acts.walk.timeScale = clamp(d.speed / (sp.walk * (0.75 + P.size * 0.3)), 0.7, 1.7);
+    if (d.cur === 'run') d.acts.run.timeScale = clamp(d.speed / (sp.run * (0.75 + P.size * 0.3)) * 1.1, 0.7, 1.5);
+  }
+  // adım sesleri
+  if (d.speed > 0.6) { d.stepT = (d.stepT || 0) + dt * d.speed / (P.kind === 'raptor' ? 1.4 : 3.2 * P.size); if (d.stepT > 1) { d.stepT = 0; SFX.play(P.kind === 'raptor' ? 'step_light' : P.size > 0.8 ? 'step_heavy' : 'step_mid', { vol: P.kind === 'raptor' ? 0.35 : 0.6, rate: 1.1 - P.size * 0.15 }); if (P.kind !== 'raptor' && P.size > 0.8) g.shake = Math.max(g.shake, 0.08); } }
+  // bekleyen ısırık vuruşu
+  if (P.pend) { P.pend.t -= dt; if (P.pend.t <= 0) { resolveBite(g, d, P.pend.dmg, P.pend.reach, P.pend.arc, true); P.pend = null; } }
+  if (P.pounce > 0 && P.pounceHit !== true) { const tgt = targetInFront(g, d, 2.2 + 1.5, 0.9); if (tgt) { P.pounceHit = true; damage(g, tgt, P.dmg * 1.8, d, true); SFX.play('bite_flesh', { pos: tgt.obj.position }); } }
+  Hs.best = Math.max(Hs.best, Hs.lvl);
+}
+function hAction(g, a) {
+  const P = g.P; if (!P || P.dead || g.mode !== 'hunt') return; const d = P.d, C = COMBAT[P.kind];
+  if (a === 'bite' && P.atkT <= 0) {
+    P.atkT = C.cd * (P.kind === 'raptor' ? 1 : 1.0); play(d, 'bite', 0.08, true); d.acts.bite.timeScale = P.kind === 'raptor' ? 1.5 : 1.15;
+    SFX.play('whoosh', { vol: 0.4, rate: 1.4 - P.size * 0.4 });
+    setTimeout(() => G.running && SFX.play('bite_snap', { pos: d.obj.position, vol: 0.9, rate: 1.2 - P.size * 0.35 }), 260);
+    P.pend = { t: P.kind === 'raptor' ? 0.16 : 0.3, dmg: P.dmg, reach: C.reach * P.size + 1.2, arc: C.arc };
+    // raptor: koşarken ısırık = sıçrayış
+    if (P.kind === 'raptor' && d.speed > 7 && P.st > 25) { P.st -= 25; P.pounce = 0.45; P.pounceHit = false; SFX.play('raptor_hiss', { vol: 0.6 }); }
+  }
+  if (a === 'roar' && P.roarCd <= 0) {
+    P.roarCd = 7; play(d, 'roar', 0.2, true); voice(g, d); g.shake = Math.max(g.shake, 0.3 * P.size);
+    g.dinos.forEach(o => { if (o === d || o.dead || o.kind === 'ptera') return; const dist = Math.hypot(o.x - d.x, o.z - d.z), R = COMBAT[o.kind];
+      if (dist < 45 * P.size && (R.role === 'prey' || (R.role === 'pack' && P.size > 0.85) || (R.role !== 'boss' && o.hp < o.maxHp * 0.5))) { scare(g, o, d.x, d.z); o.flee = rand(4, 7); o.aggro = null; } });
+  }
+}
+function targetInFront(g, d, reach, arc) {
+  let best = null, bd = 1e9; const fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
+  for (const o of g.dinos) {
+    if (o === d || o.dead || o.kind === 'ptera' && o.y - Terrain.height(o.x, o.z) > 6) continue;
+    const dx = o.x - d.x, dz = o.z - d.z, dist = Math.hypot(dx, dz) - o.sp.r * o.size * 0.8; if (dist > reach) continue;
+    // kafa önde: uzun hayvanlarda gövde ortasından da kontrol
+    const ang = Math.acos(clamp((dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1), -1, 1)); if (ang > arc) continue;
+    if (dist < bd) { bd = dist; best = o; }
+  }
+  return best;
+}
+function resolveBite(g, d, dmg, reach, arc, byPlayer) {
+  const o = targetInFront(g, d, reach + (byPlayer ? d.sp.r * d.size * 0.6 : 0), arc);
+  if (!o) return false;
+  damage(g, o, dmg * rand(0.85, 1.15), d, byPlayer);
+  SFX.play(o.hp <= 0 ? 'bone_crunch' : 'bite_flesh', { pos: o.obj.position, vol: 1 });
+  if (byPlayer) { g.hitStop = 0.07; g.shake = Math.max(g.shake, 0.35); }
+  return true;
+}
+function damage(g, o, amount, from, byPlayer) {
+  if (o.dead) return; const C = COMBAT[o.kind] || {};
+  if (o.isPlayer) {
+    const P = g.P; if (P.inv > 0 || P.dead) return; P.hp -= amount * (1 - (COMBAT[P.kind].armor || 0)); P.inv = 0.35; P.hurtT = 0.5; P.lastHitBy = from;
+    g.shake = Math.max(g.shake, 0.5); flash(g, 'rgba(200,0,0,0.42)'); blood(g, o, 10);
+    if (!o.onceEnd || o.cur !== 'bite') play(o, 'hit', 0.08, true);
+    SFX.play(P.kind === 'raptor' ? 'hurt_small' : 'hurt_big', { vol: 0.7 });
+    if (P.hp <= 0) killPlayer(g);
+    return;
+  }
+  o.hp -= amount * (1 - (C.armor || 0)); o.hurtT = 0.5; blood(g, o, Math.min(18, 6 + amount / 12));
+  if (o.hp <= 0) { kill(g, o, from, byPlayer); return; }
+  if (!o.onceEnd) play(o, 'hit', 0.08, true);
+  if (Math.random() < 0.4) SFX.play(o.size > 0.6 && (C.hp || 0) > 300 ? 'hurt_big' : 'hurt_small', { pos: o.obj.position, vol: 0.8, rate: o.kind === 'galli' || o.kind === 'raptor' ? 1.3 : 1 });
+  // tepki: savaşanlar saldırana döner, avlar kaçar
+  if (C.role === 'prey' || (C.role !== 'boss' && o.hp < o.maxHp * 0.25 && C.role !== 'pack')) { scare(g, o, from.x, from.z); o.flee = rand(6, 10); }
+  else { o.aggro = from; o.aggroT = 18; o.state = 'fight'; }
+  // sürü yardımı
+  if (C.role === 'pack' || C.role === 'charge') g.dinos.forEach(p => { if (p !== o && p.kind === o.kind && !p.dead && Math.hypot(p.x - o.x, p.z - o.z) < 60) { p.aggro = from; p.aggroT = 15; p.state = 'fight'; } });
+}
+function kill(g, o, from, byPlayer) {
+  o.dead = true; o.hp = 0; o.state = 'dead'; o.speed = 0; o.deadT = 0; play(o, 'death', 0.15, true); o.onceEnd = 0;
+  if (!o.acts.death && o.kind !== 'ptera') { o.mixer.stopAllAction(); o.cur = null; o.obj.rotation.z = Math.PI / 2 * 0.92; o.obj.position.y = o.y + o.sp.r * o.size * 0.3; }
+  SFX.play('body_fall', { pos: o.obj.position, vol: Math.min(1, 0.4 + o.size * (COMBAT[o.kind].hp / 1000)) }); SFX.play('death_big', { pos: o.obj.position, vol: 0.7, rate: o.kind === 'raptor' || o.kind === 'galli' ? 1.6 : 1 });
+  blood(g, o, 24); g.shake = Math.max(g.shake, 0.4);
+  if (o.kind === 'ptera') { o.fallV = 0; }
+  if (byPlayer) {
+    const Hs = g.save.hunt, C = COMBAT[o.kind]; Hs.stats.kills++;
+    if (['parasaur', 'galli', 'triceratops', 'stego', 'ankylo', 'brachio'].includes(o.kind)) Hs.stats.killsHerb++;
+    if (o.kind === 'raptor') Hs.stats.killsRaptor++;
+    if (o.kind === 'triceratops' || o.kind === 'ankylo') Hs.stats.killsTank++;
+    if (o.boss === 'trex') { Hs.stats.killsRex++; bossWin(g, 'trex'); }
+    if (o.boss === 'spino') { Hs.stats.killsSpino++; bossWin(g, 'spino'); }
+    H.addXP(g, Math.round(C.hp / 8 * o.size)); g.slowmo = 0.9;
+    toast(g, `🦴 ${SPECIES[o.kind].tr} avlandı! 🍖 ile ye.`);
+  }
+  if (g.bossTarget === o) g.bossTarget = null;
+}
+function bossWin(g, b) { flash(g, 'rgba(255,220,80,0.6)'); setTimeout(() => G.running && hRadio(g, b === 'trex' ? 'Eski hükümdar düştü! Kuzeydoğu artık senin bölgen. 👑' : 'Gölün kralı yenildi! Sular artık sana ait. 🌊'), 1200); }
+function killPlayer(g) {
+  const P = g.P; if (P.dead) return; P.dead = true; P.deadT = 0; P.hp = 0; play(P.d, 'death', 0.15, true); P.d.onceEnd = 0;
+  SFX.play('death_big', { vol: 1 }); SFX.play('body_fall', { vol: 1 }); g.shake = 1; flash(g, 'rgba(120,0,0,0.7)');
+  setTimeout(() => { if (!G.running) return; g.ui.end.innerHTML = `<div class="dw-card sm"><div class="dw-big">💀</div><h2>Avlandın!</h2><p>${P.lastHitBy && !P.lastHitBy.isPlayer && P.lastHitBy.kind ? SPECIES[P.lastHitBy.kind].tr + ' seni alt etti.' : 'Açlık ve yaralar ağır bastı.'} Seviyen korunuyor; dinlenip yeniden doğabilirsin.</p><button class="dw-btn go" data-a="hrespawn">🔄 Yeniden Doğ</button><button class="dw-btn" data-a="htitle">🏠 Ana Menü</button></div>`; g.ui.end.classList.add('show'); }, 2600);
+}
+function respawnPlayer(g) {
+  const P = g.P, d = P.d; g.ui.end.classList.remove('show');
+  const nests = [[60, 240], [-150, 240], [150, 120], [-60, 360]]; const n = nests[Math.floor(Math.random() * nests.length)];
+  d.x = n[0]; d.z = n[1]; d.y = Terrain.height(d.x, d.z); P.dead = false; P.hp = P.maxHp * 0.7; P.food = 60; P.st = 100; P.inv = 3; d.cur = null; d.onceEnd = 0; play(d, 'idle', 0);
+  g.dinos.forEach(o => { if (o.aggro === d) { o.aggro = null; o.state = 'idle'; } });
+}
+function nearestCarcass(g, d) {
+  let best = null, bd = 1e9;
+  for (const o of g.dinos) { if (!o.dead || o.meat <= 0 || o === d) continue; const dist = Math.hypot(o.x - d.x, o.z - d.z) - o.sp.r * o.size; if (dist < COMBAT[g.P.kind].reach * g.P.size + 5 && dist < bd) { bd = dist; best = o; } }
+  return best;
+}
+function eatTick(g, c, dt) {
+  const P = g.P, Hs = g.save.hunt, rate = (P.kind === 'raptor' ? 9 : 16) * (0.6 + P.size * 0.5) * dt;
+  const take = Math.min(rate, c.meat); c.meat -= take; P.food = Math.min(100, P.food + take * 0.55); P.hp = Math.min(P.maxHp, P.hp + take * P.maxHp * 0.004);
+  Hs.stats.eaten += take; H.addXP(g, take * 0.6);
+  P.eatT -= dt; if (P.eatT <= 0) { P.eatT = rand(0.6, 1.1); SFX.play(Math.random() < 0.3 ? 'bone_crunch' : 'tear', { pos: c.obj.position, vol: 0.8 }); blood(g, c, 4, true); }
+  if (c.meat <= 0) { toast(g, '🦴 Leş bitti.'); P.eating = null; }
+}
+
+/* ---- yapay zekâ (avcı modu) ---- */
+function thinkH(g, d, dt) {
+  const C = COMBAT[d.kind], P = g.P, pd = P.d; d.timer -= dt; d.fightCd -= dt; d.roarCd -= dt; d.aggroT -= dt;
+  if (d.dead) { d.deadT += dt; if (d.deadT > 140 || (d.meat <= 0 && d.deadT > 20)) respawnDino(g, d); return; }
+  if (d.kind === 'ptera') return;
+  if (d.state === 'roar') { d.speed = 0; if (d.timer <= 0) { d.state = d.next || 'idle'; d.timer = rand(1, 3); } return; }
+  const pdist = Math.hypot(pd.x - d.x, pd.z - d.z), pAlive = !P.dead;
+  // korku: oyuncu büyük avcıysa otçullar kaçar
+  if (pAlive && C.role === 'prey' && pdist < (P.kind === 'raptor' ? 26 : 40) && d.state !== 'flee') { scare(g, d, pd.x, pd.z); d.flee = rand(5, 9); }
+  // saldırganlık başlatma
+  if (pAlive && !d.aggro) {
+    const night = g.night > 0.5;
+    if (C.role === 'pack' && pdist < (night ? 45 : 32) && (P.size < 0.95 || P.kind === 'raptor' || d.hp > d.maxHp * 0.7)) { d.aggro = pd; d.aggroT = 20; if (d.roarCd < 0) { voice(g, d); d.roarCd = 6; } }
+    if (C.role === 'boss' && pdist < 55) { d.aggro = pd; d.aggroT = 30; roar(g, d, 'fight'); g.bossTarget = d; toast(g, d.boss === 'spino' ? '⚠️ NEHRİN KRALI: Spinosaurus!' : '⚠️ RAKİP T-REX SANA MEYDAN OKUYOR!'); return; }
+    if ((C.role === 'charge' || C.role === 'whip' || C.role === 'stomp') && pdist < (C.role === 'stomp' ? 9 : 14) && P.size > 0.5 && Math.random() < dt * 0.6) { d.aggro = pd; d.aggroT = 8; d.state = 'fight'; if (d.roarCd < 0) { voice(g, d); d.roarCd = 8; } }
+  }
+  // NPC avcılar da avlanır
+  if (!d.aggro && C.role === 'pack' && Math.random() < dt * 0.01) {
+    const prey = g.dinos.find(o => !o.dead && (o.kind === 'galli' || o.kind === 'parasaur') && Math.hypot(o.x - d.x, o.z - d.z) < 140);
+    if (prey) { d.aggro = prey; d.aggroT = 25; }
+  }
+  if (d.aggro) {
+    const t = d.aggro; if (t.dead || (t.isPlayer && P.dead) || d.aggroT < 0 || Math.hypot(t.x - d.x, t.z - d.z) > 110) { d.aggro = null; d.state = 'back'; return; }
+    // yemek: NPC leş üstünde
+    fight(g, d, t, dt); return;
+  }
+  if (d.state === 'flee') { d.flee -= dt; if (d.flee <= 0 || Math.hypot(d.tx - d.x, d.tz - d.z) < 6) { d.state = 'idle'; d.timer = rand(2, 5); } return; }
+  // NPC leş yiyor mu?
+  if (C.role === 'pack' || C.role === 'boss') { const c = g.dinos.find(o => o.dead && o.meat > 0 && o !== d && Math.hypot(o.x - d.x, o.z - d.z) < 8); if (c && d.state !== 'eatc') { d.state = 'eatc'; d.timer = rand(6, 12); d.eatC = c; } }
+  if (d.state === 'eatc') { if (d.timer <= 0 || !d.eatC || d.eatC.meat <= 0) { d.state = 'idle'; d.eatC = null; } else { d.eatC.meat -= dt * 3; d.speed = 0; } return; }
+  if (d.state === 'back') { setTarget(d, d.home.x, d.home.z); if (Math.hypot(d.x - d.home.x, d.z - d.home.z) < d.home.r * 0.6) { d.state = 'idle'; d.timer = 2; } return; }
+  if (d.timer <= 0) {
+    const r = Math.random();
+    if (r < 0.5) { d.state = 'wander'; const [x, z] = wanderPoint(d); setTarget(d, x, z); d.timer = rand(8, 20); }
+    else if (r < 0.8 && C.role !== 'boss') { d.state = 'eat'; d.timer = rand(4, 9); }
+    else if (r < 0.88 && d.roarCd < 0) { roar(g, d, 'idle'); d.roarCd = rand(20, 40); }
+    else { d.state = 'idle'; d.timer = rand(3, 7); }
+  }
+}
+function fight(g, d, t, dt) {
+  const C = COMBAT[d.kind], dist = Math.hypot(t.x - d.x, t.z - d.z), reach = C.reach * d.size + (t.sp.r * t.size) * 0.7;
+  const toT = Math.atan2(t.x - d.x, t.z - d.z);
+  if (C.role === 'whip') {
+    // kuyruğunu çevirip vurur: arkasını döner
+    const away = toT + Math.PI; d.state = 'fight';
+    if (dist > reach * 1.6) { setTarget(d, t.x, t.z); d.state = 'chase'; return; }
+    d.speed = 0; d.yaw += clamp(angDiff(d.yaw, away), -dt * 2, dt * 2); d.state = 'fight';
+    if (Math.abs(angDiff(d.yaw, away)) < 0.7 && d.fightCd < 0 && dist < reach * 1.3) {
+      d.fightCd = C.cd; play(d, 'whip', 0.1, true); SFX.play('whoosh', { pos: d.obj.position, vol: 0.9, rate: 0.7 });
+      setTimeout(() => { if (!G.running || d.dead) return; const dd = Math.hypot(t.x - d.x, t.z - d.z); if (dd < reach * 1.35) { damage(g, t, C.dmg * d.size, d, false); SFX.play('impact', { pos: t.obj.position }); if (t.isPlayer) knock(g, t, d, 6); } }, 450);
+    }
+    return;
+  }
+  if (C.role === 'charge') {
+    if (!d.charging && dist > 8 && dist < 45 && d.fightCd < 0) { d.charging = 2.2; d.fightCd = C.cd + 2; voice(g, d); }
+    if (d.charging > 0) {
+      d.charging -= dt; d.state = 'charge'; setTarget(d, t.x, t.z);
+      if (dist < reach) { d.charging = 0; damage(g, t, C.dmg * d.size, d, false); SFX.play('impact', { pos: t.obj.position, vol: 1 }); if (t.isPlayer) knock(g, t, d, 9); d.fightCd = C.cd + 1.5; d.state = 'back2'; setTarget(d, d.x - Math.sin(toT) * 25, d.z - Math.cos(toT) * 25); }
+      return;
+    }
+    if (dist < reach * 1.1 && d.fightCd < 0) { d.fightCd = C.cd; play(d, 'attack', 0.1, true); setTimeout(() => { if (G.running && !d.dead && Math.hypot(t.x - d.x, t.z - d.z) < reach * 1.25) { damage(g, t, C.dmg * 0.6 * d.size, d, false); SFX.play('impact', { pos: t.obj.position }); } }, 350); }
+    d.state = dist > reach * 0.9 ? 'chase' : 'fight'; setTarget(d, t.x, t.z); if (d.state === 'fight') { d.speed = 0; d.yaw += clamp(angDiff(d.yaw, toT), -dt * 2, dt * 2); }
+    return;
+  }
+  // ısırıcılar (sürü, boss, dev ezici)
+  if (dist > reach * 0.85) { d.state = 'chase'; setTarget(d, t.x - Math.sin(toT) * reach * 0.5, t.z - Math.cos(toT) * reach * 0.5); }
+  else {
+    d.state = 'fight'; d.speed = lerp(d.speed, 0, 0.2); d.yaw += clamp(angDiff(d.yaw, toT), -dt * 3, dt * 3);
+    if (d.fightCd < 0 && Math.abs(angDiff(d.yaw, toT)) < 0.6) {
+      d.fightCd = C.cd * rand(0.9, 1.4); const an = C.role === 'stomp' ? 'roar' : 'bite'; play(d, an, 0.1, true); if (d.acts[an]) d.acts[an].timeScale = C.role === 'pack' ? 1.5 : 1.1;
+      setTimeout(() => G.running && !d.dead && SFX.play('bite_snap', { pos: d.obj.position, vol: 0.8, rate: d.kind === 'raptor' ? 1.4 : 0.9 }), 230);
+      setTimeout(() => { if (!G.running || d.dead) return; if (resolveBite(g, d, C.dmg * d.size * (d.boss ? 1.1 : 1), C.reach * d.size + 0.8, C.arc + 0.3, false) && t.isPlayer && C.role !== 'pack') knock(g, t, d, 5); }, C.role === 'pack' ? 180 : 330);
+    }
+  }
+  // NPC avcı av yakaladı: leşi yemeye başlar
+  if (t.dead) { d.aggro = null; }
+  // yaralı sürü üyesi geri çekilir
+  if (C.role === 'pack' && d.hp < d.maxHp * 0.3 && t.isPlayer) { d.aggro = null; scare(g, d, t.x, t.z); d.flee = 8; }
+}
+function knock(g, t, from, f) { const a = Math.atan2(t.x - from.x, t.z - from.z); t.kbx = Math.sin(a) * f; t.kbz = Math.cos(a) * f; }
+function respawnDino(g, d) {
+  // leşi kaldır, yerine uzakta yenisini doğur
+  const z = SPAWNS.find(s => s[0] === d.kind) || [d.kind, 1, d.home.x, d.home.z, d.home.r];
+  let x = z[2] + rand(-z[4], z[4]) * 0.5, zz = z[3] + rand(-z[4], z[4]) * 0.5;
+  if (Math.hypot(x - g.P.d.x, zz - g.P.d.z) < 120) { d.deadT = 100; return; }
+  d.x = x; d.z = zz; d.y = Terrain.height(x, zz); d.state = 'idle'; d.timer = 3; d.cur = null; d.onceEnd = 0; d.obj.rotation.set(0, 0, 0);
+  if (d.kind === 'ptera') { d.alt = rand(35, 70); }
+  initCombat(d); if (d.boss) { d.hp = d.maxHp = COMBAT[d.kind].hp * (d.boss === 'spino' ? 1.25 : 1.15) * 1.0; }
+  play(d, d.kind === 'ptera' ? 'fly' : 'idle', 0);
+}
+function moveH(g, d, dt) {
+  if (d.dead) {
+    if (d.kind === 'ptera' && d.y > Terrain.height(d.x, d.z) + 0.5) { d.fallV = (d.fallV || 0) + 9.8 * dt; d.y = Math.max(Terrain.height(d.x, d.z), d.y - d.fallV * dt); d.obj.position.y = d.y; }
+    return;
+  }
+  if (d.kbx) { d.x += d.kbx * dt; d.z += d.kbz * dt; d.kbx *= Math.exp(-dt * 6); d.kbz *= Math.exp(-dt * 6); if (Math.abs(d.kbx) + Math.abs(d.kbz) < 0.1) d.kbx = d.kbz = 0; }
+  if (d.state === 'fight' && !d.onceEnd) { d.obj.position.set(d.x, d.y, d.z); d.obj.rotation.y = d.yaw; play(d, 'idle', 0.3); return; }
+  if (d.state === 'charge' && d.acts.charge) { move(g, d, dt); if (!d.onceEnd && d.speed > d.sp.walk) play(d, 'charge', 0.2); return; }
+  if (d.state === 'eatc') { d.obj.position.set(d.x, d.y, d.z); if (!d.onceEnd) play(d, 'tear', 0.4); return; }
+  move(g, d, dt);
+}
+
+/* ---- kan efekti ---- */
+function buildBlood(g) {
+  const tex = canvasTex(64, 64, (c, w, h) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(120,0,0,1)'); gr.addColorStop(0.6, 'rgba(90,0,0,0.85)'); gr.addColorStop(1, 'rgba(60,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  g.bloodP = []; const mat = new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  for (let i = 0; i < 140; i++) { const s = new T.Sprite(mat); s.visible = false; s.scale.setScalar(0.3); g.scene.add(s); g.bloodP.push({ s, v: new T.Vector3(), t: 0 }); }
+  const dm = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
+  g.decals = []; for (let i = 0; i < 40; i++) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), dm.clone()); m.rotation.x = -Math.PI / 2; m.visible = false; g.scene.add(m); g.decals.push({ m, t: 0 }); }
+  g.bi = 0; g.di = 0;
+}
+function blood(g, o, n, low) {
+  if (!g.bloodP) return; const h = low ? 0.6 : (o.sp.r * o.size * 0.9 + 0.5);
+  for (let i = 0; i < n; i++) { const p = g.bloodP[g.bi++ % g.bloodP.length]; p.s.visible = true; p.t = rand(0.6, 1.2); p.s.position.set(o.x + rand(-0.6, 0.6) * o.size, o.y + h * rand(0.6, 1.3), o.z + rand(-0.6, 0.6) * o.size); p.v.set(rand(-3, 3), rand(1.5, 5), rand(-3, 3)); p.s.scale.setScalar(rand(0.15, 0.45) * (0.6 + o.size * 0.5)); }
+  const dc = g.decals[g.di++ % g.decals.length]; dc.m.visible = true; dc.t = 40; dc.m.material.opacity = 0.85; const s = rand(1, 2.4) * (0.5 + o.size * 0.7); dc.m.scale.set(s, s, 1);
+  const x = o.x + rand(-1, 1), z = o.z + rand(-1, 1); dc.m.position.set(x, Terrain.height(x, z) + 0.06, z); dc.m.rotation.z = rand(0, TAU);
+}
+function updateBlood(g, dt) {
+  if (!g.bloodP) return;
+  for (const p of g.bloodP) { if (!p.s.visible) continue; p.t -= dt; p.v.y -= 12 * dt; p.s.position.addScaledVector(p.v, dt); if (p.t <= 0 || p.s.position.y < Terrain.height(p.s.position.x, p.s.position.z)) p.s.visible = false; }
+  for (const d of g.decals) { if (!d.m.visible) continue; d.t -= dt; if (d.t < 8) d.m.material.opacity = d.t / 8 * 0.85; if (d.t <= 0) d.m.visible = false; }
+}
+
+/* ---- gece-gündüz ve fırtına ---- */
+function buildRain(g) {
+  const N = 1600, pos = new Float32Array(N * 6);
+  for (let i = 0; i < N; i++) { const x = rand(-45, 45), y = rand(0, 40), z = rand(-45, 45); pos.set([x, y, z, x - 0.15, y - 1.2, z], i * 6); }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+  g.rain = new T.LineSegments(geo, new T.LineBasicMaterial({ color: 0xaabbcc, transparent: true, opacity: 0.45, fog: false })); g.rain.visible = false; g.rain.frustumCulled = false; g.scene.add(g.rain);
+}
+const C_DAY = { top: new T.Color(0x3d7cc9), mid: new T.Color(0xa9cbe6), bot: new T.Color(0xe8dcc4), fog: new T.Color(0xb9cfe0), sun: new T.Color(0xfff0d6), hemi: new T.Color(0xd6ebff) };
+const C_SET = { top: new T.Color(0x2b3d70), mid: new T.Color(0xe39a5a), bot: new T.Color(0x7a4a3a), fog: new T.Color(0xb88466), sun: new T.Color(0xff9a50), hemi: new T.Color(0xffc8a0) };
+const C_NIGHT = { top: new T.Color(0x060c22), mid: new T.Color(0x1c2e52), bot: new T.Color(0x1a2438), fog: new T.Color(0x1c2a44), sun: new T.Color(0xa8bfff), hemi: new T.Color(0x6a80b8) };
+const C_STORM = { top: new T.Color(0x3a4048), mid: new T.Color(0x6c747c), bot: new T.Color(0x50555a), fog: new T.Color(0x6a7178), sun: new T.Color(0xb0b8c0), hemi: new T.Color(0x8a9098) };
+const tmpC = new T.Color();
+function updateWorldH(g, dt) {
+  if (g.erupt) { g.eruptT -= dt; g.save.hunt.stats.surv = Math.max(g.save.hunt.stats.surv, 180 - g.eruptT); if (g.eruptT <= 0) { g.erupt = false; } }
+  g.clock = (g.clock + dt / 480) % 1;     // 8 dakikalık gün
+  const ang = g.clock * TAU, sy = Math.sin(ang);   // clock 0.25 öğle, 0.75 gece yarısı
+  const dayK = smooth(-0.12, 0.25, sy), setK = 1 - Math.abs(smooth(-0.2, 0.35, sy) * 2 - 1);
+  g.night = 1 - dayK;
+  g.stormT -= dt; if (g.stormT <= 0) { if (g.storm > 0) { g.storm = 0; g.stormT = rand(200, 360); } else { g.storm = 1; g.stormT = rand(70, 130); } }
+  g.stormK = lerp(g.stormK || 0, g.storm, 1 - Math.exp(-dt * 0.15));
+  if (!g.erupt) {
+    const u = g.sky.material.uniforms, mixC = (k) => { tmpC.copy(C_NIGHT[k]).lerp(C_DAY[k], dayK); tmpC.lerp(C_SET[k], setK * 0.6); tmpC.lerp(C_STORM[k], g.stormK * 0.8 * (0.4 + dayK * 0.6)); return tmpC; };
+    u.top.value.copy(mixC('top')); u.mid.value.copy(mixC('mid')); u.bot.value.copy(mixC('bot'));
+    g.scene.fog.color.copy(mixC('fog')); g.sun.color.copy(mixC('sun')); g.hemi.color.copy(mixC('hemi'));
+    g.scene.fog.far = lerp(820, 380, Math.max(g.stormK, g.night * 0.6)); g.scene.fog.near = lerp(90, 40, g.stormK);
+  }
+  const sunH = Math.max(0.08, Math.abs(sy));
+  g.sunDir.set(Math.cos(ang) * 0.7, sunH, -0.5).normalize(); u_sun(g);
+  g.sun.intensity = lerp(1.0, 2.7, dayK) * (1 - g.stormK * 0.45); g.hemi.intensity = lerp(1.0, 1.35, dayK) * (1 - g.stormK * 0.25);
+  g.renderer.toneMappingExposure = lerp(1.15, 1.05, dayK) + g.stormK * 0.1;
+  // yağmur
+  g.rain.visible = g.stormK > 0.2; if (g.rain.visible) { g.rain.material.opacity = 0.45 * g.stormK; const c = g.cam.position; g.rain.position.set(c.x, c.y - 15, c.z); g.rain.position.y -= (g.t * 30) % 1.2 * 0; const p = g.rain.geometry.attributes.position; for (let i = 0; i < p.count; i += 2) { let y = p.getY(i) - dt * 32; if (y < 0) y += 40; p.setY(i, y); p.setY(i + 1, y - 1.2); } p.needsUpdate = true; }
+  if (g.stormK > 0.6 && Math.random() < dt * 0.05) { flash(g, 'rgba(220,230,255,0.55)'); setTimeout(() => G.running && SFX.play('thunder', { vol: 0.9 }), rand(300, 1800)); }
+  // ortam sesleri
+  SFX.loop('amb_day', 0.5 * dayK * (1 - g.stormK * 0.6)); SFX.loop('amb_night', 0.55 * g.night); SFX.loop('amb_rain', 0.6 * g.stormK);
+  const combat = (g.bossTarget && !g.bossTarget.dead) || g.dinos.some(d => d.aggro === g.P.d && !d.dead);
+  SFX.loop('drums', combat ? 0.35 : 0, combat ? 1 : 4);
+  g.save.hunt.clock = g.clock;
+}
+function u_sun(g) { if (g.sky.material.uniforms.sunDir) g.sky.material.uniforms.sunDir.value.copy(g.sunDir); }
+
+/* ---- kamera (dinozor) ---- */
+function updateDinoCam(g, dt) {
+  const P = g.P, d = P.d, c = g.cam, ch = g.camH, sp = PLAYABLE[P.kind];
+  if (!g.input.dragging && d.speed > 1.5) ch.yaw += angDiff(ch.yaw, d.yaw) * (1 - Math.exp(-dt * 0.9));
+  const dist = sp.cam * (0.65 + P.size * 0.4) * (1 + g.input.camPitch * 0.25) + d.speed * 0.25, hgt = (sp.cam * 0.38) * (0.7 + P.size * 0.35) + g.input.camPitch * 5;
+  const yaw = ch.yaw + Math.PI;
+  let tx = d.x + Math.sin(yaw) * dist, tz = d.z + Math.cos(yaw) * dist, ty = d.y + hgt;
+  ty = Math.max(ty, Terrain.height(tx, tz) + 1.5);
+  const k = 1 - Math.exp(-dt * 7); c.position.set(lerp(c.position.x, tx, k), lerp(c.position.y, ty, k), lerp(c.position.z, tz, k));
+  if (g.shake > 0) { c.position.x += rand(-1, 1) * g.shake * 0.6; c.position.y += rand(-1, 1) * g.shake * 0.6; }
+  const look = (sp.cam * 0.22) * (0.7 + P.size * 0.35);
+  c.lookAt(d.x + Math.sin(d.yaw) * 2, d.y + look, d.z + Math.cos(d.yaw) * 2);
+  const fov = 60 + Math.min(10, d.speed * 0.8); if (Math.abs(c.fov - fov) > 0.2) { c.fov = lerp(c.fov, fov, 0.1); c.updateProjectionMatrix(); }
+}
+function updateHHUD(g) {
+  const P = g.P, u = g.ui, Hs = g.save.hunt;
+  const bars = `<div class="hb hp"><i style="width:${clamp(P.hp / P.maxHp, 0, 1) * 100}%"></i><span>❤️ ${Math.max(0, Math.ceil(P.hp))}</span></div><div class="hb st"><i style="width:${P.st}%"></i><span>⚡</span></div><div class="hb fd"><i style="width:${P.food}%"></i><span>🍖</span></div>`;
+  if (u._hb !== bars) { u.hbars.innerHTML = bars; u._hb = bars; }
+  const nx = LVL_XP[Hs.lvl] || LVL_XP[LVL_XP.length - 1], pv = LVL_XP[Hs.lvl - 1] || 0, lv = `<b>${PLAYABLE[P.kind].n}</b> Sv ${Hs.lvl}<div class="xp"><i style="width:${clamp((Hs.xp - pv) / Math.max(1, nx - pv), 0, 1) * 100}%"></i></div>`;
+  if (u._lv !== lv) { u.hlvl.innerHTML = lv; u._lv = lv; }
+  const b = g.bossTarget && !g.bossTarget.dead && Math.hypot(g.bossTarget.x - P.d.x, g.bossTarget.z - P.d.z) < 120 ? g.bossTarget : null;
+  const bh = b ? `<b>${b.boss === 'spino' ? '🌊 Nehrin Kralı — Spinosaurus' : '👑 Kuzeyin Hükümdarı — T-rex'}</b><div class="hb boss"><i style="width:${b.hp / b.maxHp * 100}%"></i></div>` : '';
+  if (u._bh !== bh) { u.hboss.innerHTML = bh; u.hboss.style.display = b ? '' : 'none'; u._bh = bh; }
+  u.eatBtn.classList.toggle('glow', !!nearestCarcass(g, P.d));
+  u.hvig.style.opacity = clamp(1 - P.hp / P.maxHp * 1.6, 0, 0.85);
+  const er = g.erupt ? `🌋 ${Math.floor(g.eruptT / 60)}:${String(Math.ceil(g.eruptT % 60) % 60).padStart(2, '0')}` : '';
+  if (u._er !== er) { u.timer.textContent = er; u.timer.classList.toggle('show', !!er); u._er = er; }
+  g.mapT = (g.mapT || 0) + 0.016; if (g.mapT > 0.2) { g.mapT = 0; drawMap(g, u.hmapC, false); }
+  H.questUI(g);
+}
+
+G._dbg = { Terrain, SITES, SPECIES, CH, takePhoto, nextChapter, endScene, H, damage, kill, COMBAT };
 })();
