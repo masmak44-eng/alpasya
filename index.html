@@ -995,6 +995,11 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 .rb-f span{margin-right:4px}.rb-f s{color:#9a93b0;text-decoration-color:#ff6b7d}
 .rb-f.ok{background:#e3f9ec;color:#16803f}.rb-f.close{background:#fff1dd;color:#c26a00}.rb-f.empty{color:var(--ink2);text-align:center;margin:auto;white-space:normal}
 @media (max-height:520px){.rb-body{grid-template-columns:1.25fr 1fr}.rb-part{border-radius:16px}.rb-inrow{padding:5px;border-radius:16px}.rb-inrow input{padding:6px 10px}}
+/* Dino Adası */
+#scr-dino{padding:0!important;flex-direction:column;background:#0f1d12}
+.dn-wrap{flex:1;position:relative;min-height:0;overflow:hidden}
+#scr-dino>.exit-btn{position:absolute;top:10px;left:10px;z-index:70}
+.dn-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:clamp(1.1rem,3.4vh,1.5rem);text-align:center;background:radial-gradient(circle at 50% 40%,#2c4a2c,#0f1d12)}
 /* Yapboz, Ritim, Farkı Bul */
 #scr-puzzle,#scr-rhythm,#scr-diff{flex-direction:column;gap:clamp(6px,1.2vh,10px)}
 .gcv{position:absolute;inset:0;display:block;touch-action:none}
@@ -1880,6 +1885,11 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
     </div>
   </div>
 </section>
+<!-- 5p) DİNO ADASI -->
+<section class="screen" id="scr-dino">
+  <button class="round-btn exit-btn" title="Ana sayfaya dön">🏠</button>
+  <div class="dn-wrap" id="dnWrap"></div>
+</section>
 <!-- 4n) YILAN ARENASI -->
 <section class="screen" id="scr-snake">
   <div class="g-top">
@@ -2012,7 +2022,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.20.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.21.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -11810,12 +11820,45 @@ const Rebus = {
   }
 };
 
+/* ---------- 5p) DİNO ADASI (açık dünya, gerçekçi 3D dinozorlar) — oyun dosyaları dino/ klasöründen ilk girişte yüklenir ---------- */
+const DinoIsland = {
+  id: 'dino', name: 'Dino Adası', icon: '🦖', desc: 'Gerçekçi 3D dinozorlar, açık dünya ve volkan macerası!', active: true, lang: 'tr', screen: 'dino',
+  roundsLabel: 'Macera', defaultRounds: 1, roundsMin: 1, roundsMax: 1, noRounds: true, v: {},
+  rules() {
+    return `📜 <b>Nasıl oynanır:</b> Cipine bin ve Sisli Ada'yı keşfet! 9 farklı dinozorun fotoğrafını çek, kayıp yumurtaları bul ve volkanın sırrını çöz. Sol çubukla sür, 📷 ile fotoğraf çek, 📯 korna otçulları kaçırır. T-rex ve raptorlardan uzak dur!<br>
+      ⭐ Her dinozor türü için 3 yıldıza kadar fotoğraf puanı. İlerlemen bu cihaza kaydedilir.`;
+  },
+  settingsHTML() { return `<div class="adv-note">🦖 Herkes kendi adasını kendi tabletinde keşfeder. İlk girişte dinozor dosyaları (yaklaşık 8 MB) indirilir, sonra internetsiz de açılır.</div>`; },
+  bindSettings() {},
+  hostInit() { return { id: 'dino', status: 'play' }; },
+  hostHandle() {}, hostTick() {},
+  hostPlayerLeft(H) { if (!aliveIds(H).length) H.endGame(); },
+  publicView(g) { return Object.assign({}, g); },
+  endStat() { return '🦖 Ada kâşifleri döndü!'; },
+  playerExtra() { return 'korucu'; },
+  loadJS(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error(src)); }; document.head.appendChild(s); }); },
+  async boot() {
+    await AdvGfx.load();
+    if (!THREE.GLTFLoader) await this.loadJS('dino/gltf.min.js?v=1');
+    if (!window.DinoWorld) await this.loadJS('dino/dino.js?v=' + APP_VERSION);
+  },
+  enter(App) {
+    const w = $('#dnWrap'); w.innerHTML = '<div class="dn-msg">🦖 Dino Adası yükleniyor…</div>';
+    this.boot().then(() => {
+      if (App.screen !== 'dino') return;
+      try { DinoWorld.start(w); } catch (e) { console.error('dino', e); w.innerHTML = '<div class="dn-msg">😟 Bu cihazda 3D çalışmadı.<br><small>Tarayıcıyı güncelleyip yeniden dene.</small></div>'; }
+    }, () => { w.innerHTML = '<div class="dn-msg">📶 Oyun dosyaları indirilemedi.<br><small>İnternete bağlanıp yeniden gir.</small></div>'; });
+  },
+  render() {}, onResize() { if (window.DinoWorld && DinoWorld.renderer) DinoWorld.resize(); },
+  onExit() { if (window.DinoWorld && DinoWorld.root) { try { DinoWorld.stop(); } catch (e) { } } }
+};
+
 const GAMES = {
   wordchain: WordChainTR, wordchain_en: WordChainEN, math: MathRace, color: ColorTrap,
-  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, rebus: Rebus, enwords: EnWords, enlisten: EnListen, enspell: EnSpell, ensent: EnSentence, endetect: EnDetect, kelimle: Kelimle, code: CodeBreak, simon: Simon, reflex: Reflex, spy: Spy, tele: Tele,
+  draw: Draw, ish: ISH, memory: Memory, race: Race, fashion: Fashion, maze: Maze, penalty: Penalty, balloon: Balloon, cook: Cook, tower: Tower, foot: Foot, snake: Snake, puzzle: Puzzle, rhythm: Rhythm, diff: Diff, adv: Adv, dream: Dream, quiz: QuizGame, truefalse: TrueFalse, flags: FlagGame, emoji: EmojiTell, dino: DinoIsland, rebus: Rebus, enwords: EnWords, enlisten: EnListen, enspell: EnSpell, ensent: EnSentence, endetect: EnDetect, kelimle: Kelimle, code: CodeBreak, simon: Simon, reflex: Reflex, spy: Spy, tele: Tele,
   soon: { id: 'soon', name: 'Yeni Oyun', icon: '🔒', active: false, desc: 'Yakında eklenecek' }
 };
-const GAME_ORDER = ['rebus', 'enwords', 'enlisten', 'enspell', 'ensent', 'endetect', 'kelimle', 'reflex', 'simon', 'code', 'emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
+const GAME_ORDER = ['dino', 'rebus', 'enwords', 'enlisten', 'enspell', 'ensent', 'endetect', 'kelimle', 'reflex', 'simon', 'code', 'emoji', 'tele', 'spy', 'quiz', 'truefalse', 'flags', 'dream', 'adv', 'puzzle', 'rhythm', 'diff', 'cook', 'tower', 'foot', 'snake', 'wordchain', 'wordchain_en', 'race', 'fashion', 'draw', 'ish', 'maze', 'penalty', 'balloon', 'math', 'color', 'memory'];
 
 
 /* =====================================================================
@@ -12055,7 +12098,7 @@ const Friends = {
   }
 };
 
-const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele', 'kelimle', 'code', 'simon', 'reflex', 'entiles', 'endetect', 'rebus'];
+const GAME_SCREENS = ['game', 'math', 'draw', 'ish', 'memory', 'race', 'fashion', 'maze', 'penalty', 'balloon', 'cook', 'tower', 'foot', 'snake', 'puzzle', 'rhythm', 'diff', 'adv', 'dream', 'emoji', 'spy', 'tele', 'kelimle', 'code', 'simon', 'reflex', 'entiles', 'endetect', 'rebus', 'dino'];
 const App = {
   profile: null, room: null, screen: null, code: '', lastEventId: 0, popT: null, waitState: null, activeGame: null,
   init() {
@@ -12376,7 +12419,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
    ===================================================================== */
 const Calls = {
   on: false, wantVideo: false, mic: true, cam: true, local: null, remote: {}, callers: [], hostCallers: {}, code: null,
-  HEAVY: ['adv', 'dream'], MAX_VIDEO: 4,
+  HEAVY: ['adv', 'dream', 'dino'], MAX_VIDEO: 4,
   camAllowed() { try { return localStorage.getItem('alpasya_cam_ok') !== '0'; } catch (e) { return true; } },
   setCamAllowed(v) { try { localStorage.setItem('alpasya_cam_ok', v ? '1' : '0'); } catch (e) {} if (!v && this.on && this.local) { this.local.getVideoTracks().forEach(t => { t.enabled = false; }); this.cam = false; } this.paint(); },
   /* ---- kurucu: kim görüşmede? ---- */
