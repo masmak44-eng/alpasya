@@ -1966,7 +1966,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
   <div class="end-btns" id="endBtns"></div>
 </section>
 
-<div class="overlay" id="connecting"><div class="conn-box"><div class="spinner"></div><div id="connTxt">Bağlanıyor…</div></div></div>
+<div class="overlay" id="connecting"><div class="conn-box"><div class="spinner"></div><div id="connTxt">Bağlanıyor…</div><div id="connStage" style="font-size:1rem;font-weight:600;opacity:.9;text-align:center;max-width:86vw"></div><button class="btn" id="connCancel" style="font-size:1.05rem;padding:10px 26px;background:#fff;color:#333;border-radius:999px">✖ Vazgeç</button></div></div>
 <div class="overlay" id="popup"></div>
 <div class="overlay" id="voteOv"></div>
 <div class="overlay" id="friendsOv"><div class="help-card fr-card">
@@ -2023,7 +2023,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.22.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.22.2';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -2198,13 +2198,16 @@ const Net = (() => {
   const handlers = { data: [], peerLeft: [], disconnected: [], call: [] };
   const conns = new Map(), lastSeen = new Map();
   let peer = null, hostConn = null, hb = null, lastHostMsg = 0;
-  const api = { isHost: false, myId: null, roomCode: null, PEER_OPTS };
+  const api = { isHost: false, myId: null, roomCode: null, PEER_OPTS, onStage: null, cancelled: false };
+  const stage = t => { try { api.onStage && api.onStage(t); } catch (e) {} };
+  const chk = () => { if (api.cancelled) throw { type: 'cancel' }; };
   const emit = (ev, ...a) => handlers[ev].forEach(f => { try { f(...a); } catch (e) { console.error(e); } });
   async function openPeer(id) {
     let last;
-    for (let i = 0; i < 3; i++) {
-      try { return await openPeer1(id, 15000 + i * 5000); }
-      catch (e) { last = e; if (e && (e.type === 'unavailable-id' || e.type === 'nolib' || e.type === 'browser-incompatible')) throw e; await new Promise(r => setTimeout(r, 1200)); }
+    for (let i = 0; i < 2; i++) {
+      chk(); stage('① Bağlantı sunucusuna ulaşılıyor' + (i ? ' (2. deneme)' : '') + '…');
+      try { const p = await openPeer1(id, 12000); stage('① Sunucu tamam ✔'); return p; }
+      catch (e) { last = e; stage('① Sunucu hatası: ' + ((e && e.type) || '?')); if (e && (e.type === 'unavailable-id' || e.type === 'nolib' || e.type === 'browser-incompatible')) throw e; await new Promise(r => setTimeout(r, 800)); }
     }
     throw last;
   }
@@ -2238,7 +2241,7 @@ const Net = (() => {
   }
   function stopHb() { if (hb) clearInterval(hb); hb = null; }
   api.createRoom = async () => {
-    api.leaveRoom();
+    api.leaveRoom(); api.cancelled = false;
     for (let i = 0; i < 6; i++) {
       const code = String(1000 + Math.floor(Math.random() * 9000));
       try { peer = await openPeer(CONFIG.PEER_PREFIX + code); } catch (e) { if (e && e.type === 'unavailable-id') continue; throw e; }
@@ -2252,15 +2255,17 @@ const Net = (() => {
   };
   api.joinRoom = async (code) => {
     let last;
+    api.cancelled = false;
     for (let i = 0; i < 2; i++) {
-      try { return await joinOnce(code, 14000 + i * 8000); }
-      catch (e) { last = e; if (e && (e.type === 'peer-unavailable' || e.type === 'nolib' || e.type === 'browser-incompatible')) break; }
+      try { return await joinOnce(code, 15000); }
+      catch (e) { last = e; if (api.cancelled || !e || e.type !== 'ice-timeout') break; }
     }
     throw last;
   };
   async function joinOnce(code, ms) {
     api.leaveRoom();
-    peer = await openPeer(null); api.myId = peer.id;
+    peer = await openPeer(null); api.myId = peer.id; chk();
+    stage('② Oda ' + code + ' aranıyor…');
     peer.on('disconnected', () => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} });
     await new Promise((res, rej) => {
       let done = false;
@@ -2268,6 +2273,7 @@ const Net = (() => {
       const to = setTimeout(() => fail('ice-timeout'), ms);
       peer.on('error', e => { if (!done) fail(e && e.type === 'peer-unavailable' ? 'peer-unavailable' : (e && e.type) || 'network'); });
       const conn = peer.connect(CONFIG.PEER_PREFIX + code, { reliable: true });
+      const sti = setInterval(() => { if (done) return clearInterval(sti); if (api.cancelled) { clearInterval(sti); return fail('cancel'); } const pc = conn.peerConnection; if (pc) stage('③ Oda bulundu, cihazlar eşleşiyor… (' + (pc.iceConnectionState || '') + ')'); }, 500);
       conn.on('open', () => { if (done) return; done = true; clearTimeout(to); hostConn = conn; lastHostMsg = Date.now(); res(); });
       conn.on('data', d => { lastHostMsg = Date.now(); if (d && d.__hb) return; emit('data', d, conn.peer); });
       conn.on('close', () => { if (hostConn === conn) lostHost(); });
@@ -2294,6 +2300,7 @@ const Net = (() => {
   };
   api.errorText = e => {
     const t = e && e.type;
+    if (t === 'cancel') return 'Vazgeçildi';
     if (t === 'nolib') return 'Bağlantı kütüphanesi yüklenemedi. İnternete bağlı mısın?';
     if (t === 'peer-unavailable') return 'Bu kodla bir oda bulunamadı 🤔';
     if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'timeout') return 'Bağlantı sunucusuna ulaşılamadı. İnterneti ve tabletin tarih/saatini kontrol et 📶 (' + t + ')';
@@ -11946,7 +11953,7 @@ const Host = {
 /* =====================================================================
    7) ARAYÜZ (her cihazda çalışır — kurucu da bir oyuncudur)
    ===================================================================== */
-const Toast = { t: null, show(msg, kind = '') { const n = $('#toast'); n.textContent = msg; n.className = 'show ' + kind; clearTimeout(this.t); this.t = setTimeout(() => n.className = kind, 2300); } };
+const Toast = { t: null, show(msg, kind = '') { const n = $('#toast'); n.textContent = msg; n.className = 'show ' + kind; clearTimeout(this.t); this.t = setTimeout(() => n.className = kind, kind === 'err' && msg.length > 30 ? 7000 : 2300); } };
 const Confetti = {
   run() {
     const cv = $('#confetti'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
@@ -12148,7 +12155,16 @@ const App = {
     else document.exitFullscreen();
   },
   hideOverlays() { ['#connecting', '#popup', '#voteOv', '#confirmOv', '#updOv', '#friendsOv'].forEach(s => $(s).classList.remove('show')); },
-  connecting(on, txt) { $('#connTxt').textContent = txt || 'Bağlanıyor…'; $('#connecting').classList.toggle('show', !!on); },
+  connecting(on, txt) {
+    $('#connTxt').textContent = txt || 'Bağlanıyor…'; $('#connecting').classList.toggle('show', !!on);
+    clearInterval(this.connT);
+    if (on) {
+      const t0 = Date.now(), st = $('#connStage'); let last = '';
+      st.textContent = ''; Net.onStage = x => { last = x; };
+      this.connT = setInterval(() => { st.textContent = (last ? last + '  ' : '') + Math.round((Date.now() - t0) / 1000) + ' sn'; }, 300);
+      if (!this.connBound) { this.connBound = 1; onTap($('#connCancel'), () => { Net.cancelled = true; clearTimeout(this.waitState); Net.leaveRoom(); this.connecting(false); Toast.show('Vazgeçildi', 'err'); }); }
+    } else Net.onStage = null;
+  },
   sendIntent(msg) { if (Net.isHost) Host.handle(msg, Net.myId); else Net.sendGameData(msg); },
   pById(id) { return (this.room && this.room.players.find(p => p.id === id)) || { name: '?', avatar: '❔', score: 0 }; },
   paintTimer(fillSel, txtSel, remain, total, prefix, unit, dec) {
@@ -12201,7 +12217,7 @@ const App = {
   async create() {
     this.connecting(true, 'Oda hazırlanıyor…');
     try { const code = await Net.createRoom(); this.lastEventId = 0; Host.init(code, this.profile); this.connecting(false); Sound.join(); }
-    catch (e) { Net.leaveRoom(); this.connecting(false); Sound.wrong(); Toast.show(Net.errorText(e), 'err'); }
+    catch (e) { if (e && e.type === 'cancel') return; Net.leaveRoom(); this.connecting(false); Sound.wrong(); Toast.show(Net.errorText(e), 'err'); }
   },
   async join() {
     if (this.code.length !== 4) { Sound.wrong(); Toast.show('4 haneli kodu yaz', 'err'); return; }
@@ -12209,9 +12225,10 @@ const App = {
     try {
       await Net.joinRoom(this.code); this.lastEventId = 0;
       Net.sendGameData({ t: 'hello', v: APP_VERSION, profile: this.profile });
+      Net.onStage && Net.onStage('④ Bağlandı ✔ Oda cevabı bekleniyor…');
       clearTimeout(this.waitState);
       this.waitState = setTimeout(() => { if (!this.room) { Net.leaveRoom(); this.connecting(false); Toast.show('Oda cevap vermedi, tekrar dene', 'err'); } }, 9000);
-    } catch (e) { Net.leaveRoom(); this.connecting(false); Sound.wrong(); Toast.show(Net.errorText(e), 'err'); }
+    } catch (e) { if (e && e.type === 'cancel') return; Net.leaveRoom(); this.connecting(false); Sound.wrong(); Toast.show(Net.errorText(e), 'err'); }
   },
   askLeave() {
     Sound.click();
