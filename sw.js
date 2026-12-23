@@ -1,8 +1,8 @@
 /* Alpasya service worker — uygulamanın yüklenebilmesi ve hızlı açılması için.
    Yeni sürüm yayınlarken VERSION değerini artırın. */
-const VERSION = 'alpasya-v27';
+const VERSION = 'alpasya-v28';
 const SHELL = ['./', './index.html', './words.txt', './words-en.txt', './manifest.webmanifest',
-               './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './three.min.js'];
+               './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './three.min.js', './peerjs.min.js?v=154'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // PeerJS sinyal sunucusu vb. canlı bağlantılara dokunma
-  if (url.hostname.endsWith('peerjs.com')) return;
+  if (url.hostname.endsWith('peerjs.com') || url.hostname === 'unpkg.com') return;
   // sürüm dosyası her zaman internetten okunur (güncelleme kontrolü)
   if (url.pathname.endsWith('version.json')) return;
   // Sayfanın kendisi: önce internet (güncel sürüm), yoksa önbellek

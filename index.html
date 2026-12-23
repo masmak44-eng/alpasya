@@ -17,7 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="peerjs.min.js?v=154"></script>
+<script>if (typeof Peer === 'undefined') document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <style>
 :root{
   --bg:#fff6e9; --ink:#2d2a4a; --ink2:#6b6790;
@@ -2022,7 +2023,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.22.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.22.1';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -2189,18 +2190,30 @@ const Sound = {
      onDataReceived -> bu düğümlere onValue / onChildAdded dinleyicisi
    ===================================================================== */
 const Net = (() => {
-  const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
+  const PEER_OPTS = { debug: 1, config: { iceServers: [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] },
+    { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'stun:stun.cloudflare.com:3478' },
+    { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+  ] } };
   const handlers = { data: [], peerLeft: [], disconnected: [], call: [] };
   const conns = new Map(), lastSeen = new Map();
   let peer = null, hostConn = null, hb = null, lastHostMsg = 0;
   const api = { isHost: false, myId: null, roomCode: null, PEER_OPTS };
   const emit = (ev, ...a) => handlers[ev].forEach(f => { try { f(...a); } catch (e) { console.error(e); } });
-  function openPeer(id) {
+  async function openPeer(id) {
+    let last;
+    for (let i = 0; i < 3; i++) {
+      try { return await openPeer1(id, 15000 + i * 5000); }
+      catch (e) { last = e; if (e && (e.type === 'unavailable-id' || e.type === 'nolib' || e.type === 'browser-incompatible')) throw e; await new Promise(r => setTimeout(r, 1200)); }
+    }
+    throw last;
+  }
+  function openPeer1(id, ms) {
     return new Promise((res, rej) => {
       if (typeof Peer === 'undefined') return rej({ type: 'nolib' });
       const p = id ? new Peer(id, PEER_OPTS) : new Peer(PEER_OPTS);
       let done = false;
-      const to = setTimeout(() => { if (!done) { done = true; try { p.destroy(); } catch (e) {} rej({ type: 'timeout' }); } }, 12000);
+      const to = setTimeout(() => { if (!done) { done = true; try { p.destroy(); } catch (e) {} rej({ type: 'timeout' }); } }, ms);
       p.on('call', c => emit('call', c));
       p.on('open', () => { if (done) return; done = true; clearTimeout(to); res(p); });
       p.on('error', e => { if (!done) { done = true; clearTimeout(to); try { p.destroy(); } catch (x) {} rej(e); } });
@@ -2238,13 +2251,21 @@ const Net = (() => {
     throw { type: 'nocode' };
   };
   api.joinRoom = async (code) => {
+    let last;
+    for (let i = 0; i < 2; i++) {
+      try { return await joinOnce(code, 14000 + i * 8000); }
+      catch (e) { last = e; if (e && (e.type === 'peer-unavailable' || e.type === 'nolib' || e.type === 'browser-incompatible')) break; }
+    }
+    throw last;
+  };
+  async function joinOnce(code, ms) {
     api.leaveRoom();
     peer = await openPeer(null); api.myId = peer.id;
     peer.on('disconnected', () => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} });
     await new Promise((res, rej) => {
       let done = false;
       const fail = type => { if (done) return; done = true; clearTimeout(to); rej({ type }); };
-      const to = setTimeout(() => fail('peer-unavailable'), 10000);
+      const to = setTimeout(() => fail('ice-timeout'), ms);
       peer.on('error', e => { if (!done) fail(e && e.type === 'peer-unavailable' ? 'peer-unavailable' : (e && e.type) || 'network'); });
       const conn = peer.connect(CONFIG.PEER_PREFIX + code, { reliable: true });
       conn.on('open', () => { if (done) return; done = true; clearTimeout(to); hostConn = conn; lastHostMsg = Date.now(); res(); });
@@ -2252,7 +2273,7 @@ const Net = (() => {
       conn.on('close', () => { if (hostConn === conn) lostHost(); });
     });
     api.isHost = false; api.roomCode = code; startHb();
-  };
+  }
   api.sendGameData = (data, to) => {
     try {
       if (api.isHost) { if (to) { const c = conns.get(to); if (c && c.open) c.send(data); } else conns.forEach(c => { if (c.open) c.send(data); }); }
@@ -2275,9 +2296,10 @@ const Net = (() => {
     const t = e && e.type;
     if (t === 'nolib') return 'Bağlantı kütüphanesi yüklenemedi. İnternete bağlı mısın?';
     if (t === 'peer-unavailable') return 'Bu kodla bir oda bulunamadı 🤔';
-    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'timeout') return 'İnternet bağlantısını kontrol et 📶';
-    if (t === 'browser-incompatible') return 'Bu tarayıcı desteklenmiyor 😕';
-    return 'Bağlanamadık, tekrar dene';
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'timeout') return 'Bağlantı sunucusuna ulaşılamadı. İnterneti ve tabletin tarih/saatini kontrol et 📶 (' + t + ')';
+    if (t === 'browser-incompatible') return 'Bu tarayıcı desteklenmiyor. Chrome\'u güncelle 😕';
+    if (t === 'ice-timeout') return 'Oda bulundu ama bu ağ bağlantıya izin vermedi. Aynı Wi-Fi\'ye bağlan ya da tekrar dene 📶';
+    return 'Bağlanamadık, tekrar dene (' + (t || 'bilinmiyor') + ')';
   };
   return api;
 })();
