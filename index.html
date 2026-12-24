@@ -1046,6 +1046,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* Katmanlar */
 .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(45,42,74,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px}
 .overlay.show{display:flex}
+.nt-card{width:min(720px,96vw);max-height:94vh;overflow:auto;gap:10px}.nt-res{font-weight:700;font-size:1.1rem;line-height:1.35;background:#f3effe;border-radius:16px;padding:12px 14px}.nt-res small{display:block;font-weight:600;opacity:.75;margin-top:4px}.nt-list{display:grid;gap:4px;font-weight:600}.nt-list div{display:flex;justify-content:space-between;gap:12px;padding:4px 6px;border-bottom:1px dashed #d9d0f2}.nt-list b{white-space:nowrap}.nt-list .ok b{color:#12805c}.nt-list .bad b{color:#c22b4e}.nt-list .wait b{opacity:.55}.nt-btns{display:flex;gap:10px;flex-wrap:wrap}.nt-turn{display:none;gap:8px;flex-direction:column}.nt-turn.show{display:flex}.nt-turn input{font:inherit;padding:10px 14px;border-radius:14px;border:3px solid #e3dcf7;width:100%}
 .spinner{width:80px;height:80px;border-radius:50%;border:10px solid #fff;border-top-color:var(--pink);border-right-color:var(--yellow);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .conn-box{display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;font-size:1.6rem;font-weight:600;text-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -1309,6 +1310,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
     <div class="numpad" id="numpad"></div>
   </div>
   <button class="btn ghost small upd-btn" id="btnCheckUpd">🔄 Güncellemeleri kontrol et</button>
+  <button class="btn ghost small upd-btn" id="btnNetTest" style="left:50%;right:auto;transform:translateX(-50%)">📶 Bağlantı testi</button>
   <button class="btn ghost small upd-btn how-btn" id="btnHowInstall">📲 Nasıl yüklenir?</button>
 </section>
 
@@ -1967,6 +1969,19 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 </section>
 
 <div class="overlay" id="connecting"><div class="conn-box"><div class="spinner"></div><div id="connTxt">Bağlanıyor…</div><div id="connStage" style="font-size:1rem;font-weight:600;opacity:.9;text-align:center;max-width:86vw"></div><button class="btn" id="connCancel" style="font-size:1.05rem;padding:10px 26px;background:#fff;color:#333;border-radius:999px">✖ Vazgeç</button></div></div>
+<div class="overlay" id="netOv"><div class="help-card nt-card">
+  <div class="fr-head"><h2>📶 Bağlantı testi</h2><button class="round-btn" id="ntClose">✕</button></div>
+  <div class="nt-res" id="ntRes"></div>
+  <div class="nt-list" id="ntList"></div>
+  <div class="nt-btns"><button class="btn small green" id="ntLocal">🏠 Aynı Wi-Fi için izin ver</button><button class="btn small blue" id="ntAgain">🔁 Testi yinele</button><button class="btn small ghost" id="ntTurnOpen">🔑 Yedek sunucu</button></div>
+  <div class="nt-turn" id="ntTurn">
+    <div class="sub">Büyükler için: kendi TURN hesabının bilgilerini yaz. Bilgiler yalnızca bu cihazda saklanır. Tek cihaza yazmak yeter.</div>
+    <input id="ntUrl" placeholder="Sunucu adresi" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="ntUser" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="ntPass" type="password" placeholder="Şifre / credential" autocomplete="off">
+    <div class="nt-btns"><button class="btn small green" id="ntSave">Kaydet ve dene</button><button class="btn small ghost" id="ntDel">Sil</button></div>
+  </div>
+</div></div>
 <div class="overlay" id="popup"></div>
 <div class="overlay" id="voteOv"></div>
 <div class="overlay" id="friendsOv"><div class="help-card fr-card">
@@ -2023,7 +2038,7 @@ body.ingame #btnFull,body.inroom #btnFull{display:none!important}
 /* =====================================================================
    0) YARDIMCILAR & AYARLAR
    ===================================================================== */
-const APP_VERSION = '1.22.2';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
+const APP_VERSION = '1.23.0';   // yeni sürüm yayınlarken artırılır (sw.js içindeki VERSION ile birlikte)
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const trLower = s => String(s).toLocaleLowerCase('tr-TR');
@@ -2195,6 +2210,11 @@ const Net = (() => {
     { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'stun:stun.cloudflare.com:3478' },
     { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
   ] } };
+  const BASE_ICE = PEER_OPTS.config.iceServers.slice();
+  const loadTurn = () => { let t = null; try { t = JSON.parse(localStorage.getItem('alpasya_turn')); } catch (e) {}
+    PEER_OPTS.config.iceServers = t && t.url ? [...BASE_ICE.slice(0, 3), { urls: turnUrls(t.url), username: t.user, credential: t.pass }] : BASE_ICE.slice(); return t; };
+  const turnUrls = u => { const h = u.trim().replace(/^turns?:(\/\/)?/i, '').replace(/^https?:\/\//i, '').replace(/[?\/].*$/, ''); const host = h.replace(/:\d+$/, ''), port = (h.match(/:(\d+)$/) || [])[1];
+    return port ? ['turn:' + h, 'turn:' + h + '?transport=tcp'] : ['turn:' + host + ':80', 'turn:' + host + ':80?transport=tcp', 'turn:' + host + ':443', 'turns:' + host + ':443?transport=tcp']; };
   const handlers = { data: [], peerLeft: [], disconnected: [], call: [] };
   const conns = new Map(), lastSeen = new Map();
   let peer = null, hostConn = null, hb = null, lastHostMsg = 0;
@@ -2298,6 +2318,7 @@ const Net = (() => {
     if (peer) { try { peer.destroy(); } catch (e) {} }
     peer = null; api.isHost = false; api.roomCode = null; api.myId = null;
   };
+  api.loadTurn = loadTurn; loadTurn();
   api.errorText = e => {
     const t = e && e.type;
     if (t === 'cancel') return 'Vazgeçildi';
@@ -2310,6 +2331,87 @@ const Net = (() => {
   };
   return api;
 })();
+
+/* =====================================================================
+   BAĞLANTI TESTİ — hangi aşamanın takıldığını kendisi bulur ve ne yapılacağını söyler
+   ===================================================================== */
+const NetTest = {
+  run_: 0,
+  init() {
+    onTap($('#btnNetTest'), () => { Sound.click(); this.open(null); });
+    onTap($('#ntClose'), () => { this.run_++; $('#netOv').classList.remove('show'); });
+    onTap($('#ntAgain'), () => { Sound.click(); this.run(); });
+    onTap($('#ntTurnOpen'), () => { $('#ntTurn').classList.toggle('show'); });
+    onTap($('#ntLocal'), () => this.local());
+    onTap($('#ntSave'), () => {
+      const t = { url: $('#ntUrl').value.trim(), user: $('#ntUser').value.trim(), pass: $('#ntPass').value.trim() };
+      if (!t.url || !t.user || !t.pass) { Toast.show('Üç kutuyu da doldur', 'err'); return; }
+      try { localStorage.setItem('alpasya_turn', JSON.stringify(t)); } catch (e) {}
+      $('#ntPass').value = ''; Net.loadTurn(); this.run();
+    });
+    onTap($('#ntDel'), () => { try { localStorage.removeItem('alpasya_turn'); } catch (e) {} ['#ntUrl', '#ntUser', '#ntPass'].forEach(q => $(q).value = ''); Net.loadTurn(); Toast.show('Yedek sunucu silindi'); this.run(); });
+  },
+  // sadece kod yanlışsa kısa uyarı yeter, diğer hatalarda test açılır
+  fail(e) { const t = e && e.type; if (t === 'peer-unavailable' || t === 'nolib' || t === 'browser-incompatible') return Toast.show(Net.errorText(e), 'err'); this.open(t || 'bilinmiyor'); },
+  open(cause) { this.cause = cause; const t = Net.loadTurn(); $('#ntUrl').value = t ? t.url : ''; $('#ntUser').value = t ? t.user : ''; $('#ntTurn').classList.remove('show'); $('#netOv').classList.add('show'); this.run(); },
+  row(k, txt, st, val) { let e = $('#ntList [data-k=' + k + ']'); if (!e) { e = document.createElement('div'); e.dataset.k = k; $('#ntList').appendChild(e); } e.className = st; e.innerHTML = `<span>${txt}</span><b>${val}</b>`; },
+  timeout(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]); },
+  async site() { const r = await this.timeout(fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), 8000); const d = r.headers.get('date'); return { ok: r.ok, skew: d ? Math.round((Date.now() - new Date(d).getTime()) / 60000) : 0 }; },
+  async api() { const r = await this.timeout(fetch('https://0.peerjs.com/peerjs/id?ts=' + Date.now(), { cache: 'no-store' }), 9000); if (!r.ok) throw new Error(r.status); return true; },
+  sock() { return this.timeout(new Promise((ok, no) => { const id = 'alpasya-test-' + Math.random().toString(36).slice(2, 10); let w; try { w = new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&id=' + id + '&token=' + Math.random().toString(36).slice(2) + '&version=1.5.4'); } catch (e) { return no(e); } w.onmessage = m => { try { if (JSON.parse(m.data).type === 'OPEN') { ok(true); w.close(); } } catch (e) {} }; w.onerror = () => no(new Error('ws')); w.onclose = () => no(new Error('ws')); }), 10000); },
+  async ice() {
+    const out = { host: 0, mdns: 0, srflx: 0, relay: 0 };
+    let pc; try { pc = new RTCPeerConnection(Net.PEER_OPTS.config); } catch (e) { return out; }
+    try {
+      pc.createDataChannel('t');
+      await new Promise(async res => {
+        const to = setTimeout(res, 9000);
+        pc.onicecandidate = e => { if (!e.candidate) { clearTimeout(to); return res(); } const c = e.candidate.candidate; if (/ typ host/.test(c)) { if (/\.local /.test(c)) out.mdns++; else out.host++; } else if (/ typ srflx/.test(c)) out.srflx++; else if (/ typ relay/.test(c)) { out.relay++; clearTimeout(to); setTimeout(res, 300); } };
+        try { await pc.setLocalDescription(await pc.createOffer()); } catch (e) { res(); }
+      });
+    } finally { try { pc.close(); } catch (e) {} }
+    return out;
+  },
+  async run() {
+    const my = ++this.run_, live = () => my === this.run_ && $('#netOv').classList.contains('show');
+    $('#ntList').innerHTML = ''; $('#ntRes').innerHTML = '⏳ Bakıyorum, 10-20 saniye sürebilir…'; $('#ntLocal').style.display = 'none';
+    const R = { on: navigator.onLine !== false };
+    this.row('net', '① İnternet', 'wait', '…'); this.row('clk', '① Tarih ve saat', 'wait', '…'); this.row('srv', '① Bağlantı sunucusu', 'wait', '…'); this.row('ice', '③ Cihazlar arası yol', 'wait', '…'); this.row('trn', '③ Yedek sunucu (TURN)', 'wait', '…');
+    const ice = this.ice();
+    try { const a = await this.site(); R.site = a.ok; R.skew = a.skew; } catch (e) { R.site = false; R.skew = 0; }
+    if (!live()) return;
+    this.row('net', '① İnternet', R.site ? 'ok' : 'bad', R.site ? '✔ Var' : '✖ Yok');
+    const sk = Math.abs(R.skew) > 4; this.row('clk', '① Tarih ve saat', !R.site ? 'wait' : sk ? 'bad' : 'ok', !R.site ? '?' : sk ? `✖ ${Math.abs(R.skew)} dk ${R.skew > 0 ? 'ileri' : 'geri'}` : '✔ Doğru');
+    try { await this.api(); R.api = true; } catch (e) { R.api = false; }
+    try { await this.sock(); R.ws = true; } catch (e) { R.ws = false; }
+    if (!live()) return;
+    this.row('srv', '① Bağlantı sunucusu', R.ws ? 'ok' : 'bad', R.ws ? '✔ Açık' : R.api ? '✖ Yarım açık' : '✖ Kapalı');
+    const c = R.ice = await ice; if (!live()) return;
+    const mic = c.host > 0; this.row('ice', '③ Cihazlar arası yol', c.srflx || c.host ? 'ok' : 'bad', c.host ? '✔ Yerel adres açık' : c.srflx ? '✔ İnternet üzerinden' : '✖ Kapalı');
+    this.row('trn', '③ Yedek sunucu (TURN)', c.relay ? 'ok' : 'bad', c.relay ? '✔ Çalışıyor' : '✖ Yok');
+    this.verdict(R, mic);
+  },
+  verdict(R, mic) {
+    const c = R.ice, cause = this.cause; let t, code, local = false;
+    const ours = !cause || /timeout|network|socket|server/.test(cause);
+    if (!R.site) { code = 'N1'; t = 'Bu cihaz internete çıkamıyor. Wi-Fi simgesini kontrol et. İnternet varsa cihazın tarih ve saatini otomatiğe al.'; }
+    else if (Math.abs(R.skew) > 4) { code = 'N2'; t = 'Cihazın tarihi ya da saati yanlış. Ayarlar › Tarih ve saat bölümünden “Otomatik”i aç, sonra yeniden dene.'; }
+    else if (!R.ws) { code = R.api ? 'N4' : 'N3'; t = R.api ? 'Sunucu bulundu ama sürekli bağlantı kurulamadı. VPN ya da reklam engelleyici varsa kapat.' : 'İnternet var ama 0.peerjs.com adresi bu cihazda kapalı. Aile koruması, özel DNS ya da reklam engelleyici bu adresi durduruyor olabilir; oradan izin ver.'; }
+    else if (cause === 'ice-timeout') {
+      if (!mic) { code = 'N5'; local = true; t = 'Oda bulundu ama iki cihaz birbirini göremedi. Aynı Wi-Fi’da bunun en sık nedeni, tarayıcının yerel adresi gizlemesi. Aşağıdaki yeşil düğmeye bas ve mikrofon izni ver. Ses kaydedilmez.'; }
+      else { code = 'N6'; t = c.relay ? 'Yerel adres açık, yedek sunucu da çalışıyor. Odaya yeniden katılmayı dene.' : 'Yerel adres açık ama modem cihazları birbirinden ayırıyor. Modemde “AP izolasyonu” ya da “misafir ağı” açıksa kapat. Olmazsa yedek sunucu gerekir.'; }
+    }
+    else if (!c.srflx && !c.host && !c.relay) { code = 'N7'; local = !mic; t = 'Sunucu tamam ama bu ağ, cihazlar arası bağlantıyı kapatıyor. Yedek sunucu gerekir ya da başka bir ağ dene.'; }
+    else { code = 'N0'; local = !mic; t = cause ? 'Şu an her şey açık görünüyor. Yeniden dene.' : 'Bu cihazda sorun görünmüyor. Bağlanamayan diğer cihazda da bu testi aç.'; }
+    $('#ntRes').innerHTML = t + `<small>Sonuç kodu: ${code} · v${APP_VERSION}</small>`; $('#ntLocal').style.display = local ? '' : 'none'; this.last = code;
+  },
+  // Chrome yalnızca mikrofon izni verilmiş sitelerde gerçek yerel adresi paylaşır; ses hemen kapatılır
+  async local() {
+    Sound.click();
+    try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); Toast.show('Tamam! Şimdi odaya yeniden katıl 🎉', 'ok'); this.run(); }
+    catch (e) { Toast.show('İzin verilmedi. Ayarlar’dan mikrofon izni verebilirsin.', 'err'); }
+  }
+};
 
 /* =====================================================================
    4) METİNLER (oyun içi dil — Kelime Zinciri TR / Word Chain EN)
@@ -12154,7 +12256,7 @@ const App = {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
     else document.exitFullscreen();
   },
-  hideOverlays() { ['#connecting', '#popup', '#voteOv', '#confirmOv', '#updOv', '#friendsOv'].forEach(s => $(s).classList.remove('show')); },
+  hideOverlays() { ['#connecting', '#popup', '#voteOv', '#confirmOv', '#updOv', '#friendsOv', '#netOv'].forEach(s => $(s).classList.remove('show')); },
   connecting(on, txt) {
     $('#connTxt').textContent = txt || 'Bağlanıyor…'; $('#connecting').classList.toggle('show', !!on);
     clearInterval(this.connT);
@@ -12206,6 +12308,7 @@ const App = {
     onTap($('#btnJoinOpen'), () => { Sound.click(); this.code = ''; this.paintCode(); $('#lobbyChoices').style.display = 'none'; $('#joinPanel').classList.add('show'); });
     onTap($('#btnJoinBack'), () => { Sound.click(); $('#joinPanel').classList.remove('show'); $('#lobbyChoices').style.display = ''; });
     onTap($('#btnJoin'), () => this.join());
+    NetTest.init();
   },
   renderLobby() {
     if (!this.profile) return;
@@ -12217,7 +12320,7 @@ const App = {
   async create() {
     this.connecting(true, 'Oda hazırlanıyor…');
     try { const code = await Net.createRoom(); this.lastEventId = 0; Host.init(code, this.profile); this.connecting(false); Sound.join(); }
-    catch (e) { if (e && e.type === 'cancel') return; Net.leaveRoom(); this.connecting(false); Sound.wrong(); Toast.show(Net.errorText(e), 'err'); }
+    catch (e) { if (e && e.type === 'cancel') return; Net.leaveRoom(); this.connecting(false); Sound.wrong(); NetTest.fail(e); }
   },
   async join() {
     if (this.code.length !== 4) { Sound.wrong(); Toast.show('4 haneli kodu yaz', 'err'); return; }
@@ -12228,7 +12331,7 @@ const App = {
       Net.onStage && Net.onStage('④ Bağlandı ✔ Oda cevabı bekleniyor…');
       clearTimeout(this.waitState);
       this.waitState = setTimeout(() => { if (!this.room) { Net.leaveRoom(); this.connecting(false); Toast.show('Oda cevap vermedi, tekrar dene', 'err'); } }, 9000);
-    } catch (e) { if (e && e.type === 'cancel') return; Net.leaveRoom(); this.connecting(false); Sound.wrong(); Toast.show(Net.errorText(e), 'err'); }
+    } catch (e) { if (e && e.type === 'cancel') return; Net.leaveRoom(); this.connecting(false); Sound.wrong(); NetTest.fail(e); }
   },
   askLeave() {
     Sound.click();
